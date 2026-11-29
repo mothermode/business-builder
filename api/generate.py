@@ -74,6 +74,7 @@ def run(body):
         payload["tools"] = [{"type": "web_search"}]
     if body.get("json") and not body.get("web_search"):
         payload["text"] = {"format": {"type": "json_object"}}
+        payload["input"] = "Respond with a single JSON object.\n\n" + user_input  # API requires the word JSON in the input
 
     t0 = time.time()
     try:
