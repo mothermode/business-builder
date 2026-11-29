@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipeline lab</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #222; max-width: 1100px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .muted { color: #666; font-size: 13px; }
+  button { font-size: 14px; padding: 8px 14px; margin: 8px 8px 8px 0; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 12px; }
+  th, td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f4f2ee; }
+  #status { font-weight: 600; margin-top: 10px; }
+  #total { font-size: 15px; margin-top: 8px; }
+  pre { white-space: pre-wrap; font-size: 12px; background: #f7f7f7; padding: 10px; max-height: 260px; overflow: auto; }
+  .err { color: #a3321b; }
+  a.dl { display: inline-block; margin: 6px 12px 6px 0; }
+</style>
+</head>
+<body>
+<h1>Pipeline lab</h1>
+<div class="muted">Private test page. Runs the staged generation against the real API and records cost and time for every call.</div>
+<div>
+  <button id="run">Run full pipeline (Sophie)</button>
+  <span class="muted">Budget cap: US$<span id="cap"></span></span>
+</div>
+<div id="status">Idle</div>
+<div id="total"></div>
+<table id="log"><thead><tr><th>#</th><th>Stage</th><th>Model</th><th>In</th><th>Out (reasoning)</th><th>Searches</th><th>Seconds</th><th>Cost US$</th><th>Note</th></tr></thead><tbody></tbody></table>
+<div id="downloads"></div>
+<h3>Review</h3><pre id="review">Not run yet.</pre>
+<h3>Run record</h3><pre id="record"></pre>
+
+<script type="module">
+import * as P from "./prompts.js";
+import { SOPHIE } from "./customers.js";
+
+const CONFIG = await (await fetch("/lab/config.json", { cache: "no-store" })).json();
+document.getElementById("cap").textContent = CONFIG.run_budget_usd.toFixed(2);
+
+const run = { customer: "Sophie Bennett", started: null, finished: null, calls: [], total_usd: 0, outputs: {}, render: {}, warnings: [] };
+window.RUN = run; // for inspection
+
+const $ = (id) => document.getElementById(id);
+const status = (t, err) => { $("status").textContent = t; $("status").className = err ? "err" : ""; };
+
+function costOf(model, u, searches) {
+  const p = CONFIG.pricing_usd_per_million[model] || CONFIG.pricing_usd_per_million[Object.keys(CONFIG.pricing_usd_per_million).find((k) => model.startsWith(k))];
+  if (!p) return 0;
+  const fresh = (u.input_tokens - (u.cached_tokens || 0));
+  return (fresh * p.input + (u.cached_tokens || 0) * p.cached + u.output_tokens * p.output) / 1e6 + searches * CONFIG.web_search_usd_per_call;
+}
+
+function logRow(c) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${run.calls.length}</td><td>${c.stage}</td><td>${c.model || ""}</td><td>${c.usage?.input_tokens ?? ""}</td>
+    <td>${c.usage ? `${c.usage.output_tokens} (${c.usage.reasoning_tokens})` : ""}</td><td>${c.web_searches ?? ""}</td>
+    <td>${c.ms ? (c.ms / 1000).toFixed(1) : ""}</td><td>${c.cost != null ? c.cost.toFixed(4) : ""}</td><td class="${c.error ? "err" : ""}">${c.note || c.error || ""}</td>`;
+  $("log").querySelector("tbody").appendChild(tr);
+  $("total").textContent = `Total so far: US$${run.total_usd.toFixed(4)} across ${run.calls.length} calls`;
+}
+
+function parseJSON(text) {
+  let t = (text || "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  return JSON.parse(t.slice(a, b + 1));
+}
+
+async function gen(stage, model, instructions, input, opts = {}) {
+  if (run.total_usd >= CONFIG.run_budget_usd) throw new Error("Budget cap reached");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const t0 = Date.now();
+    const r = await fetch("/api/generate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stage, model, instructions, input, max_output_tokens: opts.max || 12000, web_search: !!opts.search, json: opts.json !== false, reasoning: opts.reasoning || "low" }),
+    });
+    let out;
+    try { out = await r.json(); } catch { out = { error: `HTTP ${r.status} (no JSON)` }; }
+    const call = { stage, attempt, model, ...out, ms: out.ms || Date.now() - t0 };
+    if (out.usage) { call.cost = costOf(out.model || model, out.usage, out.web_searches || 0); run.total_usd += call.cost; }
+    if (!r.ok || out.error) {
+      call.error = `${out.error || r.status} ${out.detail ? out.detail.slice(0, 160) : ""}`;
+      run.calls.push(strip(call)); logRow(call);
+      if (attempt === 2 || r.status === 403 || r.status === 400) throw new Error(`${stage}: ${call.error}`);
+      continue;
+    }
+    let parsed = null;
+    if (opts.json !== false) {
+      try { parsed = parseJSON(out.text); }
+      catch (e) {
+        call.error = "Output was not valid JSON" + (out.incomplete ? ` (incomplete: ${JSON.stringify(out.incomplete)})` : "");
+        run.calls.push(strip(call)); logRow(call);
+        if (attempt === 2) throw new Error(`${stage}: ${call.error}`);
+        continue;
+      }
+    }
+    call.note = out.incomplete ? `incomplete: ${JSON.stringify(out.incomplete)}` : "ok";
+    run.calls.push(strip(call)); logRow(call);
+    return { data: parsed, raw: out };
+  }
+}
+const strip = (c) => { const { text, ...rest } = c; return rest; };
+
+async function buildHtml(doc) {
+  const r = await fetch("/api/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doc }) });
+  const out = await r.json();
+  if (out.error) throw new Error("build: " + out.error);
+  if (out.warnings?.length) run.warnings.push(...out.warnings);
+  return out.html;
+}
+
+async function render(html, pdf) {
+  const t0 = Date.now();
+  const r = await fetch("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ html, pdf }) });
+  const out = await r.json();
+  if (out.error) throw new Error("render: " + out.error);
+  out.wall_ms = Date.now() - t0;
+  return out;
+}
+
+// Give worksheet pages' spare space to their writing areas.
+function autofill(doc, measure) {
+  for (const m of measure) {
+    const p = doc.pages.find((x) => x.n === m.page) || doc.pages[m.page - 1];
+    if (!p || !["worksheet", "reflection"].includes(p.layout) || m.free == null) continue;
+    let spare = m.free - 6;
+    if (spare < 8.5) continue;
+    const table = (p.elements || []).find((e) => e.type === "table" && e.blank_rows);
+    const wis = (p.elements || []).filter((e) => e.type === "write_in" && (e.lines || 0) > 1);
+    if (table) { const h = parseFloat(table.blank_height || "13") || 13; table.blank_rows += Math.floor(spare / (h + 0.3)); }
+    else if (wis.length) { let extra = Math.floor(spare / 8.6), i = 0; while (extra-- > 0) wis[i++ % wis.length].lines += 1; }
+  }
+}
+
+// Build, measure, trim overflowing pages with the model, then fill worksheets and render the PDF.
+async function layout(name, doc, trimModel) {
+  for (let round = 1; round <= 3; round++) {
+    const m = await render(await buildHtml(doc), false);
+    const over = m.measure.filter((x) => x.over > 0);
+    run.render[`${name}_round${round}`] = { over, ms: m.ms };
+    if (!over.length) break;
+    if (round === 3) { run.warnings.push(`${name}: pages still over after trims: ${JSON.stringify(over)}`); break; }
+    status(`${name}: trimming ${over.length} page(s)`);
+    const pages = over.map((o) => ({ over_mm: o.over, page: doc.pages[o.page - 1] }));
+    const { data } = await gen(`trim ${name} r${round}`, trimModel, P.TRIM + P.ENGINE_SCHEMA, JSON.stringify(pages), { max: 12000 });
+    for (const np of data.pages || []) { const i = doc.pages.findIndex((x) => x.n === np.n); if (i >= 0) doc.pages[i] = np; }
+  }
+  const m1 = await render(await buildHtml(doc), false);
+  autofill(doc, m1.measure);
+  const final = await render(await buildHtml(doc), true);
+  run.render[`${name}_final`] = { over: final.measure.filter((x) => x.over > 0), free: final.measure.map((x) => x.free), ms: final.ms };
+  const bytes = Uint8Array.from(atob(final.pdf), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const a = document.createElement("a"); a.href = url; a.download = `${name}.pdf`; a.className = "dl"; a.textContent = `Download ${name}.pdf`; a.id = `dl-${name}`;
+  $("downloads").appendChild(a);
+  return doc;
+}
+
+const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
+
+async function pipeline() {
+  run.started = new Date().toISOString();
+  const T = CONFIG.stage_models;
+  const onboarding = SOPHIE;
+
+  status("1/7 Research (with web search)");
+  const research = (await gen("research", T.research, P.RESEARCH, onboarding, { search: true, max: 16000, reasoning: "medium" })).data;
+  run.outputs.research = research;
+
+  status("2/7 Blueprint");
+  const bp = (await gen("blueprint", T.blueprint, P.BLUEPRINT + P.ENGINE_SCHEMA,
+    `CUSTOMER ONBOARDING\n${onboarding}\n\nRESEARCH (verified, with sources)\n${JSON.stringify(research)}`, { max: 24000, reasoning: "medium" })).data;
+  run.outputs.blueprint = bp;
+
+  status("3/7 Product architecture");
+  const arch = (await gen("architecture", T.architecture, P.ARCHITECTURE,
+    `BUSINESS\n${JSON.stringify(bp.business)}\n\nRESEARCH\n${JSON.stringify(research)}`, { max: 10000, reasoning: "medium" })).data;
+  run.outputs.architecture = arch;
+
+  const product = { brand: bp.business.name, title: arch.title, subtitle: arch.subtitle, colors: bp.business.colors, pages: [] };
+  const context = `BUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT PLAN\n${JSON.stringify(arch)}\n\nREFERENCE SOURCES (the only URLs you may use)\n${JSON.stringify(research.reference_sources || [])}\n\nRESEARCH FINDINGS\n${JSON.stringify({ frustrations: research.customer_frustrations, differentiation: research.differentiation })}`;
+  const batches = chunk(arch.pages, CONFIG.content_batch_size);
+  for (let i = 0; i < batches.length; i++) {
+    status(`4/7 Content batch ${i + 1} of ${batches.length}`);
+    const { data } = await gen(`content ${i + 1}/${batches.length}`, T.content, P.CONTENT + P.ENGINE_SCHEMA,
+      `${context}\n\nWRITE THESE PAGES NOW\n${JSON.stringify(batches[i])}`, { max: 20000 });
+    product.pages.push(...(data.pages || []));
+  }
+  product.pages.sort((a, b) => a.n - b.n);
+
+  status("5/7 Independent review");
+  const review = (await gen("review", T.review, P.REVIEW,
+    `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPRODUCT\n${JSON.stringify(product)}`, { max: 12000, reasoning: "medium" })).data;
+  run.outputs.review_first = review;
+
+  const toFix = [...new Set((review.issues || []).filter((x) => x.severity !== "low").map((x) => x.page))];
+  if (toFix.length) {
+    for (const group of chunk(toFix, 5)) {
+      status(`6/7 Fixing pages ${group.join(", ")}`);
+      const payload = group.map((n) => ({ page: product.pages.find((p) => p.n === n), issues: review.issues.filter((x) => x.page === n) })).filter((x) => x.page);
+      const { data } = await gen(`fix ${group.join(",")}`, T.content, P.FIX + P.ENGINE_SCHEMA,
+        `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPAGES AND ISSUES\n${JSON.stringify(payload)}`, { max: 16000 });
+      for (const np of data.pages || []) { const i = product.pages.findIndex((x) => x.n === np.n); if (i >= 0) product.pages[i] = np; }
+    }
+    status("6/7 Second review");
+    run.outputs.review_second = (await gen("review 2", T.review, P.REVIEW,
+      `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPRODUCT\n${JSON.stringify(product)}`, { max: 12000, reasoning: "medium" })).data;
+  }
+  $("review").textContent = JSON.stringify(run.outputs.review_second || review, null, 1);
+
+  status("7/7 Layout and PDFs");
+  run.outputs.product = await layout("product", product, T.trim);
+  const bpDoc = { ...bp.doc, colors: bp.business.colors };
+  run.outputs.blueprint_doc = await layout("blueprint", bpDoc, T.trim);
+
+  run.finished = new Date().toISOString();
+  status(`Done. US$${run.total_usd.toFixed(4)} across ${run.calls.length} calls.`);
+}
+
+function showRecord() {
+  const { outputs, ...summary } = run;
+  $("record").textContent = JSON.stringify(summary, null, 1);
+}
+
+$("run").onclick = async () => {
+  $("run").disabled = true;
+  try { await pipeline(); }
+  catch (e) { status("Stopped: " + e.message, true); run.error = e.message; }
+  finally { showRecord(); window.RUN_JSON = JSON.stringify(run); }
+};
+</script>
+</body>
+</html>

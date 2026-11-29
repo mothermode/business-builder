@@ -1,16 +1,7 @@
-"""Health check: confirms the OpenAI key is set (never shows it) and that PDF rendering works here."""
+"""Health check: confirms the OpenAI key is set (never shows it) and lists available models."""
 import json
 import os
 from http.server import BaseHTTPRequestHandler
-
-
-def check_pdf():
-    try:
-        from weasyprint import HTML
-        pdf = HTML(string="<p style='font-family:sans-serif'>Test</p>").write_pdf()
-        return {"ok": True, "bytes": len(pdf)}
-    except Exception as e:  # report the reason so we can choose a different renderer if needed
-        return {"ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
 
 
 def check_openai():
@@ -30,7 +21,7 @@ def check_openai():
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = json.dumps({"openai": check_openai(), "pdf": check_pdf()}, indent=2).encode()
+        body = json.dumps({"openai": check_openai()}, indent=2).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
