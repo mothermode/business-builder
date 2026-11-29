@@ -24,7 +24,7 @@
 <h1>Pipeline lab</h1>
 <div class="muted">Private test page. Runs the staged generation against the real API and records cost and time for every call.</div>
 <div>
-  <button id="run">Run full pipeline (Sophie)</button>
+  <button id="run">Run test 03 (Sophie)</button>
   <span class="muted">Budget cap: US$<span id="cap"></span></span>
 </div>
 <div id="status">Idle</div>
@@ -163,58 +163,66 @@ const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, 
 
 async function pipeline() {
   run.started = new Date().toISOString();
+  run.label = "Test run 03";
   const T = CONFIG.stage_models;
   const onboarding = SOPHIE;
+  const R = { reasoning: "medium" };
 
-  status("1/7 Research (with web search)");
-  const research = (await gen("research", T.research, P.RESEARCH, onboarding, { search: true, max: 16000, reasoning: "medium" })).data;
+  status("1/8 Research (with web search)");
+  const research = (await gen("research", T.research, P.RESEARCH, onboarding, { search: true, max: 16000, ...R })).data;
   run.outputs.research = research;
 
-  status("2/7 Blueprint");
-  const bp = (await gen("blueprint", T.blueprint, P.BLUEPRINT + P.ENGINE_SCHEMA,
-    `CUSTOMER ONBOARDING\n${onboarding}\n\nRESEARCH (verified, with sources)\n${JSON.stringify(research)}`, { max: 24000, reasoning: "medium" })).data;
-  run.outputs.blueprint = bp;
-
-  status("3/7 Product architecture");
+  status("2/8 Product plan");
   const arch = (await gen("architecture", T.architecture, P.ARCHITECTURE,
-    `BUSINESS\n${JSON.stringify(bp.business)}\n\nRESEARCH\n${JSON.stringify(research)}`, { max: 10000, reasoning: "medium" })).data;
+    `CUSTOMER ONBOARDING\n${onboarding}\n\nRESEARCH\n${JSON.stringify(research)}`, { max: 12000, ...R })).data;
   run.outputs.architecture = arch;
 
+  status("3/8 Business guide");
+  const bp = (await gen("business guide", T.blueprint, P.BLUEPRINT + P.ENGINE_SCHEMA,
+    `CUSTOMER ONBOARDING\n${onboarding}\n\nRESEARCH (verified, with sources)\n${JSON.stringify(research)}\n\nPRODUCT PLAN (already built for them)\n${JSON.stringify(arch)}`, { max: 24000, ...R })).data;
+  run.outputs.blueprint = bp;
+
   const product = { brand: bp.business.name, title: arch.title, subtitle: arch.subtitle, colors: bp.business.colors, pages: [] };
-  const context = `BUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT PLAN\n${JSON.stringify(arch)}\n\nREFERENCE SOURCES (the only URLs you may use)\n${JSON.stringify(research.reference_sources || [])}\n\nRESEARCH FINDINGS\n${JSON.stringify({ frustrations: research.customer_frustrations, differentiation: research.differentiation })}`;
+  const context = `BUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT PLAN\n${JSON.stringify(arch)}\n\nREFERENCE SOURCES (the only URLs you may use)\n${JSON.stringify(research.reference_sources || [])}\n\nRESEARCH FINDINGS\n${JSON.stringify({ frustrations: research.customer_frustrations, differentiation: research.differentiation, competitors: research.competitors })}`;
   const batches = chunk(arch.pages, CONFIG.content_batch_size);
   for (let i = 0; i < batches.length; i++) {
-    status(`4/7 Content batch ${i + 1} of ${batches.length}`);
+    status(`4/8 Content batch ${i + 1} of ${batches.length}`);
     const { data } = await gen(`content ${i + 1}/${batches.length}`, T.content, P.CONTENT + P.ENGINE_SCHEMA,
-      `${context}\n\nWRITE THESE PAGES NOW\n${JSON.stringify(batches[i])}`, { max: 20000 });
+      `${context}\n\nWRITE THESE PAGES NOW\n${JSON.stringify(batches[i])}`, { max: 24000, ...R });
     product.pages.push(...(data.pages || []));
   }
   product.pages.sort((a, b) => a.n - b.n);
 
-  status("5/7 Independent review");
+  status("5/8 Independent review");
   const review = (await gen("review", T.review, P.REVIEW,
-    `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPRODUCT\n${JSON.stringify(product)}`, { max: 12000, reasoning: "medium" })).data;
+    `PRODUCT PLAN (min_words per page)\n${JSON.stringify(arch.pages.map((p) => ({ n: p.n, min_words: p.min_words })))}\n\nREFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPRODUCT\n${JSON.stringify(product)}`, { max: 14000, ...R })).data;
   run.outputs.review_first = review;
 
   const toFix = [...new Set((review.issues || []).filter((x) => x.severity !== "low").map((x) => x.page))];
+  for (const group of chunk(toFix, 4)) {
+    status(`6/8 Fixing pages ${group.join(", ")}`);
+    const payload = group.map((n) => ({ page: product.pages.find((p) => p.n === n), min_words: (arch.pages.find((p) => p.n === n) || {}).min_words, issues: review.issues.filter((x) => x.page === n) })).filter((x) => x.page);
+    const { data } = await gen(`fix ${group.join(",")}`, T.content, P.FIX + P.ENGINE_SCHEMA,
+      `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPAGES AND ISSUES\n${JSON.stringify(payload)}`, { max: 20000, ...R });
+    for (const np of data.pages || []) { const i = product.pages.findIndex((x) => x.n === np.n); if (i >= 0) product.pages[i] = np; }
+  }
   if (toFix.length) {
-    for (const group of chunk(toFix, 5)) {
-      status(`6/7 Fixing pages ${group.join(", ")}`);
-      const payload = group.map((n) => ({ page: product.pages.find((p) => p.n === n), issues: review.issues.filter((x) => x.page === n) })).filter((x) => x.page);
-      const { data } = await gen(`fix ${group.join(",")}`, T.content, P.FIX + P.ENGINE_SCHEMA,
-        `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPAGES AND ISSUES\n${JSON.stringify(payload)}`, { max: 16000 });
-      for (const np of data.pages || []) { const i = product.pages.findIndex((x) => x.n === np.n); if (i >= 0) product.pages[i] = np; }
-    }
-    status("6/7 Second review");
+    status("6/8 Second review");
     run.outputs.review_second = (await gen("review 2", T.review, P.REVIEW,
-      `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPRODUCT\n${JSON.stringify(product)}`, { max: 12000, reasoning: "medium" })).data;
+      `PRODUCT PLAN (min_words per page)\n${JSON.stringify(arch.pages.map((p) => ({ n: p.n, min_words: p.min_words })))}\n\nREFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPRODUCT\n${JSON.stringify(product)}`, { max: 14000, ...R })).data;
   }
   $("review").textContent = JSON.stringify(run.outputs.review_second || review, null, 1);
 
-  status("7/7 Layout and PDFs");
+  status("7/8 Launch kit");
+  const startN = (bp.doc.pages || []).length + 1;
+  const launch = (await gen("launch kit", T.blueprint, P.LAUNCH + P.ENGINE_SCHEMA,
+    `start_n: ${startN}\n\nBUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT\n${JSON.stringify({ title: arch.title, subtitle: arch.subtitle, price_aud: arch.price_aud, sections: arch.sections, pages: arch.pages.map((p) => p.title) })}\n\nRESEARCH\n${JSON.stringify({ competitors: research.competitors, frustrations: research.customer_frustrations })}\n\nCUSTOMER\n${onboarding}`, { max: 16000, ...R })).data;
+  run.outputs.launch = launch;
+  const guide = { ...bp.doc, colors: bp.business.colors, pages: [...bp.doc.pages, ...(launch.pages || [])] };
+
+  status("8/8 Layout and PDFs");
   run.outputs.product = await layout("product", product, T.trim);
-  const bpDoc = { ...bp.doc, colors: bp.business.colors };
-  run.outputs.blueprint_doc = await layout("blueprint", bpDoc, T.trim);
+  run.outputs.blueprint_doc = await layout("business-guide", guide, T.trim);
 
   run.finished = new Date().toISOString();
   status(`Done. US$${run.total_usd.toFixed(4)} across ${run.calls.length} calls.`);

@@ -55,46 +55,53 @@ Return ONLY a JSON object, no other text:
  "reference_sources":[{"title":str,"organisation":str,"url":str,"useful_for":str}],
  "unverified":[str]}`;
 
-export const BLUEPRINT = `You are a senior digital product strategist and brand strategist. Write a commercially credible, personalised business blueprint for a beginner, using their onboarding answers and the research supplied.
+export const BLUEPRINT = `You are a senior digital product strategist and brand strategist. Write the customer's "Your business guide": the supporting document that explains the personalised business we have built for them, using their onboarding answers, the research and the product plan supplied.
+
+The service has ALREADY created for the customer: the business name and brand, the finished first product, the product listing copy, social profile bios and a first batch of launch posts. The guide explains these decisions and what to do next. Never tell the customer to create, design, write or research any of these themselves.
 
 Rules:
 - Base every market claim on the research. Name real competitors from the research with their prices. Mark anything not supported as an assumption.
-- Do the thinking for the customer. Never assign them research, competitor checks or keyword investigation.
 - Recommendations must fit the customer's time, budget, skills and boundaries.
 - No income goals, revenue projections, sales targets or follower targets anywhere. Product price and setup costs are fine.
-- Progress milestones are completed actions only.
-- Launch plan tasks must be specific enough for someone who has never sold online, with time estimates, and should say what the membership has already prepared for them.
-- Brand: choose colours that suit the audience, not a default feminine palette. Fonts available: Lora (headings) and DM Sans (body).
+- Launch steps are things only the customer can do (open accounts, upload, publish, film their own dog or objects), written for someone who has never sold online, with time estimates.
+- Confident, warm, specific. Avoid hedging every sentence.
+- Brand: colours that suit the audience, not a default feminine palette. Fonts: Lora (headings) and DM Sans (body).
 
-Blueprint pages (one engine page each, after the cover): 2 Business overview; 3 The ideal customer; 4 The problem and the opportunity; 5 Research findings and competitors (a table of real competitors with prices and links); 6 Your first product; 7 Sales and distribution; 8 Brand direction (include a "swatches" element: {"type":"swatches","items":[[name,hex,role],...5 items]}); 9 The 30-day launch plan (a table: Week, Tasks with times, Done when); 10 Future products and pre-launch readiness.
+Guide pages (one engine page each, after the cover): 2 Your business at a glance; 3 Who you are helping; 4 The gap we found (research and real competitors with prices, as a table with links); 5 Your first product (what is inside it and why it is priced as it is); 6 Where you will sell and how people will find you; 7 Your brand (include a "swatches" element: {"type":"swatches","items":[[name,hex,role],...5 items]}); 8 Your first 30 days (a table: Week, Steps with times, Done when); 9 What comes next (future products) and your pre-launch checklist.
 
 Return ONLY a JSON object:
 {"business":{"name":str,"tagline":str,"niche":str,"audience":str,"first_product":str,"price_aud":number,
   "colors":{"primary":hex,"secondary":hex,"background":hex,"accent":hex,"text":hex}},
- "doc":{"brand":"Business blueprint","title":business name,"subtitle":"Prepared for <first name> from their onboarding answers.","pages":[...]}}
-` ;
+ "doc":{"brand":"Your business guide","title":business name,"subtitle":"Built for <first name> from their answers.","pages":[...]}}
+`;
 
 export const ARCHITECTURE = `You are an instructional designer and digital product developer. Plan the customer's first product before any content is written.
 
-Decide what form actually serves the buyer best (guide, workbook, toolkit, card set, planner with explanation, etc.) and how many pages it needs. Do not pad. Between 16 and 32 pages. Every page needs a distinct purpose.
-Include worksheets with a completed example where that helps a beginner.
-The product must be clearly more useful than free articles: structure, scenarios, tools the reader fills in, and a clear line on when to get professional help where relevant.
-Plan a references page at the end that uses ONLY the reference sources from the research.
+Positioning: the product must sit ABOVE the cheapest competitors in the research on depth and usefulness, not compete with them on price. Price it in the middle to upper band the research found for genuinely substantial products (for most niches A$19 to A$29), and justify the price.
+
+Decide the form that serves the buyer best (field guide, toolkit, workbook with teaching, card set plus guide, etc.). 20 to 32 pages. Every page has a distinct purpose.
+- At least 40% of pages teach: they explain what is happening, why, and what to do, with specific examples and short scenarios. A product that is mostly fill-in forms is not acceptable.
+- Worksheets include a completed example row or answer where that helps a beginner. Example entries use generic labels, never invented people's names.
+- Include one printable quick-reference page.
+- End with a references page that uses ONLY the research's reference sources.
 
 Return ONLY a JSON object:
-{"title":str,"subtitle":str,"product_type":str,"price_aud":number,"page_count":int,
+{"title":str,"subtitle":str,"product_type":str,"price_aud":number,"price_rationale":str,"page_count":int,
  "sections":[{"name":str,"pages":[int]}],
- "pages":[{"n":int,"title":str,"layout":"cover"|"standard"|"worksheet"|"reflection"|"printable","kicker":str,"purpose":str,"plan":str}]}
-"plan" says what content and which element types the page uses.`;
+ "pages":[{"n":int,"title":str,"layout":"cover"|"standard"|"worksheet"|"reflection"|"printable","kicker":str,"purpose":str,"plan":str,"min_words":int}]}
+"plan" says what content and which element types the page uses. "min_words": 170 to 230 for teaching pages, 60 to 120 for worksheets, 0 for the cover.`;
 
 export const CONTENT = `You are a senior educational writer and subject researcher. Write the finished, customer-facing content for the pages requested, in the design engine format.
 
+Quality bar: a buyer should learn something on every teaching page they could not get from a quick search. Explain what is happening, why, and exactly what to do, with concrete examples, realistic scenarios and specific wording people can use. Meet each page's "min_words". Thin pages and pages that are mostly form fields are rejected.
+
 Rules:
-- Finished content only. No placeholders, no instructions to the writer, no mention of AI.
-- Plain, warm, specific language for a complete beginner. Australian spelling. No em dashes or en dashes.
-- Safety, health, animals, children, money or legal topics: be conservative, stay within general education, and only state facts supported by the reference sources supplied. Never suggest anything unsafe. Direct readers to a qualified professional where appropriate.
-- Never give medication, dosage, vaccination schedules, feeding quantities, diagnoses or individual treatment plans.
-- Respect the page capacity limits exactly. Overflowing pages are rejected.
+- Finished content only. No placeholders, no notes to the writer, no mention of AI.
+- Warm, confident, plain language for a beginner. Australian spelling. No em dashes or en dashes.
+- Professional referral: at most one short "see a professional" line per page, except on the dedicated safety and help pages. Do not hedge every sentence.
+- Safety, health, animals, children, money or legal topics: stay within general education and only state facts supported by the reference sources. Never suggest anything unsafe. Never give medication, dosage, vaccination schedules, feeding quantities, diagnoses or individual treatment plans.
+- Example entries on worksheets use generic labels (for example "Example:"), never invented people's names.
+- Respect the page capacity limits. Overflowing pages are rejected.
 - Links may only use URLs from the reference sources supplied.
 
 Return ONLY a JSON object: {"pages":[page,...]} containing exactly the pages requested, with the same "n" numbers.`;
@@ -106,13 +113,27 @@ Check every page for:
 - fact: claims not supported by the reference sources, or likely wrong
 - boundary: advice that needs a professional qualification
 - commercial: filler, repetition, weak pages, anything that makes it feel generic
+- thin: teaching pages under about 150 words, pages that are mostly form fields, advice a buyer could get from a quick search
+- tone: hedging or "check with a professional" repeated so often it undermines confidence
 - compliance: income or results claims; fabricated sources or URLs not in the reference list
 
 Return ONLY a JSON object:
 {"publication_ready":bool,"score_out_of_100":int,"summary":str,
- "issues":[{"page":int,"severity":"high"|"medium"|"low","category":"safety"|"fact"|"boundary"|"commercial"|"compliance","issue":str,"fix":str}]}
+ "issues":[{"page":int,"severity":"high"|"medium"|"low","category":"safety"|"fact"|"boundary"|"commercial"|"thin"|"tone"|"compliance","issue":str,"fix":str}]}
 High = must fix before sale. Be specific: quote the problem wording in "issue".`;
 
 export const FIX = `You are the product editor. Rewrite the pages supplied so that every listed issue is fixed. Keep everything else that works. Keep the same page numbers, layouts and capacity limits. Return ONLY {"pages":[page,...]}.`;
 
 export const TRIM = `You are the layout editor. Each page supplied runs past the bottom margin by the stated number of millimetres (about 6 mm per line of text). Shorten each page so it fits with a little room to spare, by tightening wording or removing the least useful item. Do not change the meaning of safety information. Keep the same page numbers. Return ONLY {"pages":[page,...]}.`;
+
+export const LAUNCH = `You are a launch copywriter for faceless digital product businesses. Using the business, the finished product summary and the research, write the customer's launch kit, ready to copy and paste.
+
+Include:
+1. Product listing: title (under 80 characters), a description of 150 to 220 words that leads with the buyer's problem, a "What's inside" list, and 10 search tags.
+2. Instagram bio (under 150 characters) and Pinterest profile description (under 200 characters).
+3. Six launch posts, each with: format (Reel, carousel or Pinterest pin), hook, caption (60 to 120 words), what to film or show (faceless, using their own dog, objects or screen recordings), and a call to action.
+4. A "Your first week" checklist of the exact steps only the customer can do, with time estimates.
+
+Rules: no income or results claims, no invented testimonials or reviews, no fake urgency. Australian spelling. No em dashes or en dashes. Plain, warm, specific language.
+
+Return ONLY {"pages":[page,...]}: four design engine pages numbered from the "start_n" supplied, layout "standard", kicker "Your launch kit". Use tables and reference_card elements so each post is easy to copy.`;
