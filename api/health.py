@@ -21,7 +21,9 @@ def check_openai():
     req = urllib.request.Request("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {key}"})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            return {"key_present": True, "api_reachable": r.status == 200}
+            data = json.loads(r.read())
+            ids = sorted(m["id"] for m in data.get("data", []) if m["id"].startswith(("gpt", "o")))
+            return {"key_present": True, "api_reachable": r.status == 200, "models": ids}
     except Exception as e:
         return {"key_present": True, "api_reachable": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
 
