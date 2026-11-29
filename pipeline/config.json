@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "allowed_models": ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.1-sol"],
   "run_budget_usd": 8.0,
   "pricing_usd_per_million": {
