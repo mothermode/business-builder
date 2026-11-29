@@ -228,6 +228,21 @@ async function pipeline() {
   status(`Done. US$${run.total_usd.toFixed(4)} across ${run.calls.length} calls.`);
 }
 
+// Save the whole run (all stage outputs) to Supabase so it can be reviewed and re-rendered later.
+const SB_URL = "https://goijnhetzacyypvgsrko.supabase.co";
+const SB_KEY = "sb_publishable_q_YxfZAOS_Ut8ESRNiABfg_z-yzLQ1x"; // publishable key: safe in browser code, can only call bb_save_lab_run
+async function saveRun() {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/bb_save_lab_run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+      body: JSON.stringify({ p_label: run.label || "lab run", p_customer: run.customer, p_total_usd: +run.total_usd.toFixed(4), p_payload: run }),
+    });
+    run.saved = r.ok ? await r.json() : `save failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`;
+  } catch (e) { run.saved = "save failed: " + e.message; }
+  $("total").textContent += ` | saved: ${run.saved}`;
+}
+
 function showRecord() {
   const { outputs, ...summary } = run;
   $("record").textContent = JSON.stringify(summary, null, 1);
@@ -237,7 +252,7 @@ $("run").onclick = async () => {
   $("run").disabled = true;
   try { await pipeline(); }
   catch (e) { status("Stopped: " + e.message, true); run.error = e.message; }
-  finally { showRecord(); window.RUN_JSON = JSON.stringify(run); }
+  finally { await saveRun(); showRecord(); window.RUN_JSON = JSON.stringify(run); }
 };
 </script>
 </body>
