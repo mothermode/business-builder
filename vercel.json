@@ -19,6 +19,10 @@
     "api/reveal.py": {
       "maxDuration": 120,
       "includeFiles": "{pipeline/**,api/generate.py}"
+    },
+    "api/interactive.py": {
+      "maxDuration": 30,
+      "includeFiles": "{engine/**,fonts/web/**}"
     }
   }
 }
