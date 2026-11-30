@@ -1,0 +1,25 @@
+{
+  "brand": "Sample Co",
+  "title": "Sample Interactive Planner",
+  "subtitle": "Test fixture for the interactive engine. Not customer content.",
+  "welcome": "This sample shows every screen type. Work through the steps in order, or jump to any one. **Your answers save on this device.**",
+  "colors": {"primary": "#263D32", "secondary": "#819486", "background": "#F5F0E6", "accent": "#B96647", "text": "#292E2B"},
+  "footer": "Sample footer line. Made with care.",
+  "screens": [
+    {"type": "lesson", "title": "How this works", "summary": "Start here", "body": "A lesson screen teaches. It supports paragraphs, **bold**, *italics* and lists.\n\n- First point\n- Second point\n\n### A subheading\n\nMore teaching text.", "callouts": [{"title": "Good to know", "body": "Callouts highlight one idea."}]},
+    {"type": "quiz", "title": "What's your style?", "summary": "Four quick questions", "intro": "Pick the answer that fits best.",
+     "questions": [
+       {"q": "How do you like to plan?", "options": [{"label": "Everything written down", "scores": {"planner": 2}}, {"label": "Loosely, in my head", "scores": {"flexible": 2}}]},
+       {"q": "A free Saturday looks like", "options": [{"label": "A list and a plan", "scores": {"planner": 1}}, {"label": "See what happens", "scores": {"flexible": 1}}]}
+     ],
+     "results": {"planner": {"title": "The Planner", "body": "You like structure. Use the weekly plan."}, "flexible": {"title": "The Flexible One", "body": "You like room to move. Use the checklist only."}}},
+    {"type": "checklist", "title": "Before you start", "summary": "Tick off as you go", "groups": [{"title": "Gather", "items": ["Item one", "Item two", "Item three"]}, {"title": "Set up", "items": ["Item four", "Item five"]}]},
+    {"type": "planner", "title": "Weekly plan", "summary": "Fill it in once a week", "repeatable": true, "entry_label": "Week",
+     "fields": [{"label": "Week starting", "type": "date"}, {"label": "Main focus", "type": "text", "hint": "One thing that matters most"}, {"label": "Energy", "type": "select", "options": ["Low", "Medium", "High"]}, {"label": "Notes", "type": "textarea"}]},
+    {"type": "tracker", "title": "Daily tracker", "summary": "Seven days", "rows": ["Habit one", "Habit two", "Habit three"], "periods": 7, "period_label": "Day"},
+    {"type": "calculator", "title": "Budget calculator", "summary": "Work out your numbers", "inputs": [{"id": "price", "label": "Price", "unit": "A$", "default": 27}, {"id": "qty", "label": "Quantity", "default": 10}, {"id": "fee", "label": "Fee", "unit": "%", "default": 5}],
+     "outputs": [{"label": "Total", "formula": "price * qty", "format": "currency"}, {"label": "After fees", "formula": "price * qty * (1 - fee / 100)", "format": "currency"}, {"label": "Bad formula", "formula": "alert(1)"}], "note": "Sample note under the results."},
+    {"type": "reference", "title": "Quick reference", "summary": "Look things up", "items": [{"term": "Term one", "detail": "Detail for term one."}, {"term": "Term two", "detail": "Detail with a [link](https://example.com)."}]},
+    {"type": "mystery", "title": "Unknown type, no body"}
+  ]
+}
