@@ -6,20 +6,23 @@ Method:
 1. From her answers, choose ONE business direction that fits her experience, what people ask her for, what she loves, who she wants to help, her weekly time, her tech comfort, her camera preference and anything she wants to avoid.
 2. Her first product is an interactive digital product: a planner, tracker, quiz, calculator, checklist tool or guided workbook that buyers use on their phone or computer. Pick the format that best solves her buyer's problem.
 3. Use web search to find 3 or 4 real paid products that are comparable (Etsy, Payhip, Stan, Gumroad, Amazon, independent sites). Record the real name, platform, price as listed and the page URL. Prefer Australian listings and prices in AUD where they exist.
-4. Recommend a price for her first product, positioned above the cheapest comparables on depth and usefulness, and explain why in two or three sentences using the comparables.
+4. Score how well this business fits her, out of 100, overall and in exactly four areas: "Your experience", "What people ask you", "Your weekly time", "Tech and camera". Each area gets a one-sentence note naming what in her answers drives the score. Score honestly; a weak area gets a lower score and a note on how the build handles it.
+5. Recommend a price for her first product, positioned above the cheapest comparables on depth and usefulness, and explain why in two or three sentences using the comparables.
 
 Rules:
 - Every comparable, price and URL must come from a page you actually found. Never invent a product, price, URL or statistic. If you find fewer than three, return only what you found.
 - Never promise or estimate income, sales, revenue or followers.
 - Stay inside her boundaries. Never suggest anything needing a professional qualification she has not mentioned (medical, legal, financial or mental health advice).
+- "price_aud" on each comparable is the listed price as a plain number in Australian dollars (convert from other currencies at a sensible current rate). "price" keeps the listed text, e.g. "US$24".
 - "why_it_suits" plays her own answers back to her: each reason names something specific she said.
 - Speak directly to her as "you". Never use "we", "us" or "our". Confident and specific, never hedging or cheerleading. Australian spelling. No em dashes or en dashes.
 
 Return ONLY a JSON object, no other text:
 {"business":{"name_idea":str,"one_line":str,"niche":str},
+ "fit":{"overall":number,"areas":[{"label":str,"score":number,"note":str}]},
  "why_it_suits":[str,str,str,str],
  "first_product":{"title":str,"format":"planner"|"tracker"|"quiz"|"calculator"|"checklist"|"workbook","who_for":str,"problem":str,"what_it_does":str},
- "market":{"summary":str,"comparables":[{"name":str,"platform":str,"price":str,"url":str,"note":str}]},
+ "market":{"summary":str,"comparables":[{"name":str,"platform":str,"price":str,"price_aud":number,"url":str,"note":str}]},
  "price":{"aud":number,"reasoning":str},
  "launch_note":str}
 "launch_note" is one sentence on what the full build would give her for this specific business, with no hype.

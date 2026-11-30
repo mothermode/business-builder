@@ -52,6 +52,31 @@ def clean(result, sources):
     return [c.get("name") for c in removed]
 
 
+def num(v, lo, hi):
+    try:
+        return max(lo, min(hi, round(float(str(v).replace("A$", "").replace("$", "").replace(",", "")))))
+    except (TypeError, ValueError):
+        return None
+
+
+def tidy_numbers(result):
+    """Clamp chart numbers so a bad model value can never break the visuals."""
+    fit = result.get("fit") if isinstance(result.get("fit"), dict) else {}
+    areas = []
+    for a in (fit.get("areas") or [])[:4]:
+        if isinstance(a, dict) and num(a.get("score"), 0, 100) is not None:
+            areas.append({"label": str(a.get("label", ""))[:40], "score": num(a.get("score"), 0, 100), "note": str(a.get("note", ""))[:240]})
+    overall = num(fit.get("overall"), 0, 100)
+    if overall is None and areas:
+        overall = round(sum(a["score"] for a in areas) / len(areas))
+    result["fit"] = {"overall": overall or 0, "areas": areas}
+    for c in (result.get("market") or {}).get("comparables") or []:
+        c["price_aud"] = num(c.get("price_aud"), 0, 5000) or 0
+    price = result.get("price") if isinstance(result.get("price"), dict) else {}
+    price["aud"] = num(price.get("aud"), 1, 5000) or 0
+    result["price"] = price
+
+
 def answers_text(body):
     lines = []
     for key, (label, cap) in FIELDS.items():
@@ -93,6 +118,7 @@ def run(body):
     except Exception:
         return 502, {"error": "The reveal could not be read. Please try again."}
     removed = clean(result, sources)
+    tidy_numbers(result)
     usage = resp.get("usage", {}) or {}
     return 200, {
         "reveal": result,

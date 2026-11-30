@@ -7,192 +7,245 @@
 <title>Find your business | Launchwell</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Gilda+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/launchwell.css">
 </head>
 <body>
-<header class="wrap top">
-  <a class="wordmark" href="/">Launchwell</a>
-  <span class="fine" id="count"></span>
+<header class="top">
+  <div class="wrap"><a class="wordmark" href="/">Launchwell</a><span class="fine" id="count"></span></div>
 </header>
 
-<main class="narrow" style="padding-bottom:80px">
-<form id="quiz" novalidate>
+<main>
+<form id="quiz" class="quiz-shell" novalidate>
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-
-  <div class="step" data-required>
-    <div class="q"><label class="q-label" for="experience">What do you do now, and what have you done before?</label>
-    <p class="hint">Work, study, parenting, volunteering. All of it counts.</p>
-    <textarea id="experience" name="experience" maxlength="800"></textarea></div>
-  </div>
-
-  <div class="step" data-required>
-    <div class="q"><label class="q-label" for="asked_for">What do people regularly ask you for help with?</label>
-    <p class="hint">The thing friends message you about, or the question you answer again and again.</p>
-    <textarea id="asked_for" name="asked_for" maxlength="800"></textarea></div>
-  </div>
-
-  <div class="step" data-required>
-    <div class="q"><label class="q-label" for="love">What could you talk about for hours?</label>
-    <p class="hint">Topics, hobbies or skills you genuinely enjoy.</p>
-    <textarea id="love" name="love" maxlength="800"></textarea></div>
-  </div>
-
-  <div class="step" data-required>
-    <div class="q"><label class="q-label" for="who">Who would you love to help?</label>
-    <p class="hint">Be as specific as you like: new mums, small business owners, first-home buyers.</p>
-    <textarea id="who" name="who" maxlength="600"></textarea></div>
-  </div>
-
-  <div class="step" data-required>
-    <fieldset class="q"><legend>How much time can you give it each week?</legend>
-    <div class="choices">
-      <label class="choice"><input type="radio" name="time" value="Under 3 hours a week">Under 3 hours</label>
-      <label class="choice"><input type="radio" name="time" value="3 to 6 hours a week">3 to 6 hours</label>
-      <label class="choice"><input type="radio" name="time" value="6 to 10 hours a week">6 to 10 hours</label>
-      <label class="choice"><input type="radio" name="time" value="More than 10 hours a week">More than 10 hours</label>
-    </div></fieldset>
-  </div>
-
-  <div class="step" data-required>
-    <fieldset class="q"><legend>How comfortable are you with online tools?</legend>
-    <div class="choices">
-      <label class="choice"><input type="radio" name="tech" value="Brand new to this">Brand new to this</label>
-      <label class="choice"><input type="radio" name="tech" value="Can use Canva and Instagram">I can use Canva and Instagram</label>
-      <label class="choice"><input type="radio" name="tech" value="Confident with online tools">Confident with online tools</label>
-      <label class="choice"><input type="radio" name="tech" value="Very techy">Very techy</label>
-    </div></fieldset>
-  </div>
-
-  <div class="step" data-required>
-    <fieldset class="q"><legend>How do you feel about being on camera?</legend>
-    <div class="choices">
-      <label class="choice"><input type="radio" name="camera" value="Fully faceless">Fully faceless</label>
-      <label class="choice"><input type="radio" name="camera" value="Voice but no face">Voice, but no face</label>
-      <label class="choice"><input type="radio" name="camera" value="Happy on camera">Happy on camera</label>
-      <label class="choice"><input type="radio" name="camera" value="Not sure yet">Not sure yet</label>
-    </div></fieldset>
-  </div>
-
-  <div class="step">
-    <div class="q"><label class="q-label" for="avoid">Anything you don't want to do or talk about?</label>
-    <p class="hint">Optional. Topics, tasks or ways of working you want left out.</p>
-    <textarea id="avoid" name="avoid" maxlength="600"></textarea></div>
-  </div>
-
-  <div class="step" data-final>
-    <div class="q"><label class="q-label" for="first_name">Where should your reveal go?</label>
-    <p class="hint">Your reveal shows on the next screen, and a copy goes to your inbox.</p>
-    <input type="text" id="first_name" name="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
-    <input type="email" id="email" name="email" autocomplete="email" placeholder="Email address" maxlength="200">
-    <label class="choice" style="margin-top:14px;background:transparent;border:0;padding:0"><input type="checkbox" id="consent" name="consent"><span class="fine" style="margin:0">Send me my reveal and Launchwell emails. Unsubscribe any time.</span></label></div>
-  </div>
-
+  <div class="q-count" id="qcount"></div>
+  <div id="steps"></div>
   <p class="err" id="err" role="alert"></p>
   <div class="nav">
     <button type="button" class="btn btn-ghost" id="back">Back</button>
-    <button type="button" class="btn" id="next">Next</button>
+    <button type="button" class="btn" id="next">Next <span class="arr">&rarr;</span></button>
   </div>
 </form>
 
 <div id="loading" class="loading" hidden>
+  <div class="spinner" aria-hidden="true"></div>
   <p class="eyebrow">Your reveal</p>
-  <h2>Researching your market<span class="dots"></span></h2>
-  <p class="lead" style="margin:0 auto">Checking what's selling right now for someone with your answers. This takes about a minute.</p>
+  <h2>Researching your market</h2>
+  <ul class="load-steps" id="lsteps">
+    <li>Reading your answers</li>
+    <li>Matching you to a business</li>
+    <li>Finding what's selling right now</li>
+    <li>Checking real prices</li>
+    <li>Choosing your first product</li>
+    <li>Setting your recommended price</li>
+  </ul>
 </div>
 
 <div id="result" class="result" hidden></div>
 </main>
 
 <script>
-const steps = [...document.querySelectorAll(".step")];
+const ICON = {
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+  rocket: '<svg viewBox="0 0 24 24"><path d="M5 19c3-1 5-3 6-6l2-2c3-3 6-4 8-4 0 2-1 5-4 8l-2 2c-3 1-5 3-6 6"/><path d="M9 15l-4-4 3-1 4 4Z"/></svg>',
+  hand: '<svg viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-3 7-7 7s-6-2-7-5l-1-3a1.5 1.5 0 0 1 2.7-1.2L8 15"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  camera: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
+  seed: '<svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 4-3 7-8 7ZM12 13c0-3-2-5-6-5 0 3 2 5 6 5Z"/></svg>',
+  grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  code: '<svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>',
+};
+
+// Every question: tappable options first, own words optional. Single-choice questions move on with one tap.
+const Q = [
+  { id: "experience", kind: "multi", title: "What do you do now, and what have you done before?", hint: "Tap everything that applies. Work, study, parenting and volunteering all count.",
+    chips: ["Parenting", "Teaching or education", "Healthcare", "Office or admin", "Hospitality", "Retail or sales", "Creative or design", "Trades", "Finance or bookkeeping", "Running a small business", "Fitness or wellbeing", "Studying"],
+    own: "Anything else? Add your own words (optional)" },
+  { id: "asked_for", kind: "multi", title: "What do people ask you for help with?", hint: "The things friends message you about, or the questions you answer again and again.",
+    chips: ["Getting organised", "Meal planning and recipes", "Budgeting and money", "Kids and parenting", "Fitness and exercise", "Beauty and style", "Home and decorating", "Planning trips", "Study and careers", "Pets", "Tech and apps", "Events and parties"],
+    own: "Anything more specific? (optional)" },
+  { id: "love", kind: "multi", title: "What could you talk about for hours?", hint: "Topics, hobbies or skills you genuinely enjoy.",
+    chips: ["Food and cooking", "Home and interiors", "Travel", "Fashion and beauty", "Health and wellbeing", "Books and writing", "Gardening", "Animals", "Crafts and DIY", "Money and saving", "Fitness and sport", "Productivity and planning"],
+    own: "Your own topics (optional)" },
+  { id: "who", kind: "multi", title: "Who would you love to help?", hint: "Pick the people you would most enjoy creating for.",
+    chips: ["New mums", "Busy parents", "Teachers", "Small business owners", "Students", "Couples planning a wedding", "Pet owners", "First-home buyers", "Fitness beginners", "Women starting over", "Creatives", "Retirees"],
+    own: "Someone more specific? (optional)" },
+  { id: "time", kind: "single", title: "How much time can you give it each week?", hint: "Be realistic. Every option works.",
+    cards: [["Under 3 hours", "Small, steady steps", "clock"], ["3 to 6 hours", "A couple of evenings", "seed"], ["6 to 10 hours", "A solid side project", "spark"], ["More than 10 hours", "Ready to go all in", "rocket"]] },
+  { id: "tech", kind: "single", title: "How comfortable are you with online tools?", hint: "Launchwell sets you up either way.",
+    cards: [["Brand new to this", "Step-by-step instructions, please", "help"], ["I can use Canva and Instagram", "Comfortable with the basics", "phone"], ["Confident with online tools", "Happy to set things up", "grid"], ["Very techy", "Bring on the details", "code"]] },
+  { id: "camera", kind: "single", title: "How do you feel about being on camera?", hint: "Faceless businesses do well too.",
+    cards: [["Fully faceless", "Hands, objects and text on screen", "hand"], ["Voice but no face", "Voiceovers are fine", "mic"], ["Happy on camera", "Show my face", "camera"], ["Not sure yet", "Keep my options open", "help"]] },
+  { id: "avoid", kind: "multi", optional: true, title: "Anything you want to avoid?", hint: "Optional. Tap anything you want left out.",
+    chips: ["Being on camera", "Selling physical products", "Talking to customers live", "Coaching or calls", "Lots of tech", "Posting every day", "Medical or legal advice", "Spending money upfront"],
+    own: "Anything else to avoid? (optional)" },
+  { id: "details", kind: "details", title: "Where should your reveal go?", hint: "Your reveal shows on the next screen, and a copy goes to your inbox." },
+];
+
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const A = {}; Q.forEach((q) => A[q.id] = { picked: [], own: "" });
 let i = 0;
-const params = new URLSearchParams(location.search);
+
+function stepHtml(q) {
+  let body = "";
+  if (q.kind === "multi") {
+    body = `<div class="chips">${q.chips.map((c) => `<button type="button" class="chip" aria-pressed="false" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <label class="own-label" for="own_${q.id}">${esc(q.own)}</label><textarea id="own_${q.id}" maxlength="400"></textarea>`;
+  } else if (q.kind === "single") {
+    body = `<div class="cards">${q.cards.map(([t, s, ic]) => `<button type="button" class="opt" aria-pressed="false" data-v="${esc(t)}"><span class="icon">${ICON[ic]}</span><span><strong>${esc(t)}</strong><small>${esc(s)}</small></span></button>`).join("")}</div>`;
+  } else {
+    body = `<input type="text" id="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
+      <input type="email" id="email" autocomplete="email" placeholder="Email address" maxlength="200">
+      <label class="consent"><input type="checkbox" id="consent"><span>Send me my reveal and Launchwell emails. Unsubscribe any time.</span></label>`;
+  }
+  return `<div class="step" data-id="${q.id}"><h1 class="q-title">${esc(q.title)}</h1><p class="q-hint">${esc(q.hint)}</p>${body}</div>`;
+}
+$("steps").innerHTML = Q.map(stepHtml).join("");
+const steps = [...document.querySelectorAll(".step")];
+
+steps.forEach((el, n) => {
+  const q = Q[n];
+  el.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on);
+    A[q.id].picked = on ? [...A[q.id].picked, b.dataset.v] : A[q.id].picked.filter((x) => x !== b.dataset.v);
+    $("err").textContent = "";
+  });
+  el.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    el.querySelectorAll(".opt").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    A[q.id].picked = [b.dataset.v];
+    $("err").textContent = "";
+    setTimeout(() => { if (i === n) $("next").click(); }, 280);
+  });
+  const ta = el.querySelector("textarea");
+  if (ta) ta.oninput = () => { A[q.id].own = ta.value; $("err").textContent = ""; };
+});
 
 function show() {
   steps.forEach((s, n) => s.classList.toggle("on", n === i));
-  $("bar").style.width = `${((i + 1) / steps.length) * 100}%`;
-  $("count").textContent = i < steps.length - 1 ? `Question ${i + 1} of ${steps.length - 1}` : "Last step";
+  const total = Q.length - 1;
+  $("bar").style.width = `${((i + 1) / Q.length) * 100}%`;
+  $("qcount").textContent = i < total ? `Question ${i + 1} of ${total}` : "Last step";
   $("back").style.visibility = i === 0 ? "hidden" : "visible";
-  $("next").textContent = i === steps.length - 1 ? "Show my reveal" : "Next";
+  $("next").innerHTML = i === Q.length - 1 ? 'Show my reveal <span class="arr">&rarr;</span>' : 'Next <span class="arr">&rarr;</span>';
   $("err").textContent = "";
-  const f = steps[i].querySelector("textarea, input");
-  if (f && window.innerWidth > 600) f.focus();
 }
 
 function valid() {
-  const s = steps[i];
-  if (s.hasAttribute("data-required")) {
-    const ta = s.querySelector("textarea");
-    if (ta && ta.value.trim().length < 3) return "Add a few words so your reveal fits you.";
-    const radios = s.querySelectorAll("input[type=radio]");
-    if (radios.length && ![...radios].some((r) => r.checked)) return "Choose one option.";
-  }
-  if (s.hasAttribute("data-final")) {
+  const q = Q[i];
+  if (q.kind === "multi" && !q.optional && !A[q.id].picked.length && A[q.id].own.trim().length < 3) return "Tap at least one option, or add a few words.";
+  if (q.kind === "single" && !A[q.id].picked.length) return "Choose one option.";
+  if (q.kind === "details") {
     if (!$("first_name").value.trim()) return "Add your first name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim())) return "Add a valid email address.";
   }
   return "";
 }
 
-steps.forEach((s) => s.addEventListener("input", () => { $("err").textContent = ""; }));
-$("back").onclick = () => { if (i > 0) { i--; show(); } };
+$("back").onclick = () => { if (i > 0) { i--; show(); window.scrollTo(0, 0); } };
 $("next").onclick = () => {
   const e = valid();
   if (e) { $("err").textContent = e; return; }
-  if (i < steps.length - 1) { i++; show(); window.scrollTo(0, 0); } else submit();
+  if (i < Q.length - 1) { i++; show(); window.scrollTo(0, 0); } else submit();
 };
-$("quiz").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") { e.preventDefault(); $("next").click(); }
-});
 
 function answers() {
-  const fd = new FormData($("quiz"));
-  const a = {};
-  for (const [k, v] of fd.entries()) a[k] = String(v).trim();
-  a.consent = $("consent").checked;
-  return a;
+  const out = {};
+  Q.forEach((q) => {
+    if (q.kind === "details") return;
+    const a = A[q.id];
+    const parts = [];
+    if (a.picked.length) parts.push((q.kind === "single" ? "" : "Selected: ") + a.picked.join(", "));
+    if (a.own.trim()) parts.push("In her own words: " + a.own.trim());
+    out[q.id] = parts.join(". ");
+  });
+  out.first_name = $("first_name").value.trim();
+  out.email = $("email").value.trim();
+  out.consent = $("consent").checked;
+  return out;
 }
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// ---------- charts ----------
+function donut(score, size, label) {
+  const s = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+  return `<div class="donut" style="width:${size}px;height:${size}px" role="img" aria-label="${esc(label || "Fit")}: ${s} out of 100">
+    <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#e9edf7" stroke-width="4.6"/>
+    <circle class="arc" cx="21" cy="21" r="15.9" fill="none" stroke="#1f3a8a" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="0 100" data-to="${s}"/></svg>
+    <div class="val"><div><b>${s}</b>${label ? `<small>${esc(label)}</small>` : ""}</div></div></div>`;
+}
+function animate() {
+  setTimeout(() => {
+    document.querySelectorAll(".arc").forEach((c) => { c.style.transition = "stroke-dasharray 1s ease"; const v = +c.dataset.to; c.setAttribute("stroke-dasharray", `${v} ${100 - v}`); });
+    document.querySelectorAll(".bar-track i").forEach((b) => b.style.width = b.dataset.w + "%");
+  }, 60);
+}
+function priceBars(comps, yours) {
+  const rows = comps.filter((c) => Number(c.price_aud) > 0).map((c) => ({ name: c.name, v: Number(c.price_aud), you: false }));
+  if (Number(yours) > 0) rows.push({ name: "Your price", v: Number(yours), you: true });
+  if (rows.length < 2) return "";
+  rows.sort((a, b) => a.v - b.v);
+  const max = Math.max(...rows.map((r) => r.v));
+  return `<div class="bars" role="img" aria-label="Prices of similar products compared with your recommended price">${rows.map((r) =>
+    `<div class="bar-row ${r.you ? "you" : ""}"><span class="bar-name" title="${esc(r.name)}">${esc(r.name)}</span><span class="bar-track"><i data-w="${Math.max(4, (r.v / max) * 100)}"></i></span><span class="bar-val">A$${esc(r.v)}</span></div>`).join("")}</div>`;
+}
 const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
 
 function render(r, name) {
-  const comps = (r.market?.comparables || []).map((c) => {
+  const fit = r.fit || {};
+  const comps = r.market?.comparables || [];
+  const table = comps.map((c) => {
     const u = safeUrl(c.url);
     const n = u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(c.name)}</a>` : esc(c.name);
     return `<tr><td>${n}</td><td>${esc(c.platform)}</td><td>${esc(c.price)}</td><td>${esc(c.note)}</td></tr>`;
   }).join("");
   $("result").innerHTML = `
-    <p class="eyebrow">${esc(name ? name + ", your reveal" : "Your reveal")}</p>
-    <h2>${esc(r.business?.name_idea)}</h2>
-    <p class="lead">${esc(r.business?.one_line)}</p>
+    <div class="block result-hero">
+      <div>
+        <p class="eyebrow">${esc(name ? name + ", your reveal" : "Your reveal")}</p>
+        <h1 style="font-size:clamp(36px,5vw,54px)">${esc(r.business?.name_idea)}</h1>
+        <p class="lead" style="margin:0">${esc(r.business?.one_line)}</p>
+      </div>
+      ${donut(fit.overall, 190, "Overall fit")}
+    </div>
 
-    <div class="block"><h3>Why it suits you</h3>
+    ${(fit.areas || []).length ? `<div class="block"><p class="eyebrow">How it fits you</p><h3>Your fit, area by area</h3>
+      <div class="minis">${fit.areas.map((a) => `<div class="mini">${donut(a.score, 110, "")}<strong>${esc(a.label)}</strong><p>${esc(a.note)}</p></div>`).join("")}</div>
+      <p class="fine" style="margin:18px 0 0">Fit scores show how closely this business matches your answers.</p></div>` : ""}
+
+    <div class="block"><p class="eyebrow">Why it suits you</p><h3>Built on what you told Launchwell</h3>
       <ul class="why-list">${(r.why_it_suits || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
 
     <div class="block"><p class="eyebrow">Your first product</p><h3>${esc(r.first_product?.title)}</h3>
-      <p><strong>Format:</strong> interactive ${esc(r.first_product?.format)}</p>
-      <p><strong>Who it's for:</strong> ${esc(r.first_product?.who_for)}</p>
-      <p><strong>The problem it solves:</strong> ${esc(r.first_product?.problem)}</p>
-      <p>${esc(r.first_product?.what_it_does)}</p></div>
+      <p>${esc(r.first_product?.what_it_does)}</p>
+      <div class="facts">
+        <div class="fact"><small>Format</small><b>Interactive ${esc(r.first_product?.format)}</b></div>
+        <div class="fact"><small>Who it's for</small><b>${esc(r.first_product?.who_for)}</b></div>
+        <div class="fact"><small>The problem it solves</small><b>${esc(r.first_product?.problem)}</b></div>
+      </div></div>
 
     <div class="block"><p class="eyebrow">The market right now</p><h3>What similar products sell for</h3>
       <p>${esc(r.market?.summary)}</p>
-      ${comps ? `<div style="overflow-x:auto"><table class="comp"><thead><tr><th>Product</th><th>Where</th><th>Price</th><th>Note</th></tr></thead><tbody>${comps}</tbody></table></div>` : ""}</div>
+      ${priceBars(comps, r.price?.aud)}
+      ${table ? `<div style="overflow-x:auto;margin-top:18px"><table class="comp"><thead><tr><th>Product</th><th>Where</th><th>Listed price</th><th>Note</th></tr></thead><tbody>${table}</tbody></table></div>` : ""}</div>
 
-    <div class="block"><p class="eyebrow">Recommended price</p><div class="price" style="font-size:64px">A$${esc(r.price?.aud)}</div>
-      <p>${esc(r.price?.reasoning)}</p></div>
+    <div class="block price-rec">
+      <div><p class="eyebrow">Recommended price</p><div class="price" style="font-size:72px;margin:0">A$${esc(r.price?.aud)}</div></div>
+      <p style="margin:0">${esc(r.price?.reasoning)}</p></div>
 
-    <div class="block dark" style="border-radius:16px;padding:32px;margin-top:8px">
+    <div class="block dark" style="padding:36px">
       <p class="eyebrow">The Complete Business Launch System</p>
-      <h3>Build this business</h3>
+      <h2 style="font-size:clamp(30px,4vw,42px)">Build this business</h2>
       <p class="lead">${esc(r.launch_note)}</p>
-      <a class="btn" href="/checkout">Build it for A$147</a>
+      <a class="btn btn-xl" href="/checkout">Build it for A$147 <span class="arr">&rarr;</span></a>
       <p class="fine" style="margin-top:16px">Blueprint, brand kit, your first product, sales copy, setup steps, a 14-day launch plan, 14 launch posts and welcome emails.</p>
     </div>
-    <p class="fine" style="margin-top:24px">Prices are as listed on each site when your reveal was made. Launchwell makes no promise of income or results.</p>`;
+    <p class="fine" style="margin-top:24px">Prices are as listed on each site when your reveal was made, converted to Australian dollars where needed. Launchwell makes no promise of income or results.</p>`;
+  animate();
 }
 
 // Lead capture: saved through a narrow Supabase function (publishable key, insert only).
@@ -212,6 +265,9 @@ async function submit() {
   const a = answers();
   $("quiz").hidden = true; $("loading").hidden = false; $("count").textContent = "";
   window.scrollTo(0, 0);
+  const ls = [...document.querySelectorAll("#lsteps li")]; let k = 0;
+  ls[k++].classList.add("on");
+  const tick = setInterval(() => { if (k < ls.length) ls[k++].classList.add("on"); }, 9000);
   try {
     const r = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) });
     const out = await r.json();
@@ -219,20 +275,29 @@ async function submit() {
     render(out.reveal, a.first_name);
     saveLead(a, out.reveal);
   } catch (e) {
-    $("result").innerHTML = `<h2>Your reveal didn't load</h2><p class="lead">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button>`;
+    $("result").innerHTML = `<div class="block"><h2>Your reveal didn't load</h2><p class="lead">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;
   }
+  clearInterval(tick);
   $("loading").hidden = true; $("result").hidden = false;
 }
 
 // Design preview: /reveal?demo=1 shows the result layout with clearly labelled sample content (no API call).
-if (params.get("demo") === "1") {
+if (new URLSearchParams(location.search).get("demo") === "1") {
   $("quiz").hidden = true; $("result").hidden = false;
   render({
     business: { name_idea: "Sample business name", one_line: "Sample layout only. A real reveal shows the business matched to your answers." },
+    fit: { overall: 86, areas: [
+      { label: "Your experience", score: 92, note: "Sample note on your experience." },
+      { label: "What people ask you", score: 88, note: "Sample note on what people ask you." },
+      { label: "Your weekly time", score: 80, note: "Sample note on your time." },
+      { label: "Tech and camera", score: 84, note: "Sample note on tech and camera." } ] },
     why_it_suits: ["Sample reason tied to your experience.", "Sample reason tied to what people ask you for.", "Sample reason tied to your weekly time.", "Sample reason tied to your camera preference."],
-    first_product: { title: "Sample product title", format: "planner", who_for: "Sample buyer.", problem: "Sample problem.", what_it_does: "Sample description of what the interactive product does." },
-    market: { summary: "Sample market summary.", comparables: [{ name: "Sample listing A", platform: "Etsy", price: "A$00", note: "Sample note" }, { name: "Sample listing B", platform: "Payhip", price: "A$00", note: "Sample note" }] },
-    price: { aud: 0, reasoning: "Sample reasoning." },
+    first_product: { title: "Sample product title", format: "planner", who_for: "Sample buyer", problem: "Sample problem", what_it_does: "Sample description of what the interactive product does." },
+    market: { summary: "Sample market summary.", comparables: [
+      { name: "Sample listing A", platform: "Etsy", price: "A$12", price_aud: 12, note: "Sample note" },
+      { name: "Sample listing B", platform: "Payhip", price: "A$19", price_aud: 19, note: "Sample note" },
+      { name: "Sample listing C", platform: "Stan", price: "US$24", price_aud: 37, note: "Sample note" } ] },
+    price: { aud: 27, reasoning: "Sample reasoning for the recommended price." },
     launch_note: "Sample note about what the full build gives you.",
   }, "Sample");
 } else {
