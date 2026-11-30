@@ -1,9 +1,23 @@
-# business-builder
+# business-builder (Launchwell)
 
-Personalised digital product business builder. Private test build.
+Personalised digital product business builder, sold as Launchwell: The Complete Business Launch System. Private test build.
 
-- `engine/`: design engine (structured content to designed PDF)
-- `pipeline/`: staged generation (research, blueprint, architecture, content, review)
-- `public/`: customer-facing pages
+- `public/`: the Launchwell site (`/`), the free reveal (`/reveal`, `/reveal?demo=1` previews the result layout) and the pipeline lab (`/lab`)
+- `api/reveal.py`: the free reveal (server-side prompt in `pipeline/reveal_prompt.txt`; drops any comparable the search did not cite)
+- `pipeline/`: staged generation config (research, product plan, business guide, content, review, launch kit, setup, interactive edition)
+- `engine/build.py`: PDF engine (structured content to designed HTML; Chromium makes the PDF). `edition` is `a4` or `phone`
+- `engine/interactive.py`: interactive product engine (structured screens to a self-contained, mobile-first web product plus Add to Home Screen files); served by `api/interactive.py` as a zip
+- `supabase/`: SQL to apply by hand (not applied automatically)
+- `tests/fixtures/`: sample inputs for the engines (not customer content)
 
 Secrets live in Vercel environment variables only (`OPENAI_API_KEY`). Never commit keys.
+
+## Switches (pipeline/config.json)
+- `enabled`: the paid generation pipeline (lab). Off by default.
+- `reveal_enabled`: the free reveal. Off by default. Each reveal makes one web-search call to the reveal model.
+
+## Before taking payments
+- Vercel Pro: the Hobby plan is for personal, non-commercial use only.
+- Apply `supabase/001_reveal_leads.sql` so reveal leads are saved.
+- Checkout is not built yet (`/checkout` is linked from the reveal result).
+- Have the terms (ownership, no refunds, income disclaimer) checked by a lawyer or a template terms service.

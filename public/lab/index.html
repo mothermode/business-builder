@@ -24,7 +24,7 @@
 <h1>Pipeline lab</h1>
 <div class="muted">Private test page. Runs the staged generation against the real API and records cost and time for every call.</div>
 <div>
-  <button id="run">Run test 03 (Sophie)</button>
+  <button id="run">Run full build (Sophie)</button>
   <span class="muted">Budget cap: US$<span id="cap"></span></span>
 </div>
 <div id="status">Idle</div>
@@ -104,8 +104,8 @@ async function gen(stage, model, instructions, input, opts = {}) {
 }
 const strip = (c) => { const { text, ...rest } = c; return rest; };
 
-async function buildHtml(doc) {
-  const r = await fetch("/api/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doc }) });
+async function buildHtml(doc, edition = "a4") {
+  const r = await fetch("/api/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doc, edition }) });
   const out = await r.json();
   if (out.error) throw new Error("build: " + out.error);
   if (out.warnings?.length) run.warnings.push(...out.warnings);
@@ -119,6 +119,39 @@ async function render(html, pdf) {
   if (out.error) throw new Error("render: " + out.error);
   out.wall_ms = Date.now() - t0;
   return out;
+}
+
+function download(name, b64, type) {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], { type }));
+  a.download = name; a.className = "dl"; a.textContent = `Download ${name}`; $("downloads").appendChild(a);
+}
+
+// Run 04: links may only point at the research's reference sources. Anything else is removed in code
+// (the link text stays) before review, and logged.
+const normUrl = (u) => (u || "").split("#")[0].split("?")[0].replace(/\/$/, "").toLowerCase().replace("://www.", "://");
+function stripLinks(obj, allowed, where) {
+  const ok = new Set(allowed.map(normUrl));
+  const walk = (v) => {
+    if (typeof v === "string") return v.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, label, url) => {
+      if (ok.has(normUrl(url))) return m;
+      run.warnings.push(`${where}: removed link not in reference sources: ${url}`);
+      return label;
+    });
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object") { for (const k of Object.keys(v)) v[k] = walk(v[k]); return v; }
+    return v;
+  };
+  return walk(obj);
+}
+
+async function interactiveBundle(doc) {
+  const r = await fetch("/api/interactive", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doc }) });
+  const out = await r.json();
+  if (out.error) throw new Error("interactive: " + out.error);
+  if (out.warnings?.length) run.warnings.push(...out.warnings.map((w) => "interactive: " + w));
+  download("interactive-product.zip", out.zip, "application/zip");
+  download("interactive-product-selfhost.html", btoa(unescape(encodeURIComponent(out.index_html))), "text/html");
 }
 
 // Give worksheet pages' spare space to their writing areas.
@@ -136,7 +169,7 @@ function autofill(doc, measure) {
 }
 
 // Build, measure, trim overflowing pages with the model, then fill worksheets and render the PDF.
-async function layout(name, doc, trimModel) {
+async function layout(name, doc, trimModel, expandModel = null, allowed = null) {
   for (let round = 1; round <= 3; round++) {
     const m = await render(await buildHtml(doc), false);
     const over = m.measure.filter((x) => x.over > 0);
@@ -148,6 +181,27 @@ async function layout(name, doc, trimModel) {
     const { data } = await gen(`trim ${name} r${round}`, trimModel, P.TRIM + P.ENGINE_SCHEMA, JSON.stringify(pages), { max: 12000 });
     for (const np of data.pages || []) { const i = doc.pages.findIndex((x) => x.n === np.n); if (i >= 0) doc.pages[i] = np; }
   }
+  // Run 04: teaching pages with more than 60 mm free go back to the writer for more substance (one round).
+  if (expandModel) {
+    const m0 = await render(await buildHtml(doc), false);
+    const thin = m0.measure.filter((x) => x.free != null && x.free > 60).map((x) => ({ free_mm: x.free, page: doc.pages[x.page - 1] }))
+      .filter((x) => x.page && x.page.layout === "standard");
+    if (thin.length) {
+      status(`${name}: adding substance to ${thin.length} page(s)`);
+      for (const group of chunk(thin, 4)) {
+        const { data } = await gen(`expand ${name}`, expandModel, P.EXPAND + P.VOICE + P.ENGINE_SCHEMA, JSON.stringify(group), { max: 16000 });
+        for (const np of data.pages || []) { const i = doc.pages.findIndex((x) => x.n === np.n); if (i >= 0) doc.pages[i] = np; }
+      }
+      if (allowed) stripLinks(doc, allowed, `${name} expand`);
+      const m2 = await render(await buildHtml(doc), false);
+      const over = m2.measure.filter((x) => x.over > 0);
+      if (over.length) {
+        const pages = over.map((o) => ({ over_mm: o.over, page: doc.pages[o.page - 1] }));
+        const { data } = await gen(`trim ${name} after expand`, trimModel, P.TRIM + P.ENGINE_SCHEMA, JSON.stringify(pages), { max: 12000 });
+        for (const np of data.pages || []) { const i = doc.pages.findIndex((x) => x.n === np.n); if (i >= 0) doc.pages[i] = np; }
+      }
+    }
+  }
   const m1 = await render(await buildHtml(doc), false);
   autofill(doc, m1.measure);
   const final = await render(await buildHtml(doc), true);
@@ -156,6 +210,12 @@ async function layout(name, doc, trimModel) {
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const a = document.createElement("a"); a.href = url; a.download = `${name}.pdf`; a.className = "dl"; a.textContent = `Download ${name}.pdf`; a.id = `dl-${name}`;
   $("downloads").appendChild(a);
+  // Phone edition: same content, flowed onto phone-sized pages. Nothing can overflow; wide content is logged.
+  const phone = await render(await buildHtml(doc, "phone"), true);
+  const wide = phone.measure.filter((x) => x.wide > 0);
+  run.render[`${name}_phone`] = { wide, ms: phone.ms };
+  if (wide.length) run.warnings.push(`${name} phone edition: content wider than the page on pages ${wide.map((x) => x.page).join(", ")}`);
+  download(`${name}-phone.pdf`, phone.pdf, "application/pdf");
   return doc;
 }
 
@@ -178,7 +238,7 @@ async function pipeline() {
   run.outputs.architecture = arch;
 
   status("3/8 Business guide");
-  const bp = (await gen("business guide", T.blueprint, P.BLUEPRINT + P.ENGINE_SCHEMA,
+  const bp = (await gen("business guide", T.blueprint, P.BLUEPRINT + P.VOICE + P.ENGINE_SCHEMA,
     `CUSTOMER ONBOARDING\n${onboarding}\n\nRESEARCH (verified, with sources)\n${JSON.stringify(research)}\n\nPRODUCT PLAN (already built for them)\n${JSON.stringify(arch)}`, { max: 24000, ...R })).data;
   run.outputs.blueprint = bp;
 
@@ -187,11 +247,14 @@ async function pipeline() {
   const batches = chunk(arch.pages, CONFIG.content_batch_size);
   for (let i = 0; i < batches.length; i++) {
     status(`4/8 Content batch ${i + 1} of ${batches.length}`);
-    const { data } = await gen(`content ${i + 1}/${batches.length}`, T.content, P.CONTENT + P.ENGINE_SCHEMA,
+    const { data } = await gen(`content ${i + 1}/${batches.length}`, T.content, P.CONTENT + P.VOICE + P.ENGINE_SCHEMA,
       `${context}\n\nWRITE THESE PAGES NOW\n${JSON.stringify(batches[i])}`, { max: 24000, ...R });
     product.pages.push(...(data.pages || []));
   }
   product.pages.sort((a, b) => a.n - b.n);
+
+  const allowed = (research.reference_sources || []).map((r) => r.url).filter(Boolean);
+  stripLinks(product, allowed, "product");
 
   status("5/8 Independent review");
   const review = (await gen("review", T.review, P.REVIEW,
@@ -202,10 +265,11 @@ async function pipeline() {
   for (const group of chunk(toFix, 4)) {
     status(`6/8 Fixing pages ${group.join(", ")}`);
     const payload = group.map((n) => ({ page: product.pages.find((p) => p.n === n), min_words: (arch.pages.find((p) => p.n === n) || {}).min_words, issues: review.issues.filter((x) => x.page === n) })).filter((x) => x.page);
-    const { data } = await gen(`fix ${group.join(",")}`, T.content, P.FIX + P.ENGINE_SCHEMA,
+    const { data } = await gen(`fix ${group.join(",")}`, T.content, P.FIX + P.VOICE + P.ENGINE_SCHEMA,
       `REFERENCE SOURCES\n${JSON.stringify(research.reference_sources || [])}\n\nPAGES AND ISSUES\n${JSON.stringify(payload)}`, { max: 20000, ...R });
     for (const np of data.pages || []) { const i = product.pages.findIndex((x) => x.n === np.n); if (i >= 0) product.pages[i] = np; }
   }
+  stripLinks(product, allowed, "product fixes");
   if (toFix.length) {
     status("6/8 Second review");
     run.outputs.review_second = (await gen("review 2", T.review, P.REVIEW,
@@ -215,14 +279,28 @@ async function pipeline() {
 
   status("7/8 Launch kit");
   const startN = (bp.doc.pages || []).length + 1;
-  const launch = (await gen("launch kit", T.blueprint, P.LAUNCH + P.ENGINE_SCHEMA,
-    `start_n: ${startN}\n\nBUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT\n${JSON.stringify({ title: arch.title, subtitle: arch.subtitle, price_aud: arch.price_aud, sections: arch.sections, pages: arch.pages.map((p) => p.title) })}\n\nRESEARCH\n${JSON.stringify({ competitors: research.competitors, frustrations: research.customer_frustrations })}\n\nCUSTOMER\n${onboarding}`, { max: 16000, ...R })).data;
+  const launch = (await gen("launch kit", T.blueprint, P.LAUNCH + P.VOICE + P.ENGINE_SCHEMA,
+    `start_n: ${startN}\n\nBUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT\n${JSON.stringify({ title: arch.title, subtitle: arch.subtitle, price_aud: arch.price_aud, sections: arch.sections, pages: arch.pages.map((p) => p.title) })}\n\nRESEARCH\n${JSON.stringify({ competitors: research.competitors, frustrations: research.customer_frustrations })}\n\nCUSTOMER\n${onboarding}`, { max: 24000, ...R })).data;
   run.outputs.launch = launch;
-  const guide = { ...bp.doc, colors: bp.business.colors, pages: [...bp.doc.pages, ...(launch.pages || [])] };
 
-  status("8/8 Layout and PDFs");
-  run.outputs.product = await layout("product", product, T.trim);
+  status("7/8 Setup steps, launch plan and welcome emails");
+  const setupN = startN + (launch.pages || []).length;
+  const setup = (await gen("setup", T.blueprint, P.SETUP + P.VOICE + P.ENGINE_SCHEMA,
+    `start_n: ${setupN}\n\nBUSINESS\n${JSON.stringify(bp.business)}\n\nPRODUCT\n${JSON.stringify({ title: arch.title, price_aud: arch.price_aud, product_type: arch.product_type })}\n\nLAUNCH POSTS (numbered)\n${JSON.stringify((launch.pages || []).map((p) => p.title))}\n\nCUSTOMER\n${onboarding}`, { max: 20000, ...R })).data;
+  run.outputs.setup = setup;
+  const guide = { ...bp.doc, colors: bp.business.colors, pages: [...bp.doc.pages, ...(launch.pages || []), ...(setup.pages || [])] };
+
+  status("8/8 Layout and PDFs (print and phone)");
+  run.outputs.product = await layout("product", product, T.trim, T.expand || T.content, allowed);
   run.outputs.blueprint_doc = await layout("business-guide", guide, T.trim);
+
+  status("8/8 Interactive edition");
+  const inter = (await gen("interactive", T.interactive || T.content, P.INTERACTIVE + P.VOICE,
+    `COLORS\n${JSON.stringify(bp.business.colors)}\n\nPRODUCT (design engine pages)\n${JSON.stringify(product)}`, { max: 32000, ...R })).data;
+  stripLinks(inter, allowed, "interactive");
+  inter.colors = bp.business.colors;
+  run.outputs.interactive = inter;
+  await interactiveBundle(inter);
 
   run.finished = new Date().toISOString();
   status(`Done. US$${run.total_usd.toFixed(4)} across ${run.calls.length} calls.`);

@@ -1,5 +1,14 @@
 // Generation prompts. Reusable across customers; the customer's data is inserted at run time.
 
+export const VOICE = `
+LAUNCHWELL VOICE (everything the customer or their buyers read)
+- Expert: specific product types, real prices, real platforms, real steps. Every recommendation says why.
+- Never use "we", "us" or "our". Address the customer as "you"; when the service must be named, say "Launchwell".
+- Confident and warm. No hedging, no cheerleading ("you've got this"), no hype ("game changer", "unlock", "secret").
+- No income, revenue, sales or follower promises or projections. No invented testimonials or reviews. No fake urgency.
+- Never suggest someone else does the work for them, and never tell them to research, write or design something Launchwell has already made.
+- Australian spelling. No em dashes or en dashes.`;
+
 export const ENGINE_SCHEMA = `
 DESIGN ENGINE FORMAT
 Every document is JSON: {"brand": str, "title": str, "subtitle": str, "pages": [page, ...]}.
@@ -55,9 +64,9 @@ Return ONLY a JSON object, no other text:
  "reference_sources":[{"title":str,"organisation":str,"url":str,"useful_for":str}],
  "unverified":[str]}`;
 
-export const BLUEPRINT = `You are a senior digital product strategist and brand strategist. Write the customer's "Your business guide": the supporting document that explains the personalised business we have built for them, using their onboarding answers, the research and the product plan supplied.
+export const BLUEPRINT = `You are a senior digital product strategist and brand strategist. Write the customer's "Your business guide": the supporting document that explains the personalised business Launchwell has built for them, using their onboarding answers, the research and the product plan supplied.
 
-The service has ALREADY created for the customer: the business name and brand, the finished first product, the product listing copy, social profile bios and a first batch of launch posts. The guide explains these decisions and what to do next. Never tell the customer to create, design, write or research any of these themselves.
+Launchwell has ALREADY created for the customer: the business name and brand, the finished first product (interactive, with print and phone PDFs), the sales copy, setup steps, a 14-day launch plan, 14 launch posts and three welcome emails. The guide explains these decisions and what to do next. Never tell the customer to create, design, write or research any of these themselves.
 
 Rules:
 - Base every market claim on the research. Name real competitors from the research with their prices. Mark anything not supported as an assumption.
@@ -65,9 +74,9 @@ Rules:
 - No income goals, revenue projections, sales targets or follower targets anywhere. Product price and setup costs are fine.
 - Launch steps are things only the customer can do (open accounts, upload, publish, film their own dog or objects), written for someone who has never sold online, with time estimates.
 - Confident, warm, specific. Avoid hedging every sentence.
-- Brand: colours that suit the audience, not a default feminine palette. Fonts: Lora (headings) and DM Sans (body).
+- Brand: colours that suit the audience, not a default feminine palette. Fonts: Lora (headings) and DM Sans (body). Give two alternative business names with a one-line reason each, and describe the brand voice in three short rules with an example sentence.
 
-Guide pages (one engine page each, after the cover): 2 Your business at a glance; 3 Who you are helping; 4 The gap we found (research and real competitors with prices, as a table with links); 5 Your first product (what is inside it and why it is priced as it is); 6 Where you will sell and how people will find you; 7 Your brand (include a "swatches" element: {"type":"swatches","items":[[name,hex,role],...5 items]}); 8 Your first 30 days (a table: Week, Steps with times, Done when); 9 What comes next (future products) and your pre-launch checklist.
+Guide pages (one engine page each, after the cover): 2 Your business at a glance; 3 Who you are helping; 4 The gap we found (research and real competitors with prices, as a table with links); 5 Your first product (what is inside it and why it is priced as it is); 6 Where you will sell and how people will find you; 7 Your brand kit (name options, voice rules, and a "swatches" element: {"type":"swatches","items":[[name,hex,role],...5 items]}); 8 Your 90-day plan (a table: Weeks, Focus, Steps with times, Done when; the first two weeks point to the 14-day launch plan); 9 What comes next (future products) and your pre-launch checklist.
 
 Return ONLY a JSON object:
 {"business":{"name":str,"tagline":str,"niche":str,"audience":str,"first_product":str,"price_aud":number,
@@ -117,8 +126,11 @@ Check every page for:
 - tone: hedging or "check with a professional" repeated so often it undermines confidence
 - compliance: income or results claims; fabricated sources or URLs not in the reference list
 
+Some niches (animal or human health, safety, money, law) need a qualified person to sign off certain pages however good they are. List those pages in "needs_signoff" with the reason. They are a standing status, NOT quality failures: do not lower the score or set publication_ready to false because of them.
+
 Return ONLY a JSON object:
 {"publication_ready":bool,"score_out_of_100":int,"summary":str,
+ "needs_signoff":[{"page":int,"reason":str}],
  "issues":[{"page":int,"severity":"high"|"medium"|"low","category":"safety"|"fact"|"boundary"|"commercial"|"thin"|"tone"|"compliance","issue":str,"fix":str}]}
 High = must fix before sale. Be specific: quote the problem wording in "issue".`;
 
@@ -131,9 +143,52 @@ export const LAUNCH = `You are a launch copywriter for faceless digital product 
 Include:
 1. Product listing: title (under 80 characters), a description of 150 to 220 words that leads with the buyer's problem, a "What's inside" list, and 10 search tags.
 2. Instagram bio (under 150 characters) and Pinterest profile description (under 200 characters).
-3. Six launch posts, each with: format (Reel, carousel or Pinterest pin), hook, caption (60 to 120 words), what to film or show (faceless, using their own dog, objects or screen recordings), and a call to action.
-4. A "Your first week" checklist of the exact steps only the customer can do, with time estimates.
+3. Fourteen launch posts, numbered 1 to 14, one for each day of the 14-day launch plan. Each has: format (Reel, carousel, story or Pinterest pin), hook, caption (60 to 120 words), what to film or show (matching the customer's camera preference: faceless means hands, objects, screen recordings or text on screen), and a call to action.
 
 Rules: no income or results claims, no invented testimonials or reviews, no fake urgency. Australian spelling. No em dashes or en dashes. Plain, warm, specific language.
 
-Return ONLY {"pages":[page,...]}: four design engine pages numbered from the "start_n" supplied, layout "standard", kicker "Your launch kit". Use tables and reference_card elements so each post is easy to copy.`;
+Return ONLY {"pages":[page,...]}: five or six design engine pages numbered from the "start_n" supplied, layout "standard", kicker "Your launch kit". Use tables and reference_card elements so each post is easy to copy. Respect page capacity: about three posts per page.`;
+
+export const SETUP = `You are a launch strategist who has set up hundreds of digital product shops. Using the business, the product and the customer's answers, write the customer's setup and launch pages, ready to follow.
+
+Include:
+1. Getting set up: the one selling platform that suits them best (Stan, Payhip or Etsy) and why, then numbered steps to open the account, connect payouts so they get paid, upload the product files (the interactive product link and both PDFs), paste the sales copy and publish. Describe each step by what it achieves and where to find it in plain words; never invent exact button labels or menu paths you are not sure of.
+2. Putting your product online: the free self-hosting walkthrough. Netlify Drop (app.netlify.com/drop): drag the product folder onto the page, sign up to keep it live, and copy the link. Then how to put that link into the selling platform so buyers receive it after paying.
+3. Opening it on a phone: one short page for buyers, written to the buyer, showing how to Add to Home Screen on iPhone (Safari: Share, then Add to Home Screen) and Android (Chrome: menu, then Add to Home screen or Install app).
+4. The 14-day launch plan: a table with Day, What to do (with a time estimate), and Post (which numbered launch post goes out that day).
+5. Three welcome emails for first buyers: thank you and how to open the product; how to get the most from it; a gentle invitation to share or review. Subject line and body for each, 80 to 150 words.
+
+Rules: only steps the customer can do themselves, written for someone who has never sold online. No income or results claims.
+
+Return ONLY {"pages":[page,...]}: design engine pages numbered from the "start_n" supplied, layout "standard", kicker "Setup and launch".`;
+
+export const INTERACTIVE = `You are a digital product designer. Turn the finished product (supplied as design engine pages) into its interactive edition: the version buyers use on their phone or computer. Same content and quality, reshaped into screens people tap through, fill in and come back to.
+
+How to map it:
+- Teaching pages become "lesson" screens (keep the full teaching text; never summarise it away).
+- Checklists become "checklist" screens. Worksheets and write-in pages become "planner" screens with labelled fields; repeating logs (per day, week or session) set "repeatable": true.
+- Daily or weekly habit grids become "tracker" screens.
+- Anything that sorts the reader into a type or path becomes a "quiz" (no right or wrong answers, just results).
+- Anything with arithmetic (budgets, costs, amounts, time) becomes a "calculator".
+- The quick-reference page becomes a "reference" screen.
+- Safety callouts stay as callouts with tone "accent", word for word.
+Aim for 10 to 20 screens, in the order a buyer should use them.
+
+INTERACTIVE FORMAT
+{"brand":str,"title":str,"subtitle":str,"welcome":str,"footer":str,"colors":{...as supplied},"screens":[screen,...]}
+Text fields accept paragraphs separated by a blank line, "### " subheadings, "- " bullets, **bold**, [label](https://url).
+Every screen has "type","title","summary" (under 8 words, shown on the home list) and optional "kicker","intro","callouts":[{"title":str,"body":str,"tone":"calm"|"accent"}].
+- lesson: {"body":str}
+- checklist: {"groups":[{"title":str,"items":[str]}]}
+- quiz: {"questions":[{"q":str,"options":[{"label":str,"scores":{result_key:int}}]}],"results":{result_key:{"title":str,"body":str}}}
+- planner: {"fields":[{"label":str,"type":"text"|"textarea"|"date"|"number"|"select","options"?:[str],"hint"?:str}],"repeatable"?:bool,"entry_label"?:str}
+- tracker: {"rows":[str],"periods":int (max 31),"period_label":"Day"|"Week"}
+- calculator: {"inputs":[{"id":lowercase_word,"label":str,"unit"?:str,"default"?:number,"hint"?:str}],"outputs":[{"label":str,"formula":str,"format":"currency"|"number"|"percent","unit"?:str}],"note"?:str}
+  Formulas use only input ids, numbers, + - * / ( ) and min max round ceil floor abs.
+- reference: {"items":[{"term":str,"detail":str}]}
+"welcome" is two or three sentences telling the buyer how to use it. "footer" carries the product's copyright line and any disclaimer from the source.
+Links may only use URLs that appear in the source pages.
+
+Return ONLY the JSON object.`;
+
+export const EXPAND = `You are the product editor. Each teaching page supplied has the stated number of millimetres of empty space at the bottom (about 6 mm per line, about 12 words per line). Add specific, useful content to fill most of that space: a worked example, a short scenario, the exact wording to use, or the reason behind a step. Never add filler, repetition or extra "see a professional" lines. Keep everything that is already there, the same page numbers and layouts, and only URLs already on the page. Return ONLY {"pages":[page,...]}.`;
