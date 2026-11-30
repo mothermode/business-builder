@@ -1,8 +1,24 @@
 {
   "functions": {
-    "api/render.js": { "maxDuration": 60, "memory": 2048, "includeFiles": "fonts/**" },
-    "api/generate.py": { "maxDuration": 300, "includeFiles": "pipeline/**" },
-    "api/build.py": { "maxDuration": 30, "includeFiles": "{engine/**,pipeline/**}" },
-    "api/health.py": { "maxDuration": 30 }
+    "api/render.js": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "includeFiles": "fonts/**"
+    },
+    "api/generate.py": {
+      "maxDuration": 300,
+      "includeFiles": "pipeline/**"
+    },
+    "api/build.py": {
+      "maxDuration": 30,
+      "includeFiles": "{engine/**,pipeline/**}"
+    },
+    "api/health.py": {
+      "maxDuration": 30
+    },
+    "api/reveal.py": {
+      "maxDuration": 120,
+      "includeFiles": "{pipeline/**,api/generate.py}"
+    }
   }
 }
