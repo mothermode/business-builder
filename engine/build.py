@@ -303,8 +303,17 @@ def brand_css(doc):
     return f":root{{{rules}}}" if rules else ""
 
 
-def build(doc, style="earthy"):
+EDITIONS = {"a4", "phone"}
+
+
+def build(doc, style="earthy", edition="a4"):
+    """edition "a4" is the print version; "phone" flows the same content onto tall phone-sized pages."""
     WARNINGS.clear()
+    if edition not in EDITIONS:
+        raise ValueError(f"unknown edition: {edition}")
     css = (STYLES / f"{style}.css").read_text() + brand_css(doc)
+    if edition == "phone":
+        css += (STYLES / "phone.css").read_text()
     pages = "".join(render_page(p, doc) for p in doc["pages"])
-    return f"<!doctype html><html lang='en-AU'><head><meta charset='utf-8'><title>{esc(doc['title'])}</title><style>{css}</style></head><body>{pages}</body></html>"
+    return (f"<!doctype html><html lang='en-AU'><head><meta charset='utf-8'><title>{esc(doc['title'])}</title>"
+            f"<style>{css}</style></head><body class='edition-{edition}'>{pages}</body></html>")

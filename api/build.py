@@ -12,7 +12,7 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-            html = build(body["doc"], body.get("style", "earthy"))
+            html = build(body["doc"], body.get("style", "earthy"), body.get("edition", "a4"))
             out = {"html": html, "warnings": list(WARNINGS)}
             code = 200
         except Exception as e:

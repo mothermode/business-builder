@@ -1,0 +1,26 @@
+{"brand": "Sample Co", "title": "Sample Field Guide", "subtitle": "Test fixture for the PDF engine. Not customer content.",
+ "pages": [
+  {"n": 1, "title": "Cover", "layout": "cover", "cover": {"kicker": "Field guide", "edition": "First edition", "line": "A sample line under the title for testing.", "foot": "Sample Co. For testing only."}},
+  {"n": 2, "title": "How to use this guide", "layout": "standard", "kicker": "Start here", "intro": "A short italic introduction that sets up the page.",
+   "elements": [
+    {"type": "text", "body": "A teaching paragraph with **bold** and *italic* text. It runs long enough to wrap several times on a phone page so the line length and size can be checked properly.\n\n### A subheading\n\nA second paragraph.\n\n- First bullet point\n- Second bullet point\n- Third bullet point with a [link](https://example.com/a-fairly-long-link-path/that-should-wrap)"},
+    {"type": "callout", "title": "Good to know", "body": "A calm callout with one idea in it.", "tone": "calm"},
+    {"type": "callout", "title": "Safety first", "body": "An accent callout for warnings.", "tone": "accent"},
+    {"type": "scenario", "title": "A sample scenario", "situation": "What happens.", "meaning": "What it might mean.", "response": "What to do about it."}
+   ]},
+  {"n": 3, "title": "Worksheet", "layout": "worksheet", "kicker": "Your turn",
+   "elements": [
+    {"type": "fields", "items": ["Name", "Date"], "columns": 2},
+    {"type": "checklist", "title": "Checklist", "items": ["One", "Two", "Three", "Four", "Five", "Six"], "columns": 2},
+    {"type": "table", "columns": ["Day", "Morning", "Afternoon", "Evening", "Notes"], "rows": [["Mon", "Example entry", "", "", ""], ["Tue", "", "", "", ""]], "blank_rows": 2},
+    {"type": "write_in", "label": "Reflection", "hint": "Write a few lines.", "lines": 4}
+   ]},
+  {"n": 4, "title": "Decisions and reference", "layout": "standard",
+   "elements": [
+    {"type": "decision_path", "title": "What to do", "steps": [{"if": "This happens", "then": "Do this"}, {"if": "That happens", "then": "Do that instead"}]},
+    {"type": "row", "ratio": "1fr 1fr", "children": [[{"type": "reference_card", "title": "Card one", "items": ["Item", "Item"], "tone": "forest"}], [{"type": "reference_card", "title": "Card two", "items": ["Item", "Item"], "tone": "terra"}]]},
+    {"type": "swatches", "items": [["Forest", "#263D32", "Headings"], ["Sage", "#819486", "Accents"], ["Oat", "#F5F0E6", "Backgrounds"], ["Terra", "#B96647", "Highlights"], ["Ink", "#292E2B", "Text"]]},
+    {"type": "illustration", "motif": "sprig", "size": "md", "align": "center"}
+   ]},
+  {"n": 5, "title": "Quick reference", "layout": "printable", "elements": [{"type": "reference_card", "title": "Remember", "items": ["Point one", "Point two", "Point three"]}]}
+ ]}

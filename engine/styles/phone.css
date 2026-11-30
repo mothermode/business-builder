@@ -1,0 +1,47 @@
+/* Phone edition: loaded after the brand stylesheet. Content flows onto tall phone-sized
+   pages (9:16) in one column, so it reads like scrolling a page on a phone. Each source page
+   starts a new phone page; nothing splits across a break where that would hurt reading. */
+@page { size: 108mm 192mm; margin: 11mm 8mm 12mm 8mm; }
+@page :first { margin: 0; }
+
+html { font-size: 12.5pt; line-height: 1.55; }
+.page { width: auto; height: auto; overflow: visible; padding: 0; break-before: page; page-break-after: auto; background: transparent; }
+.page:first-child { break-before: auto; }
+.run-head, .run-foot { display: none; }
+
+h1 { font-size: 21pt; line-height: 1.15; margin-bottom: 3mm; }
+.intro { font-size: 12.5pt; margin-bottom: 4mm; }
+h3 { font-size: 12.5pt; }
+.kicker { font-size: 8pt; }
+table { font-size: 10pt; }
+th { font-size: 7.6pt; padding: 2mm; }
+td { padding: 2mm; }
+
+/* one column everywhere */
+.row { display: block; }
+.row .col + .col { margin-top: 3mm; }
+.checklist.cols-2 ul { columns: 1; }
+.fields.cols-2 { display: block; }
+.swatches { grid-template-columns: repeat(3, 1fr); row-gap: 4mm; }
+.dp-step { grid-template-columns: 1fr; }
+.dp-then { border-left: 0; border-top: 0.8pt solid var(--euc); }
+.illo-lg svg { width: 44mm; }
+
+/* keep blocks whole and headings with what follows */
+.callout, .scenario, .refcard, .dp-step, .field, tr, .checklist li, .sw, .sc-part, figure, .write-in { break-inside: avoid; }
+h1, h3, .kicker, .list-title, .co-title, .wi-label, .sc-head { break-after: avoid; }
+p { orphans: 3; widows: 3; }
+
+.layout-printable .content { min-height: 0; padding: 5mm 5mm; }
+.layout-worksheet h1::after, .layout-reflection h1::after { margin-top: 2mm; }
+
+/* cover fills the first phone page */
+.layout-cover { width: 108mm; height: 192mm; padding: 10mm 8mm; position: relative; overflow: hidden; background: var(--forest); }
+.cover-illo { right: 6mm; top: 24mm; width: 44mm; }
+.cover-illo svg { width: 44mm; }
+.cover-main { left: 8mm; right: 8mm; bottom: 30mm; }
+.cv-title { font-size: 28pt; }
+.cv-sub { font-size: 12pt; max-width: none; }
+.cv-line { font-size: 10pt; max-width: none; }
+.cv-rule { margin: 5mm 0 4mm; }
+.cover-foot { left: 8mm; right: 8mm; bottom: 9mm; }

@@ -26,6 +26,15 @@ function fonts() {
 
 const MEASURE = () => {
   const mm = 96 / 25.4;
+  // Phone edition flows freely, so nothing can run off the bottom. Check for content
+  // wider than the page instead (a wide table, a long unbroken link).
+  if (document.body.classList.contains("edition-phone")) {
+    return [...document.querySelectorAll("section.page")].map((s, i) => {
+      const w = s.clientWidth;
+      const wide = [...s.querySelectorAll("*")].filter((el) => el.scrollWidth > w + 2 || el.getBoundingClientRect().right > s.getBoundingClientRect().right + 2).length;
+      return { page: i + 1, over: 0, free: null, wide };
+    });
+  }
   return [...document.querySelectorAll("section.page")].map((s, i) => {
     const content = s.querySelector(".content");
     if (!content) return { page: i + 1, over: 0, free: null };
