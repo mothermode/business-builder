@@ -17,7 +17,7 @@
       "maxDuration": 30
     },
     "api/reveal.py": {
-      "maxDuration": 120,
+      "maxDuration": 300,
       "includeFiles": "{pipeline/**,api/generate.py}"
     },
     "api/interactive.py": {

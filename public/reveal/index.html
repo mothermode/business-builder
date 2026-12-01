@@ -33,7 +33,7 @@
   <h2>Researching your market</h2>
   <ul class="load-steps" id="lsteps">
     <li>Reading your answers</li>
-    <li>Matching you to a business</li>
+    <li>Matching you to three businesses</li>
     <li>Finding what's selling right now</li>
     <li>Checking real prices</li>
     <li>Choosing your first product</li>
@@ -299,7 +299,7 @@ async function submit() {
   window.scrollTo(0, 0);
   const ls = [...document.querySelectorAll("#lsteps li")]; let k = 0;
   ls[k++].classList.add("on");
-  const tick = setInterval(() => { if (k < ls.length) ls[k++].classList.add("on"); }, 9000);
+  const tick = setInterval(() => { if (k < ls.length) ls[k++].classList.add("on"); }, 16000);
   try {
     const r = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) });
     const out = await r.json();
