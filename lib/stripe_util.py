@@ -23,7 +23,10 @@ def base_url(host):
 
 
 def stripe(method, path, params=None):
+    # Previews use the test key when it exists, so no real money moves while testing.
     key = os.environ["STRIPE_SECRET_KEY"]
+    if os.environ.get("VERCEL_ENV") != "production" and os.environ.get("STRIPE_SECRET_KEY_TEST"):
+        key = os.environ["STRIPE_SECRET_KEY_TEST"]
     data = urllib.parse.urlencode(params or {}).encode() if method == "POST" else None
     url = "https://api.stripe.com/v1/" + path
     if method == "GET" and params:
