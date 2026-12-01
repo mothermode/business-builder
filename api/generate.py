@@ -18,6 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "pipeline" / "config.json").read_text())
+# Previews (behind Vercel login) can run with "preview_enabled"; production follows the main switches.
+ON_PREVIEW = os.environ.get("VERCEL_ENV") == "preview" and bool(CONFIG.get("preview_enabled"))
 
 MAX_OUTPUT_TOKENS = 32000
 MAX_INPUT_CHARS = 400_000
@@ -50,7 +52,7 @@ def extract(resp):
 
 
 def run(body):
-    if not CONFIG.get("enabled"):
+    if not (CONFIG.get("enabled") or ON_PREVIEW):
         return 403, {"error": "Generation is switched off."}
     model = body.get("model")
     if model not in CONFIG["allowed_models"]:

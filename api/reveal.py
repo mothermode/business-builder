@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from api.generate import call_openai, extract, CONFIG  # noqa: E402
+from api.generate import call_openai, extract, CONFIG, ON_PREVIEW  # noqa: E402
 
 PROMPT = (ROOT / "pipeline" / "reveal_prompt.txt").read_text()
 
@@ -86,7 +86,7 @@ def answers_text(body):
 
 
 def run(body):
-    if not CONFIG.get("reveal_enabled"):
+    if not (CONFIG.get("reveal_enabled") or ON_PREVIEW):
         return 403, {"error": "The reveal is switched off."}
     missing = [k for k in REQUIRED if not str(body.get(k, "")).strip()]
     if missing:

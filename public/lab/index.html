@@ -24,9 +24,11 @@
 <h1>Pipeline lab</h1>
 <div class="muted">Private test page. Runs the staged generation against the real API and records cost and time for every call.</div>
 <div>
-  <button id="run">Run full build (Sophie)</button>
+  <button id="run">Run full build</button>
   <span class="muted">Budget cap: US$<span id="cap"></span></span>
 </div>
+<label class="muted" for="customer">Customer answers (defaults to the Sophie fixture; paste an order's reveal answers to build for them)</label>
+<textarea id="customer" rows="10" style="width:100%;font-size:12px"></textarea>
 <div id="status">Idle</div>
 <div id="total"></div>
 <table id="log"><thead><tr><th>#</th><th>Stage</th><th>Model</th><th>In</th><th>Out (reasoning)</th><th>Searches</th><th>Seconds</th><th>Cost US$</th><th>Note</th></tr></thead><tbody></tbody></table>
@@ -45,6 +47,7 @@ const run = { customer: "Sophie Bennett", started: null, finished: null, calls: 
 window.RUN = run; // for inspection
 
 const $ = (id) => document.getElementById(id);
+document.getElementById("customer").value = SOPHIE;
 const status = (t, err) => { $("status").textContent = t; $("status").className = err ? "err" : ""; };
 
 function costOf(model, u, searches) {
@@ -223,9 +226,10 @@ const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, 
 
 async function pipeline() {
   run.started = new Date().toISOString();
-  run.label = "Test run 03";
+  run.label = "Test run 04";
   const T = CONFIG.stage_models;
-  const onboarding = SOPHIE;
+  const onboarding = $("customer").value.trim() || SOPHIE;
+  run.customer = (onboarding.match(/^Name:\s*([^.\n]+)/) || [, "Sophie Bennett"])[1].trim();
   const R = { reasoning: "medium" };
 
   status("1/8 Research (with web search)");

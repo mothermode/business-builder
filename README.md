@@ -15,6 +15,7 @@ Secrets live in Vercel environment variables only (`OPENAI_API_KEY`, `STRIPE_SEC
 ## Switches (pipeline/config.json)
 - `enabled`: the paid generation pipeline (lab). Off by default.
 - `reveal_enabled`: the free reveal. Off by default. Each reveal makes one web-search call to the reveal model.
+- `preview_enabled`: switches both on for Vercel previews only (previews sit behind Vercel login). Production ignores it.
 
 ## Before taking payments
 - Vercel Pro: the Hobby plan is for personal, non-commercial use only.
