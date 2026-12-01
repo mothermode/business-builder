@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Checkout | Launchwell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/launchwell.css">
+<style>
+.pay { padding: 56px 0 96px; }
+.agree { display: flex; gap: 12px; align-items: flex-start; text-align: left; margin: 0 0 22px; font-size: 15px; cursor: pointer; }
+.agree input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--cobalt); flex: none; }
+.err { color: #b3261e; font-size: 15px; min-height: 22px; margin: 12px 0 0; }
+.steps-list { text-align: left; list-style: none; padding: 0; margin: 24px 0 0; counter-reset: s; }
+.steps-list li { counter-increment: s; padding: 14px 0 14px 46px; border-top: 1px solid var(--line); position: relative; }
+.steps-list li::before { content: counter(s); position: absolute; left: 0; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--cobalt-tint); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.tag { display: inline-block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; background: var(--cobalt-tint); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="wordmark" href="/">Launchwell</a></div></header>
+<main class="pay">
+  <div class="narrow center">
+    <p class="eyebrow">The Complete Business Launch System</p>
+    <h1 style="font-size:clamp(36px,5.4vw,58px)">Build your business</h1>
+    <p class="lead">Everything you need to launch your own online business, personalised to you.</p>
+    <div class="price-card" style="margin-top:32px">
+      <div class="price">A$147</div>
+      <p class="fine">One payment, personalised to you</p>
+      <ul>
+        <li>Business blueprint and 90-day plan</li>
+        <li>Brand kit with name options</li>
+        <li>Your first product: interactive, print and phone</li>
+        <li>Sales copy and setup steps</li>
+        <li>14-day launch plan and 14 posts</li>
+        <li>Three welcome emails</li>
+      </ul>
+      <label class="agree"><input type="checkbox" id="agree"><span>I understand every build is personalised to me, so builds are non-refundable.</span></label>
+      <button class="btn btn-xl" id="pay" style="width:100%">Pay A$147 securely <span class="arr">&rarr;</span></button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="fine" style="margin:6px 0 0">Payment is handled by Stripe. Everything you receive is yours to keep, sell and change.</p>
+    </div>
+    <p class="fine" style="margin-top:28px">Launchwell provides business education and tools. It makes no promise of income or results.</p>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let lead = new URLSearchParams(location.search).get("lead") || "", email = "";
+try { lead = lead || sessionStorage.getItem("lw_lead") || ""; email = sessionStorage.getItem("lw_email") || ""; } catch (_) {}
+$("pay").addEventListener("click", async () => {
+  $("err").textContent = "";
+  if (!$("agree").checked) { $("err").textContent = "Tick the box above to continue."; return; }
+  $("pay").disabled = true;
+  try {
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agree: true, lead, email }) });
+    const out = await r.json();
+    if (!r.ok || !out.url) throw new Error(out.error || "Checkout could not start.");
+    location.href = out.url;
+  } catch (e) { $("err").textContent = e.message; $("pay").disabled = false; }
+});
+</script>
+</body>
+</html>

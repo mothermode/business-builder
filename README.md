@@ -10,7 +10,7 @@ Personalised digital product business builder, sold as Launchwell: The Complete 
 - `supabase/`: SQL to apply by hand (not applied automatically)
 - `tests/fixtures/`: sample inputs for the engines (not customer content)
 
-Secrets live in Vercel environment variables only (`OPENAI_API_KEY`). Never commit keys.
+Secrets live in Vercel environment variables only (`OPENAI_API_KEY`, `STRIPE_SECRET_KEY`). Never commit keys.
 
 ## Switches (pipeline/config.json)
 - `enabled`: the paid generation pipeline (lab). Off by default.
@@ -19,5 +19,5 @@ Secrets live in Vercel environment variables only (`OPENAI_API_KEY`). Never comm
 ## Before taking payments
 - Vercel Pro: the Hobby plan is for personal, non-commercial use only.
 - Apply `supabase/001_reveal_leads.sql` so reveal leads are saved.
-- Checkout is not built yet (`/checkout` is linked from the reveal result).
+- Apply `supabase/002_orders.sql` (orders). Checkout: `/checkout` page, `/api/checkout` (Stripe Checkout, A$147, price set on the server), `/welcome` confirms with `/api/order`, which re-checks the session with Stripe before recording it. Needs `STRIPE_SECRET_KEY` in Vercel.
 - Have the terms (ownership, no refunds, income disclaimer) checked by a lawyer or a template terms service.

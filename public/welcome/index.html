@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Welcome | Launchwell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/launchwell.css">
+<style>
+.pay { padding: 56px 0 96px; }
+.agree { display: flex; gap: 12px; align-items: flex-start; text-align: left; margin: 0 0 22px; font-size: 15px; cursor: pointer; }
+.agree input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--cobalt); flex: none; }
+.err { color: #b3261e; font-size: 15px; min-height: 22px; margin: 12px 0 0; }
+.steps-list { text-align: left; list-style: none; padding: 0; margin: 24px 0 0; counter-reset: s; }
+.steps-list li { counter-increment: s; padding: 14px 0 14px 46px; border-top: 1px solid var(--line); position: relative; }
+.steps-list li::before { content: counter(s); position: absolute; left: 0; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--cobalt-tint); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.tag { display: inline-block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; background: var(--cobalt-tint); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="wordmark" href="/">Launchwell</a></div></header>
+<main class="pay">
+  <div class="narrow center" id="box">
+    <p class="eyebrow">Checking your payment</p>
+    <h1 style="font-size:clamp(36px,5.4vw,58px)">One moment</h1>
+  </div>
+</main>
+<script>
+const box = document.getElementById("box");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sid = new URLSearchParams(location.search).get("session_id") || "";
+fetch("/api/order?session_id=" + encodeURIComponent(sid)).then((r) => r.json()).then((o) => {
+  if (!o.paid) throw new Error();
+  try { sessionStorage.removeItem("lw_lead"); } catch (_) {}
+  box.innerHTML = `
+    ${o.test ? '<span class="tag">Test payment</span>' : ""}
+    <p class="eyebrow">Payment received</p>
+    <h1 style="font-size:clamp(36px,5.4vw,58px)">${o.first_name ? esc(o.first_name) + ", your" : "Your"} build has started</h1>
+    <p class="lead">Your receipt and your finished build will both go to <strong>${esc(o.email)}</strong>.</p>
+    <div class="price-card" style="margin-top:32px">
+      <h3 style="text-align:left">What happens next</h3>
+      <ol class="steps-list">
+        <li>Your blueprint, brand kit and first product are made from your reveal answers.</li>
+        <li>Everything is checked for quality, including how your product looks on a phone.</li>
+        <li>Your files arrive by email with setup steps and your 14-day launch plan.</li>
+      </ol>
+      <p class="fine" style="margin:18px 0 0;text-align:left">Questions? Email hello@launchwellco.com.</p>
+    </div>`;
+}).catch(() => {
+  box.innerHTML = `<p class="eyebrow">Payment not confirmed</p><h1 style="font-size:clamp(34px,5vw,52px)">This payment couldn't be confirmed</h1>
+    <p class="lead">If money has left your account, email hello@launchwellco.com and include the email address you paid with.</p>
+    <a class="btn" href="/checkout">Back to checkout</a>`;
+});
+</script>
+</body>
+</html>

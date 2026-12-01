@@ -253,11 +253,13 @@ const SB_URL = "https://goijnhetzacyypvgsrko.supabase.co";
 const SB_KEY = "sb_publishable_q_YxfZAOS_Ut8ESRNiABfg_z-yzLQ1x";
 async function saveLead(a, reveal) {
   try {
-    await fetch(`${SB_URL}/rest/v1/rpc/bb_save_reveal`, {
+    const id = await fetch(`${SB_URL}/rest/v1/rpc/bb_save_reveal`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
       body: JSON.stringify({ p_first_name: a.first_name, p_email: a.email, p_consent: a.consent, p_answers: a, p_reveal: reveal }),
-    });
+    }).then((r) => r.ok ? r.json() : null);
+    // Checkout links the order to this reveal (same tab only).
+    try { if (typeof id === "string") sessionStorage.setItem("lw_lead", id); sessionStorage.setItem("lw_email", a.email); } catch (_) {}
   } catch (_) { /* a failed save never blocks the reveal */ }
 }
 
