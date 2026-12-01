@@ -31,6 +31,7 @@ def run(session_id):
             "p_session_id": session_id, "p_livemode": bool(s.get("livemode")), "p_product": meta.get("product", "build"),
             "p_amount": int(s.get("amount_total") or 0), "p_email": email, "p_name": name,
             "p_lead_id": meta.get("lead_id") or None, "p_agreed": meta.get("agreed_no_refunds") == "yes",
+            "p_direction": int(meta["direction"]) if meta.get("direction") in ("0", "1", "2") else None,
         })
         saved = True
     except Exception:

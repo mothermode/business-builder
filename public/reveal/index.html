@@ -195,56 +195,86 @@ function priceBars(comps, yours) {
 }
 const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
 
-function render(r, name) {
-  const fit = r.fit || {};
-  const comps = r.market?.comparables || [];
+let REV = null, PICK = 0, NAME = "";
+const dirsOf = (r) => Array.isArray(r?.directions) && r.directions.length ? r.directions.slice(0, 3) : [r];
+
+function detail(d) {
+  const fit = d.fit || {};
+  const comps = d.market?.comparables || [];
   const table = comps.map((c) => {
     const u = safeUrl(c.url);
     const n = u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(c.name)}</a>` : esc(c.name);
     return `<tr><td>${n}</td><td>${esc(c.platform)}</td><td>${esc(c.price)}</td><td>${esc(c.note)}</td></tr>`;
   }).join("");
-  $("result").innerHTML = `
+  return `
     <div class="block result-hero">
       <div>
-        <p class="eyebrow">${esc(name ? name + ", your reveal" : "Your reveal")}</p>
-        <h1 style="font-size:clamp(36px,5vw,54px)">${esc(r.business?.name_idea)}</h1>
-        <p class="lead" style="margin:0">${esc(r.business?.one_line)}</p>
+        <p class="eyebrow">${esc(d.angle || "Your match")}</p>
+        <h2 style="font-size:clamp(32px,4.6vw,48px)">${esc(d.business?.name_idea)}</h2>
+        <p class="lead" style="margin:0">${esc(d.business?.one_line)}</p>
       </div>
-      ${donut(fit.overall, 190, "Overall fit")}
+      ${donut(fit.overall, 170, "Overall fit")}
     </div>
 
     ${(fit.areas || []).length ? `<div class="block"><p class="eyebrow">How it fits you</p><h3>Your fit, area by area</h3>
-      <div class="minis">${fit.areas.map((a) => `<div class="mini">${donut(a.score, 110, "")}<strong>${esc(a.label)}</strong><p>${esc(a.note)}</p></div>`).join("")}</div>
-      <p class="fine" style="margin:18px 0 0">Fit scores show how closely this business matches your answers.</p></div>` : ""}
+      <div class="minis">${fit.areas.map((a) => `<div class="mini">${donut(a.score, 110, "")}<strong>${esc(a.label)}</strong><p>${esc(a.note)}</p></div>`).join("")}</div></div>` : ""}
 
     <div class="block"><p class="eyebrow">Why it suits you</p><h3>Built on what you told Launchwell</h3>
-      <ul class="why-list">${(r.why_it_suits || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <ul class="why-list">${(d.why_it_suits || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
 
-    <div class="block"><p class="eyebrow">Your first product</p><h3>${esc(r.first_product?.title)}</h3>
-      <p>${esc(r.first_product?.what_it_does)}</p>
+    <div class="block"><p class="eyebrow">A first product idea</p><h3>${esc(d.first_product?.title)}</h3>
+      <p>${esc(d.first_product?.what_it_does)}</p>
       <div class="facts">
-        <div class="fact"><small>Format</small><b>Interactive ${esc(r.first_product?.format)}</b></div>
-        <div class="fact"><small>Who it's for</small><b>${esc(r.first_product?.who_for)}</b></div>
-        <div class="fact"><small>The problem it solves</small><b>${esc(r.first_product?.problem)}</b></div>
-      </div></div>
+        <div class="fact"><small>Format</small><b>Interactive ${esc(d.first_product?.format)}</b></div>
+        <div class="fact"><small>Who it's for</small><b>${esc(d.first_product?.who_for)}</b></div>
+        <div class="fact"><small>The problem it solves</small><b>${esc(d.first_product?.problem)}</b></div>
+      </div>
+      <p class="fine" style="margin:16px 0 0">In your build you choose your product from several options. This is one of them.</p></div>
 
     <div class="block"><p class="eyebrow">The market right now</p><h3>What similar products sell for</h3>
-      <p>${esc(r.market?.summary)}</p>
-      ${priceBars(comps, r.price?.aud)}
+      <p>${esc(d.market?.summary)}</p>
+      ${priceBars(comps, d.price?.aud)}
       ${table ? `<div style="overflow-x:auto;margin-top:18px"><table class="comp"><thead><tr><th>Product</th><th>Where</th><th>Listed price</th><th>Note</th></tr></thead><tbody>${table}</tbody></table></div>` : ""}</div>
 
     <div class="block price-rec">
-      <div><p class="eyebrow">Recommended price</p><div class="price" style="font-size:72px;margin:0">A$${esc(r.price?.aud)}</div></div>
-      <p style="margin:0">${esc(r.price?.reasoning)}</p></div>
+      <div><p class="eyebrow">Recommended price</p><div class="price" style="font-size:72px;margin:0">A$${esc(d.price?.aud)}</div></div>
+      <p style="margin:0">${esc(d.price?.reasoning)}</p></div>`;
+}
+
+function render(r, name) {
+  REV = r; NAME = name || "";
+  const dirs = dirsOf(r);
+  const tabs = dirs.map((d, n) => `
+    <button type="button" class="dir ${n === PICK ? "on" : ""}" data-n="${n}" aria-pressed="${n === PICK}">
+      <span class="dir-angle">${esc(d.angle || `Option ${n + 1}`)}</span>
+      <span class="dir-name">${esc(d.business?.name_idea)}</span>
+      <span class="dir-line">${esc(d.business?.one_line)}</span>
+      <span class="dir-fit"><b>${esc(d.fit?.overall)}</b> fit</span>
+    </button>`).join("");
+  const d = dirs[PICK] || dirs[0];
+  $("result").innerHTML = `
+    <div class="intro">
+      <p class="eyebrow">${esc(NAME ? NAME + ", your reveal" : "Your reveal")}</p>
+      <h1 style="font-size:clamp(34px,5vw,52px)">${dirs.length > 1 ? "Three businesses that suit you" : "The business that suits you"}</h1>
+      ${r.summary ? `<p class="lead">${esc(r.summary)}</p>` : ""}
+      ${dirs.length > 1 ? `<p class="fine">Tap each one to compare. You choose the one to build.</p>` : ""}
+    </div>
+    ${dirs.length > 1 ? `<div class="dirs" role="group" aria-label="Business directions">${tabs}</div>` : ""}
+    <div id="detail">${detail(d)}</div>
 
     <div class="block dark" style="padding:36px">
       <p class="eyebrow">The Complete Business Launch System</p>
-      <h2 style="font-size:clamp(30px,4vw,42px)">Build this business</h2>
-      <p class="lead">${esc(r.launch_note)}</p>
-      <a class="btn btn-xl" href="/checkout">Build it for A$147 <span class="arr">&rarr;</span></a>
+      <h2 style="font-size:clamp(30px,4vw,42px)">Build ${esc(d.business?.name_idea || "this business")}</h2>
+      <p class="lead">In your build studio you choose your name, your look, your template style, your product and the topics it covers, from options made for you. Then everything is built and checked, ready to launch.</p>
+      <a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$147 <span class="arr">&rarr;</span></a>
       <p class="fine" style="margin-top:16px">Blueprint, brand kit, your first product, sales copy, setup steps, a 14-day launch plan, 14 launch posts and welcome emails.</p>
     </div>
     <p class="fine" style="margin-top:24px">Prices are as listed on each site when your reveal was made, converted to Australian dollars where needed. Launchwell makes no promise of income or results.</p>`;
+  document.querySelectorAll(".dir").forEach((b) => b.onclick = () => {
+    PICK = +b.dataset.n; render(REV, NAME);
+    document.querySelector(".dirs").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  try { sessionStorage.setItem("lw_direction", String(PICK)); } catch (_) {}
   animate();
 }
 
@@ -286,22 +316,21 @@ async function submit() {
 // Design preview: /reveal?demo=1 shows the result layout with clearly labelled sample content (no API call).
 if (new URLSearchParams(location.search).get("demo") === "1") {
   $("quiz").hidden = true; $("result").hidden = false;
-  render({
-    business: { name_idea: "Sample business name", one_line: "Sample layout only. A real reveal shows the business matched to your answers." },
-    fit: { overall: 86, areas: [
-      { label: "Your experience", score: 92, note: "Sample note on your experience." },
-      { label: "What people ask you", score: 88, note: "Sample note on what people ask you." },
-      { label: "Your weekly time", score: 80, note: "Sample note on your time." },
-      { label: "Tech and camera", score: 84, note: "Sample note on tech and camera." } ] },
-    why_it_suits: ["Sample reason tied to your experience.", "Sample reason tied to what people ask you for.", "Sample reason tied to your weekly time.", "Sample reason tied to your camera preference."],
-    first_product: { title: "Sample product title", format: "planner", who_for: "Sample buyer", problem: "Sample problem", what_it_does: "Sample description of what the interactive product does." },
+  const sample = (n, angle, fit) => ({
+    angle, business: { name_idea: `Sample business ${n}`, one_line: "Sample layout only. A real reveal shows businesses matched to your answers." },
+    fit: { overall: fit, areas: [
+      { label: "Your experience", score: fit + 4, note: "Sample note on your experience." },
+      { label: "What people ask you", score: fit, note: "Sample note on what people ask you." },
+      { label: "Your weekly time", score: fit - 6, note: "Sample note on your time." },
+      { label: "Tech and camera", score: fit - 2, note: "Sample note on tech and camera." } ] },
+    why_it_suits: ["Sample reason tied to your experience.", "Sample reason tied to what people ask you for."],
+    first_product: { title: `Sample product ${n}`, format: ["planner", "tracker", "template pack"][n - 1], who_for: "Sample buyer", problem: "Sample problem", what_it_does: "Sample description of what the interactive product does." },
     market: { summary: "Sample market summary.", comparables: [
       { name: "Sample listing A", platform: "Etsy", price: "A$12", price_aud: 12, note: "Sample note" },
-      { name: "Sample listing B", platform: "Payhip", price: "A$19", price_aud: 19, note: "Sample note" },
-      { name: "Sample listing C", platform: "Stan", price: "US$24", price_aud: 37, note: "Sample note" } ] },
-    price: { aud: 27, reasoning: "Sample reasoning for the recommended price." },
-    launch_note: "Sample note about what the full build gives you.",
-  }, "Sample");
+      { name: "Sample listing B", platform: "Payhip", price: "A$19", price_aud: 19, note: "Sample note" } ] },
+    price: { aud: 24 + n * 3, reasoning: "Sample reasoning for the recommended price." } });
+  render({ summary: "Sample summary of what ties the three directions to your answers.", directions: [
+    sample(1, "Closest to your experience", 88), sample(2, "Built on what you love", 81), sample(3, "The widest market", 76) ]   }, "Sample");
 } else {
   show();
 }

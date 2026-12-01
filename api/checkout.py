@@ -34,6 +34,9 @@ def run(body, host):
         "metadata[agreed_no_refunds]": "yes",
         "payment_intent_data[metadata][product]": "build",
     }
+    direction = str(body.get("direction") or "")
+    if direction in ("0", "1", "2"):
+        params["metadata[direction]"] = direction
     if lead:
         params["client_reference_id"] = lead
         params["metadata[lead_id]"] = lead

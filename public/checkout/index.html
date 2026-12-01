@@ -48,14 +48,14 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-let lead = new URLSearchParams(location.search).get("lead") || "", email = "";
-try { lead = lead || sessionStorage.getItem("lw_lead") || ""; email = sessionStorage.getItem("lw_email") || ""; } catch (_) {}
+let lead = new URLSearchParams(location.search).get("lead") || "", email = "", direction = "";
+try { lead = lead || sessionStorage.getItem("lw_lead") || ""; email = sessionStorage.getItem("lw_email") || ""; direction = sessionStorage.getItem("lw_direction") || ""; } catch (_) {}
 $("pay").addEventListener("click", async () => {
   $("err").textContent = "";
   if (!$("agree").checked) { $("err").textContent = "Tick the box above to continue."; return; }
   $("pay").disabled = true;
   try {
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agree: true, lead, email }) });
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agree: true, lead, email, direction }) });
     const out = await r.json();
     if (!r.ok || !out.url) throw new Error(out.error || "Checkout could not start.");
     location.href = out.url;

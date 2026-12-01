@@ -1,4 +1,4 @@
-"""The free reveal: eight answers in, one researched business match out.
+"""The free reveal: eight answers in, three researched business directions out.
 
 The prompt lives on the server, so this endpoint can only ever run the reveal.
 Safety switches: pipeline/config.json "reveal_enabled" must be true, answers are
@@ -6,6 +6,7 @@ length-capped, and any comparable whose URL the web search did not actually cite
 is removed before the result reaches the visitor.
 """
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -41,15 +42,45 @@ def parse_json(text):
     return json.loads(t[a:b + 1])
 
 
+CITE = re.compile(r"\s*\(\[[^\]]*\]\(https?://[^)]+\)\)")
+MDLINK = re.compile(r"\[([^\]]+)\]\(https?://[^)]+\)")
+BARE = re.compile(r"\(?https?://\S+\)?")
+
+
+def strip_links(text):
+    """Links belong only in comparable URLs: drop citation links, keep a link's words."""
+    if not isinstance(text, str):
+        return text
+    out = BARE.sub("", MDLINK.sub(r"\1", CITE.sub("", text)))
+    return re.sub(r"\s{2,}", " ", out).replace(" .", ".").strip()
+
+
+def directions(result):
+    d = result.get("directions")
+    if isinstance(d, list) and d:
+        return [x for x in d if isinstance(x, dict)][:3]
+    return [result]  # older single-direction shape
+
+
 def clean(result, sources):
     """Keep only comparables whose URL was cited by the search. Returns removed names."""
     cited = {norm(s.get("url")) for s in sources if s.get("url")}
-    comps = (result.get("market") or {}).get("comparables") or []
-    kept, removed = [], []
-    for c in comps:
-        (kept if norm(c.get("url")) in cited else removed).append(c)
-    result.setdefault("market", {})["comparables"] = kept
+    removed = []
+    for d in directions(result):
+        kept = []
+        for c in (d.get("market") or {}).get("comparables") or []:
+            (kept if norm(c.get("url")) in cited else removed).append(c)
+        d.setdefault("market", {})["comparables"] = kept
     return [c.get("name") for c in removed]
+
+
+def scrub(obj):
+    """Remove stray links from every text field except comparable URLs."""
+    if isinstance(obj, dict):
+        return {k: (v if k == "url" else scrub(v)) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [scrub(v) for v in obj]
+    return strip_links(obj)
 
 
 def num(v, lo, hi):
@@ -59,8 +90,7 @@ def num(v, lo, hi):
         return None
 
 
-def tidy_numbers(result):
-    """Clamp chart numbers so a bad model value can never break the visuals."""
+def tidy_one(result):
     fit = result.get("fit") if isinstance(result.get("fit"), dict) else {}
     areas = []
     for a in (fit.get("areas") or [])[:4]:
@@ -75,6 +105,12 @@ def tidy_numbers(result):
     price = result.get("price") if isinstance(result.get("price"), dict) else {}
     price["aud"] = num(price.get("aud"), 1, 5000) or 0
     result["price"] = price
+
+
+def tidy_numbers(result):
+    """Clamp chart numbers so a bad model value can never break the visuals."""
+    for d in directions(result):
+        tidy_one(d)
 
 
 def answers_text(body):
@@ -99,7 +135,7 @@ def run(body):
         "model": model,
         "instructions": PROMPT,
         "input": "HER ANSWERS\n" + answers_text(body),
-        "max_output_tokens": 8000,
+        "max_output_tokens": 16000,
         "store": False,
         "reasoning": {"effort": "low"},
         "tools": [{"type": "web_search"}],
@@ -118,6 +154,7 @@ def run(body):
     except Exception:
         return 502, {"error": "The reveal could not be read. Please try again."}
     removed = clean(result, sources)
+    result = scrub(result)
     tidy_numbers(result)
     usage = resp.get("usage", {}) or {}
     return 200, {
