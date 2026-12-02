@@ -68,7 +68,7 @@ p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 .phone iframe{width:100%;height:100%;border:0;border-radius:41px;background:var(--bg)}
 .chip-f{position:absolute;z-index:3;background:var(--bg);color:var(--t);border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px rgba(0,0,0,.25);font-size:13px;animation:pop .7s both}
 .chip-f b{display:block;font-family:var(--fh);font-size:22px;color:var(--p)}
-.cf1{left:-4%;bottom:150px;animation-delay:.6s}.cf2{right:0;top:260px;animation-delay:.8s}.cf3{left:6%;bottom:90px;animation-delay:1s}
+.cf1{left:-3%;top:380px;animation-delay:.6s}.cf2{right:-3%;top:110px;animation-delay:.8s}.cf3{right:-1%;bottom:100px;animation-delay:1s}
 
 /* tabs */
 .tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--t) 10%,transparent)}
