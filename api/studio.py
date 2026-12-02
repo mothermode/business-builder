@@ -10,6 +10,7 @@ The checkout session id is the studio's key: only the buyer has it, and it is ch
 import json
 import re
 import sys
+import urllib.error
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -106,8 +107,11 @@ def suggest(sid, body):
     payload = {"model": CONFIG.get("reveal_model", "gpt-6.1-terra"), "instructions": PROMPT,
                "input": "Respond with a single JSON object.\n\nHer reveal answers:\n" + json.dumps(ctx.get("answers") or {}, ensure_ascii=False)
                + "\n\nThe direction she chose:\n" + json.dumps(chosen, ensure_ascii=False)[:12000],
-               "max_output_tokens": 9000, "store": False, "text": {"format": {"type": "json_object"}}, "reasoning": {"effort": "medium"}}
-    text, _, _ = extract(call_openai(payload))
+               "max_output_tokens": 9000, "store": False, "text": {"format": {"type": "json_object"}}, "reasoning": {"effort": "low"}}
+    try:
+        text, _, _ = extract(call_openai(payload))
+    except urllib.error.HTTPError as e:
+        return 502, {"error": "Suggestions couldn't be made just now. Try again in a minute.", "detail": e.read().decode(errors="replace")[:300]}
     t = text.strip()
     out = clean_suggestions(json.loads(t[t.find("{"): t.rfind("}") + 1]))
     out["direction"] = di
@@ -203,5 +207,7 @@ class handler(BaseHTTPRequestHandler):
             if action == "save":
                 return self.reply(*save(sid, body))
             self.reply(400, {"error": "Unknown action."})
+        except urllib.error.HTTPError as e:
+            self.reply(502, {"error": "A service didn't respond. Try again in a minute.", "detail": e.read().decode(errors="replace")[:300]})
         except Exception as e:
-            self.reply(500, {"error": f"{type(e).__name__}"})
+            self.reply(500, {"error": f"{type(e).__name__}: {str(e)[:200]}"})

@@ -67,7 +67,7 @@ let C = null, SG = null, step = 0, allLooks = false;
 let S = { direction: 0, name: "", tagline: "", look: null, template: null, product: null, topics: [], notes: "" };
 
 const api = (body) => fetch("/api/studio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sid, ...body }) })
-  .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; });
+  .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error((j.error || "Something went wrong.") + (j.detail ? " (" + j.detail + ")" : "")); return j; });
 const save = (done = false) => api({ action: "save", studio: S, done });
 
 function frame(look, template, opts = {}) {
