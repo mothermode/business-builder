@@ -28,7 +28,25 @@ where status = 'studio_done' order by studio_done_at limit 3;
 
 Skip test orders (`livemode` false) unless this run was asked to build one. Mark each one `status = 'building'` before starting so two runs never build the same order.
 
-## 3. Write the build
+## 3. Research first (before writing anything)
+
+Use web search. Find and record in `research`:
+- 2 to 4 demand signals with real https sources (official stats, reputable news, search or community evidence).
+- 3 to 6 real competitors, free and paid, each with price, link and the gap it leaves.
+- The gap, why it can sell, price reasoning against what people already pay, and 3+ risks with a plan for each.
+If the research shows the chosen product can't compete, change the product's angle and features within the
+buyer's studio choices (same title and topics) and say so in `research.price_reasoning`. Never invent a
+source, a price or a statistic. Set `research.checked` to today's date.
+
+## 3b. Founder truth
+
+Only the buyer's quiz answers and studio notes are true about her. Never write a first-person result,
+anecdote, customer story, testimonial, qualification or number she didn't give ("I saved", "I found",
+"my deposit", "buyers always told me"). Where a post would be stronger with her own story, write it in a
+way that's true without one and add `story_prompt` telling her what to swap in. Respect her camera answer
+(faceless means hands, objects, screen recordings and voiceover only) and her weekly time.
+
+## 3c. Write the build
 
 Read `answers` (what the buyer told the quiz), `reveal.directions[studio.direction]` and `studio`
 (name, tagline, look, template, product, topics in order, notes). Honour every studio choice exactly:
@@ -54,9 +72,15 @@ blueprint: {
   watch[3]: {metric, why}
 }
 brand: {words[3], say[3] (lines in her voice), avoid[3], bio (<=22)}
-content_plan[30]: {day 1..30, format Reel|Carousel|Story|Pin, pillar (one of the 3 pillar titles),
-  hook (<=10, same as on_screen[0]), on_screen[2 to 8] (text on screen: reel beats or carousel slides, <=12 words each),
-  show (<=28: what to film or show, faceless unless the quiz says she's happy on camera), caption (<=120, ends with a soft CTA),
+research: {checked, demand[2-4]: {stat, signal, source, url}, competitors[3-6]: {name, type Free|Paid, price, url, what, gap},
+  gap, why_it_can_sell, price_reasoning, risks[3+]: {risk, plan}}
+content_strategy: {weeks[5]: {week, focus}, mix_note, filming[4]: {week, minutes, clips[]: {id, name, film, days[]}}}
+  Week focus runs: problem, trust, solution, objections and purchase, then repeat what worked. Every week still mixes objectives.
+content_plan[30]: {day 1..30, objective Discovery|Authority|Bridging|Conversion|Community (about 12/6/6/3/3),
+  why (one line: the psychology), measure (what to watch), minutes (time to make), clip (filming guide id, for reels),
+  timings[] (for reels, one per on_screen line, e.g. "0-3s"), story_prompt (optional), format Reel|Carousel|Story|Pin, pillar (one of the 3 pillar titles),
+  hook (<=14, same as on_screen[0]; a scroll-stopper built on curiosity, a challenged assumption or a specific situation, not an article heading), on_screen[2 to 8] (text on screen: reel beats or carousel slides, <=12 words each),
+  show (<=28: what to film or show, faceless unless the quiz says she's happy on camera), caption (<=120, ends with a CTA that fits the objective: save, comment, share, visit the profile or buy; never the same closing line more than 3 times),
   hashtags[5] (lowercase, niche to her audience, no generic tags like #love or #instagood)}
   Mix: roughly 12 reels, 10 carousels, 5 stories, 3 pins. Rotate the three pillars. Numbers in posts must match the product.
 emails[3]: {subject, preview, body}   welcome emails for her buyers, sent day 0, 2 and 5, signed with her first name
@@ -64,6 +88,18 @@ sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], 
 setup[4 to 6]: {title, body (<=40)}
 launch_plan[14]: {day, title, body (<=22)}
 ```
+
+**Product logic must deliver what the sales page promises.** Connect the screens: calculator outputs and
+inputs can `key` a value to share and inputs can take `from` another key (with `from_label`); planner fields can
+`key` their latest value; `spending` screens (`categories`, `weeks`, `publish`, `result_label`) log real dollar
+amounts and publish what could be saved each week. Add a home `dashboard` [{key, label, format, note}] of the
+2 to 4 numbers that matter. Quiz options can `rule_out` results that aren't safe to give (e.g. no "ready"
+without pre-approval) and results can have `next`. Reference screens get `verified` (month and year) and each
+factual item a `source` {label, url} from an official site.
+
+Sensitive topics (money, health, legal, children): general information only, no personalised advice,
+official sources linked, never assume a value that changes the answer (leave it for her to enter with a
+clear hint), and say what the result does and doesn't mean.
 
 **Product screens**: one screen per studio topic, same order, same title, same type. Make every screen
 something to do or tap, not something to read:
@@ -92,7 +128,17 @@ Every screen gets a `summary` (one short line). Content must be specific to this
 - Australian spelling. No en or em dashes. No income promises. Speak to the buyer as "you"; brand and sales
   copy is in the buyer's own voice.
 
-## 4. Check
+## 4. Check (do not skip)
+
+1. Run `python3 -I scripts/validate_build.py build.json` until it prints OK.
+2. Claims against features: list every promise in `sales` and `content_plan` and point to the screen that
+   delivers it. Fix the product or the claim for anything that has no screen behind it.
+3. Numbers: every figure in posts and sales copy must match what the product calculates with its defaults.
+4. Critique as a sceptical buyer, then as a marketer: would someone pay this price over the free options in
+   `research`? Would the first five hooks stop a scroll? Rewrite the weakest three of each.
+5. Render it: run the product with `engine/interactive.py` and open it at phone width; tap every screen.
+
+## 4b. Last read
 
 Save the JSON to a file and run `python3 -I scripts/validate_build.py build.json` until it prints OK.
 Then read it through once as the buyer: does every screen deliver what its title promises?

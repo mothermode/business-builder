@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB_FONTS = ROOT / "fonts" / "web"
 
 WARNINGS = []
-SCREEN_TYPES = {"lesson", "checklist", "quiz", "planner", "tracker", "calculator", "reference"}
+SCREEN_TYPES = {"lesson", "checklist", "quiz", "planner", "tracker", "calculator", "reference", "spending"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|[-+*/(),])")
 FORMULA_FUNCS = {"min", "max", "round", "ceil", "floor", "abs"}
 DEFAULT_COLORS = {"primary": "#263D32", "secondary": "#819486", "background": "#F5F0E6", "accent": "#B96647", "text": "#292E2B"}
@@ -135,6 +135,8 @@ def normalise(doc):
         "footer": doc.get("footer", ""),
         "slug": slug,
         "screens": screens,
+        "dashboard": [d for d in (doc.get("dashboard") or []) if isinstance(d, dict) and d.get("key")][:4],
+        "privacy": doc.get("privacy", ""),
     }
 
 
@@ -299,6 +301,17 @@ details.rt div{margin-top:8px;color:var(--muted)}
 .chk-head{display:flex;align-items:center;gap:16px;margin:8px 0 10px}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--heading)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.confetti i{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:fall 1.8s cubic-bezier(.3,.5,.4,1) forwards}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.dash .tile{position:relative;overflow:hidden}.dash .tile.big{grid-column:1/-1;background:var(--primary);color:var(--on-primary)}.dash .tile.big span{color:var(--on-primary);opacity:.8}.dash .tile.big b{color:var(--on-primary);font-size:34px}
+.dash .tile small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.dash .tile.big small{color:var(--on-primary);opacity:.75}
+.linked{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--accent-text);background:var(--soft);border-radius:999px;padding:3px 10px;margin:0 0 6px;border:0;cursor:pointer;font-family:inherit}
+.wk-tabs{display:flex;gap:6px;margin:8px 0 14px;overflow-x:auto}.wk-tabs button{flex:none;border:1px solid var(--line-strong);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--text)}.wk-tabs button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.sp-row{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.sp-row label{font-weight:600;font-size:15px}
+.sp-tbl{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.sp-tbl th,.sp-tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}.sp-tbl th:first-child,.sp-tbl td:first-child{text-align:left}.sp-tbl input{width:84px;padding:8px}
+.found{color:var(--accent-text);font-weight:700}
+.src{display:inline-block;margin-top:6px;font-size:13px;font-weight:600}
+.verified{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;background:var(--soft);border-radius:999px;padding:4px 10px;margin:0 0 10px}
+.privacy{font-size:13px;color:var(--muted);background:var(--soft);border-radius:14px;padding:12px 14px;margin:14px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header.bar,.deck .dots,.swipe,.tip,.btn,.back,.row,.confetti{display:none!important}.deck{display:block}.card-s{box-shadow:none;border:1px solid #ddd;margin:8px 0;min-height:0}body{background:#fff}.app{max-width:none}}
 """
@@ -377,6 +390,11 @@ function md(t) {
 }
 const callouts = (cs) => (cs || []).map((c) => `<div class="callout ${c.tone === 'accent' ? 'accent' : ''}">${c.title ? '<b>' + esc(c.title) + '</b>' : ''}${md(c.body)}</div>`).join('');
 const st = (id) => (S[id] = S[id] || {});
+// Shared values: one screen publishes a number, others pick it up (connected product).
+S._v = S._v || {};
+const pub = (k, val) => { if (!k || !isFinite(val)) return; const o = S._v[k]; if (!o || o.val !== val) { S._v[k] = { val, t: Date.now() }; save(); } };
+const getv = (k) => (S._v[k] || {}).val;
+const FMT = (n, f) => !isFinite(n) ? '–' : f === 'currency' ? '$' + Math.round(n).toLocaleString('en-AU') : f === 'percent' ? (Math.round(n * 10) / 10) + '%' : f === 'date_weeks' ? (n <= 0 ? 'Now' : (() => { const d = new Date(); d.setDate(d.getDate() + Math.ceil(n) * 7); return d.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' }); })()) : f === 'weeks' ? Math.ceil(n) + ' weeks' : (Math.round(n * 100) / 100).toLocaleString('en-AU');
 const ring = (pct, cls = '') => { const r = 28, C = 2 * Math.PI * r; return `<div class="ring ${cls}"><svg viewBox="0 0 66 66"><circle class="bg" cx="33" cy="33" r="${r}"/><circle class="fg" cx="33" cy="33" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - pct / 100)}"/></svg><b>${Math.round(pct)}%</b></div>`; };
 const animRings = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.ring .fg').forEach((c) => c.style.strokeDashoffset = c.dataset.off)));
 function confetti() {
@@ -391,6 +409,7 @@ function isDone(s) {
   const v = S[s.id] || {};
   if (s.type === 'checklist') { const n = (s.groups || []).reduce((a, g) => a + (g.items || []).length, 0); return n > 0 && Object.values(v.c || {}).filter(Boolean).length >= n; }
   if (s.type === 'quiz') return !!v.result;
+  if (s.type === 'spending') return Object.keys(v.w || {}).length >= (s.weeks || 4);
   if (s.type === 'planner') return (v.entries || []).some((e) => Object.values(e).some((x) => String(x).trim()));
   return !!v.seen;
 }
@@ -403,10 +422,14 @@ function home() {
   const prog = `<div class="prog">${ring(pct)}<div class="pt"><b>${done === 0 ? 'Ready when you are' : nxt ? done + ' of ' + D.screens.length + ' done' : 'All done'}</b><span>${nxt ? 'Next: ' + esc(nxt.title) : 'Come back any time'}</span></div>${nxt ? `<button class="btn" data-go="${nxt.id}">${done ? 'Keep going' : 'Start'}</button>` : ''}</div>`;
   const items = D.screens.map((s, i) => `<li style="--i:${i}"><button data-go="${s.id}"><span class="num ${isDone(s) ? 'done' : ''}">${isDone(s) ? '✓' : i + 1}</span><span><span class="li-t">${esc(s.title)}</span>${s.summary ? `<span class="li-s">${esc(s.summary)}</span>` : ''}</span></button></li>`).join('');
   $('#view').innerHTML = `<div class="hero"><h1>${esc(D.title)}</h1>${D.subtitle ? `<p class="muted">${esc(D.subtitle)}</p>` : ''}</div>
-    ${D.welcome ? `<div class="welcome">${md(D.welcome)}</div>` : ''}${prog}<ul class="list">${items}</ul>
-    <div class="row"><button class="btn ghost" id="copy">Copy my answers</button><button class="btn ghost" onclick="print()">Print</button></div>
+    ${D.welcome ? `<div class="welcome">${md(D.welcome)}</div>` : ''}${(D.dashboard || []).length ? `<div class="dash">${D.dashboard.map((d, i) => { const v = getv(d.key); return `<div class="tile ${i === 0 ? 'big' : ''}"><span>${esc(d.label)}</span><b>${v == null ? '–' : FMT(v, d.format)}</b>${d.note ? `<small>${esc(d.note)}</small>` : ''}</div>`; }).join('')}</div>` : ''}${prog}<ul class="list">${items}</ul>
+    <div class="row"><button class="btn ghost" id="copy">Copy my answers</button><button class="btn ghost" id="bk">Back up</button><button class="btn ghost" id="rs">Restore</button><button class="btn ghost" onclick="print()">Print</button><input type="file" id="rsf" accept="application/json,.json" hidden></div>
+    <p class="privacy">${esc(D.privacy || 'Everything you type is saved only in this browser on this device. Nothing is sent anywhere. Clearing your browser data or switching phones wipes it, so tap Back up now and then.')}</p>
     ${D.footer ? `<footer class="f">${md(D.footer)}</footer>` : ''}`;
   $('#copy').onclick = copyAll;
+  $('#bk').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = D.slug + '-backup.json'; a.click(); alertTip('Backup saved to your downloads.'); };
+  $('#rs').onclick = () => $('#rsf').click();
+  $('#rsf').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { S = JSON.parse(t); save(); home(); alertTip('Restored.'); } catch (x) { alertTip('That file is not a backup from this product.'); } }); };
   $('#view').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
   animRings($('#view'));
 }
@@ -418,7 +441,7 @@ function screen(id) {
   $('#bt').textContent = D.title;
   const head = `<div class="kicker">${esc(s.kicker || 'Step ' + (D.screens.indexOf(s) + 1))}</div><h2>${esc(s.title)}</h2>${s.intro ? md(s.intro) : ''}`;
   const v = $('#view');
-  const R = { lesson, checklist, quiz, planner, tracker, calculator, reference }[s.type];
+  const R = { lesson, checklist, quiz, planner, tracker, calculator, reference, spending }[s.type];
   v.innerHTML = head + '<div id="body"></div>' + nextBtn(s);
   R(s, $('#body'));
   if (['lesson', 'reference', 'calculator', 'tracker'].includes(s.type)) { st(s.id).seen = true; save(); }
@@ -439,7 +462,7 @@ function lesson(s, el) {
 }
 function reference(s, el) {
   const its = s.items || [];
-  el.innerHTML = (its.length > 6 ? `<input type="text" class="search" placeholder="Search" aria-label="Search">` : '') + `<div class="refg">${its.map((i) => `<details class="rt"><summary>${esc(i.term)}</summary><div>${md(i.detail)}</div></details>`).join('')}</div>` + callouts(s.callouts);
+  el.innerHTML = (s.verified ? `<span class="verified">✓ Checked ${esc(s.verified)}</span>` : '') + (its.length > 6 ? `<input type="text" class="search" placeholder="Search" aria-label="Search">` : '') + `<div class="refg">${its.map((i) => `<details class="rt"><summary>${esc(i.term)}</summary><div>${md(i.detail)}${i.source && /^https:\/\//.test(i.source.url || '') ? `<a class="src" href="${esc(i.source.url)}" target="_blank" rel="noopener">${esc(i.source.label || 'Official source')} ↗</a>` : ''}</div></details>`).join('')}</div>` + callouts(s.callouts);
   const q = el.querySelector('.search');
   if (q) q.oninput = () => { const t = q.value.toLowerCase(); el.querySelectorAll('details.rt').forEach((d) => d.style.display = d.textContent.toLowerCase().includes(t) ? '' : 'none'); };
 }
@@ -458,7 +481,7 @@ function quiz(s, el) {
   const v = st(s.id);
   const showResult = () => {
     const r = s.results[v.result] || {};
-    el.innerHTML = `<div class="result win"><div class="kicker" style="margin-top:0">Your result</div><h3>${esc(r.title)}</h3>${md(r.body)}</div><button class="btn ghost" id="again">Take it again</button>`;
+    el.innerHTML = `<div class="result win"><div class="kicker" style="margin-top:0">Your result</div><h3>${esc(r.title)}</h3>${md(r.body)}</div>${r.next ? `<div class="callout accent"><b>Do this next</b>${md(r.next)}</div>` : ''}<button class="btn ghost" id="again">Take it again</button>`;
     el.querySelector('#again').onclick = () => { delete v.result; v.a = []; save(); ask(0); };
   };
   const ask = (q) => {
@@ -469,9 +492,10 @@ function quiz(s, el) {
     const pickAns = (b) => {
       v.a = v.a || []; v.a[q] = +b.dataset.o;
       if (q + 1 < s.questions.length) return ask(q + 1);
-      const tally = {};
-      s.questions.forEach((QQ, qi) => { const o = QQ.options[v.a[qi]]; for (const [k, n] of Object.entries((o && o.scores) || {})) tally[k] = (tally[k] || 0) + n; });
-      v.result = Object.keys(s.results).sort((a, b) => (tally[b] || 0) - (tally[a] || 0))[0];
+      const tally = {}, out = new Set();
+      s.questions.forEach((QQ, qi) => { const o = QQ.options[v.a[qi]]; for (const [k, n] of Object.entries((o && o.scores) || {})) tally[k] = (tally[k] || 0) + n; ((o && o.rule_out) || []).forEach((k) => out.add(k)); });
+      const keys = Object.keys(s.results), ok = keys.filter((k) => !out.has(k));
+      v.result = (ok.length ? ok : keys).sort((a, b) => (tally[b] || 0) - (tally[a] || 0))[0];
       save(); showResult(); confetti();
     };
   };
@@ -490,7 +514,7 @@ function planner(s, el) {
   const paint = () => {
     el.innerHTML = v.entries.map((e, ei) => `<div class="entry">${v.entries.length > 1 || s.repeatable ? `<div class="kicker">${esc(s.entry_label || 'Entry')} ${ei + 1}</div>` : ''}${(s.fields || []).map((f, fi) => field(f, e, ei, fi)).join('')}</div>`).join('')
       + (s.repeatable ? `<button class="btn ghost" id="add">Add another ${esc((s.entry_label || 'entry').toLowerCase())}</button>` : '') + callouts(s.callouts) + '<p class="muted" style="margin-top:14px;font-size:14px">Saved automatically on this device.</p>';
-    v.entries.forEach((e, ei) => (s.fields || []).forEach((f, fi) => { const n = el.querySelector(`#f${ei}_${fi}`); n.oninput = n.onchange = () => { e[f.label] = n.value; save(); }; }));
+    v.entries.forEach((e, ei) => (s.fields || []).forEach((f, fi) => { const n = el.querySelector(`#f${ei}_${fi}`); n.oninput = n.onchange = () => { e[f.label] = n.value; if (f.key && ei === v.entries.length - 1 && n.value !== '') pub(f.key, Number(n.value)); save(); }; }));
     const add = el.querySelector('#add'); if (add) add.onclick = () => { v.entries.push({}); save(); paint(); };
   };
   paint();
@@ -515,13 +539,19 @@ function calculator(s, el) {
     try { return Function('"use strict";return (' + js + ')')(); } catch (e) { return NaN; }
   };
   const outs = s.outputs || [], hero = outs.find((o) => o.hero) || null, rest = outs.filter((o) => o !== hero);
+  // pull linked values (e.g. weekly amount found by the tracker) unless she has typed over them since
+  v.t = v.t || {};
+  const linkedNote = {};
+  (s.inputs || []).forEach((i) => { if (!i.from) return; const sv = S._v[i.from]; if (sv && (!v.t[i.id] || sv.t > v.t[i.id])) { v.i[i.id] = sv.val; v.t[i.id] = sv.t; linkedNote[i.id] = true; } });
   el.innerHTML = (hero ? `<div class="hero-out" aria-live="polite"><span>${esc(hero.label)}</span><b id="hv">–</b>${s.progress ? '<div id="pg"></div>' : ''}</div>` : (s.progress ? '<div id="pg"></div>' : '')) + (s.inputs || []).map((i) => { const val = esc(v.i[i.id] ?? i.default ?? ''); const lab = `<label class="f" for="c_${i.id}">${esc(i.label)}${i.unit ? ` (${esc(i.unit)})` : ''}</label>${i.hint ? `<div class="hint">${esc(i.hint)}</div>` : ''}`;
-      return lab + (i.max != null ? `<div class="slider"><input type="range" min="${i.min ?? 0}" max="${i.max}" step="${i.step ?? 1}" value="${val}" data-r="${i.id}" aria-label="${esc(i.label)}"><input type="number" inputmode="decimal" id="c_${i.id}" value="${val}"></div>` : `<input type="number" inputmode="decimal" id="c_${i.id}" value="${val}">`); }).join('') +
+      return lab + (linkedNote[i.id] ? `<div class="linked">↻ ${esc(i.from_label || 'Filled in from another step')}</div>` : '') + (i.max != null ? `<div class="slider"><input type="range" min="${i.min ?? 0}" max="${i.max}" step="${i.step ?? 1}" value="${val}" data-r="${i.id}" aria-label="${esc(i.label)}"><input type="number" inputmode="decimal" id="c_${i.id}" value="${val}"></div>` : `<input type="number" inputmode="decimal" id="c_${i.id}" value="${val}">`); }).join('') +
     `<div class="tiles" id="outs" style="margin-top:22px"></div>` + (s.note ? `<p class="muted" style="font-size:14px">${esc(s.note)}</p>` : '') + callouts(s.callouts);
   const vals = () => { const o = {}; (s.inputs || []).forEach((i) => o[i.id] = el.querySelector('#c_' + i.id).value); return o; };
   let last = null;
   const paint = () => {
     const x = vals();
+    outs.forEach((o) => { if (o.key) pub(o.key, ev(o.formula, x)); });
+    (s.inputs || []).forEach((i) => { if (i.key) pub(i.key, Number(x[i.id])); });
     el.querySelector('#outs').innerHTML = rest.map((o) => `<div class="tile"><span>${esc(o.label)}</span><b>${fmt(ev(o.formula, x), o.format)}</b></div>`).join('');
     if (hero) { const n = ev(hero.formula, x), hv = el.querySelector('#hv');
       if (['currency', 'number'].includes(hero.format) && isFinite(n) && last != null && isFinite(last)) { const a = last, t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 450); hv.textContent = fmt(a + (n - a) * (1 - Math.pow(1 - k, 3)), hero.format); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
@@ -531,8 +561,35 @@ function calculator(s, el) {
       el.querySelector('#pg').innerHTML = `<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:14px"><span>${esc(s.progress.label || 'Progress')}</span><strong>${Math.round(pc)}%</strong></div><div class="gauge"><i style="width:${pc}%"></i></div>`; }
   };
   (s.inputs || []).forEach((i) => { const n = el.querySelector('#c_' + i.id), r = el.querySelector(`[data-r="${i.id}"]`);
-    n.oninput = (e) => { v.i[i.id] = e.target.value; if (r) r.value = e.target.value; save(); paint(); };
-    if (r) r.oninput = (e) => { v.i[i.id] = e.target.value; n.value = e.target.value; save(); paint(); }; });
+    n.oninput = (e) => { v.i[i.id] = e.target.value; v.t[i.id] = Date.now(); if (r) r.value = e.target.value; save(); paint(); };
+    if (r) r.oninput = (e) => { v.i[i.id] = e.target.value; v.t[i.id] = Date.now(); n.value = e.target.value; save(); paint(); }; });
+  paint();
+}
+
+function spending(s, el) {
+  // Money tracker: what she actually spends per category each week, then what she could cut each one to.
+  const v = st(s.id); v.w = v.w || {}; v.cap = v.cap || {}; v.cur = v.cur || 0;
+  const cats = s.categories || [], weeks = Math.max(1, Math.min(8, s.weeks || 4));
+  const num = (x) => Number(x) || 0;
+  const avg = (ci) => { let t = 0, n = 0; for (let w = 0; w < weeks; w++) { const x = (v.w[w] || {})[ci]; if (x !== undefined && x !== '') { t += num(x); n++; } } return n ? t / n : null; };
+  const paint = () => {
+    const filled = Array.from({ length: weeks }, (_, w) => Object.values(v.w[w] || {}).some((x) => x !== '')).filter(Boolean).length;
+    let found = 0; cats.forEach((c, ci) => { const a = avg(ci), cap = v.cap[ci]; if (a != null && cap !== undefined && cap !== '') found += Math.max(0, a - num(cap)); });
+    if (filled) pub(s.publish || 'weekly_found', Math.round(found));
+    el.innerHTML = `<div class="hero-out" style="position:relative;top:auto"><span>${esc(s.result_label || 'You could save each week')}</span><b>$${Math.round(found).toLocaleString('en-AU')}</b><span style="display:block;margin-top:8px;text-transform:none;letter-spacing:0;font-size:13px">${filled} of ${weeks} weeks logged${filled < weeks ? '. Keep going for a truer number.' : '.'}</span></div>
+      <div class="wk-tabs">${Array.from({ length: weeks }, (_, w) => `<button data-w="${w}" class="${w === v.cur ? 'on' : ''}">Week ${w + 1}</button>`).join('')}<button data-w="sum" class="${v.cur === 'sum' ? 'on' : ''}">Your averages</button></div>
+      <div id="wk"></div>` + callouts(s.callouts);
+    const wk = el.querySelector('#wk');
+    if (v.cur === 'sum') {
+      wk.innerHTML = `<p class="muted" style="font-size:14px">Your average week, and what you could realistically cut each one to.</p><table class="sp-tbl"><thead><tr><th>Category</th><th>Average</th><th>Cut to</th></tr></thead><tbody>${cats.map((c, ci) => { const a = avg(ci); return `<tr><td>${esc(c)}</td><td>${a == null ? '–' : '$' + Math.round(a)}</td><td><input type="number" inputmode="decimal" data-cap="${ci}" value="${esc(v.cap[ci] ?? '')}" aria-label="Cut ${esc(c)} to"></td></tr>`; }).join('')}</tbody></table>`;
+      wk.querySelectorAll('[data-cap]').forEach((n) => n.onchange = () => { v.cap[n.dataset.cap] = n.value; save(); paint(); });
+    } else {
+      const w = v.cur; v.w[w] = v.w[w] || {};
+      wk.innerHTML = `<p class="muted" style="font-size:14px">Add up each category from your bank app for week ${w + 1}.</p>` + cats.map((c, ci) => `<div class="sp-row"><label for="sp${ci}">${esc(c)}</label><input type="number" inputmode="decimal" id="sp${ci}" data-c="${ci}" value="${esc(v.w[w][ci] ?? '')}" placeholder="$"></div>`).join('');
+      wk.querySelectorAll('[data-c]').forEach((n) => n.onchange = () => { v.w[w][n.dataset.c] = n.value; save(); paint(); });
+    }
+    el.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { v.cur = b.dataset.w === 'sum' ? 'sum' : +b.dataset.w; save(); paint(); });
+  };
   paint();
 }
 

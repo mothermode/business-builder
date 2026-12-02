@@ -211,6 +211,25 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .osl{display:grid;gap:6px}.osl div{display:flex;gap:12px;align-items:baseline;background:#fff;border-radius:12px;padding:9px 12px}.osl i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a);flex:none;width:56px}
 .cd .os{font-size:12px;opacity:.6;line-height:1.35}
 @media(max-width:760px){.pv{grid-template-columns:1fr}.frame{max-width:280px;margin:0 auto}}
+.rs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rs-stat{background:var(--p);color:var(--on);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:8px;text-decoration:none;position:relative;overflow:hidden}
+.rs-stat::after{content:"";position:absolute;width:160px;height:160px;right:-50px;top:-50px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 55%,transparent),transparent 65%)}
+.rs-stat b{font-family:var(--fh);font-size:44px;line-height:1;position:relative}.rs-stat span{font-size:14px;opacity:.88;position:relative}.rs-stat small{font-size:12px;opacity:.65;margin-top:auto;position:relative}
+.comp{display:grid;gap:10px}.comp a{display:grid;grid-template-columns:1.2fr 90px 1.6fr;gap:16px;align-items:center;background:#fff;border-radius:18px;padding:14px 18px;text-decoration:none;color:inherit;transition:transform .2s}.comp a:hover{transform:translateX(4px)}
+.comp b{display:block}.comp .pr{font-family:var(--fh);font-size:18px;color:var(--p)}.comp .gp{font-size:14px;opacity:.8}.comp .ty{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
+.gapbox{background:color-mix(in srgb,var(--a) 16%,#fff);border-radius:24px;padding:24px}.gapbox p{font-family:var(--fh);font-size:clamp(20px,2.4vw,27px);line-height:1.25}
+.risk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.risk div{background:#fff;border-radius:18px;padding:14px 16px}.risk b{display:block;margin-bottom:4px}.risk span{font-size:14px;opacity:.8}
+@media(max-width:900px){.rs-stats,.risk{grid-template-columns:1fr}.comp a{grid-template-columns:1fr;gap:4px}}
+.ob{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid currentColor;align-self:flex-start}
+.o-Discovery{color:#2f6f5e}.o-Authority{color:#7a4fa0}.o-Bridging{color:#b26a1f}.o-Conversion{color:#b3263a}.o-Community{color:#2f5fa0}
+.wkf{grid-column:1/-1;display:flex;gap:12px;align-items:baseline;margin:16px 0 0}.wkf b{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.55}.wkf span{font-family:var(--fh);font-size:20px;color:var(--p)}
+.film{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}.film>div{background:#fff;border-radius:22px;padding:18px}.film h4{font-size:19px;margin-bottom:4px}.film .mn{font-size:13px;opacity:.6;margin-bottom:10px}
+.clip{display:flex;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--t) 10%,transparent);font-size:14px}.clip i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--p);color:var(--on);font-style:normal;font-weight:700;display:grid;place-items:center;font-size:13px}.clip small{display:block;opacity:.6}.clip b{display:block}
+.mixbar{display:flex;height:12px;border-radius:12px;overflow:hidden;margin:10px 0 6px}.mixbar i{display:block}.mixleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}.mixleg span{display:inline-flex;gap:6px;align-items:center}.mixleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.why{background:#fff;border-radius:14px;padding:12px 14px;font-size:14px}.meta3{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.meta3 span{font-size:12px;font-weight:600;background:#fff;border-radius:999px;padding:5px 10px}
+.prompt{background:color-mix(in srgb,var(--a) 22%,#fff);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:10px}
+.osl i.tm{width:auto;min-width:44px}
+@media(max-width:900px){.film{grid-template-columns:1fr}}
 footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity:.6}
 
 @media(max-width:900px){
@@ -252,6 +271,8 @@ function confetti() { const box = document.createElement('div'); box.className =
 const P = B.product || {}, BP = B.blueprint || {}, BR = B.brand || {}, SA = B.sales || {}, CP = B.content_plan || [], app = '/b/' + T + '/app/';
 const PIL = (BP.pillars || []).map((p) => p.title), pcol = (t) => ['var(--p)', 'var(--a)', 'var(--s)'][Math.max(0, PIL.indexOf(t)) % 3];
 const POSTS = CP.length ? CP : (BR.post_ideas || []);
+const OBC = { Discovery: '#2f6f5e', Authority: '#7a4fa0', Bridging: '#b26a1f', Conversion: '#b3263a', Community: '#2f5fa0' };
+const OBD = { Discovery: 'Reach new people', Authority: 'Build trust', Bridging: 'Give a reason to visit your shop', Conversion: 'Ask for the sale', Community: 'Get people talking' };
 const initials = (n) => String(n || '').split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const icon = { lesson: '📖', checklist: '✅', quiz: '✨', planner: '🗓️', tracker: '📈', calculator: '🧮', reference: '🔎' };
 
@@ -285,8 +306,18 @@ function planHtml() {
    <div class="bx c6 rv"><h3>What you'll post about</h3><div class="bento" style="grid-template-columns:repeat(3,1fr)">${(BP.pillars || []).map((p, i) => `<div class="pillar"><span class="n">0${i + 1}</span><b style="font-size:19px">${esc(p.title)}</b><span>${esc(p.line)}</span><small>e.g. ${esc(p.example)}</small></div>`).join('')}</div></div>
    <div class="bx c2 rv"><h3>Where they hang out</h3><div class="chips">${(BP.where || []).map((w) => `<span>${esc(w)}</span>`).join('')}</div></div>
    <div class="bx c4 rv"><h3>Your first month</h3><ul class="ticks" style="grid-template-columns:1fr 1fr">${(BP.month_one || []).map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>
+   ${researchHtml()}
    <div class="bx dark c6 rv"><h3>Keep an eye on</h3><div class="bento" style="grid-template-columns:repeat(3,1fr);gap:12px">${(BP.watch || []).map((w) => `<div class="metric"><b>${esc(w.metric)}</b><span>${esc(w.why)}</span></div>`).join('')}</div></div>
   </div>`;
+}
+function researchHtml() {
+  const R = B.research; if (!R) return '';
+  return `<div class="bx c6 rv" style="background:transparent;padding:0"><div class="sh" style="margin:12px 0 16px"><div><span class="eyebrow">The research</span><h2 style="font-size:clamp(28px,3.6vw,40px)">Why this can sell</h2></div><p>Checked ${esc(R.checked)}. Tap anything to see the source.</p></div>
+   <div class="rs-stats">${(R.demand || []).map((d) => `<a class="rs-stat" href="${esc(d.url)}" target="_blank" rel="noopener"><b>${esc(d.stat)}</b><span>${esc(d.signal)}</span><small>${esc(d.source)} ↗</small></a>`).join('')}</div></div>
+   <div class="bx c6 rv"><h3>What's already out there</h3><div class="comp">${(R.competitors || []).map((c) => `<a href="${esc(c.url)}" target="_blank" rel="noopener"><span><span class="ty">${esc(c.type)}</span><b>${esc(c.name)}</b><span class="gp">${esc(c.what)}</span></span><span class="pr">${esc(c.price)}</span><span class="gp"><strong>The gap:</strong> ${esc(c.gap)}</span></a>`).join('')}</div></div>
+   <div class="bx c3 rv gapbox"><span class="eyebrow">The opening</span><p>${esc(R.gap)}</p><p style="font-family:var(--fb);font-size:16px;margin-top:14px">${esc(R.why_it_can_sell)}</p></div>
+   <div class="bx soft c3 rv"><span class="eyebrow">Price</span><p class="quote" style="font-size:22px">${esc(R.price_reasoning)}</p></div>
+   <div class="bx c6 rv"><h3>Risks, and what to do about them</h3><div class="risk">${(R.risks || []).map((r) => `<div><b>${esc(r.risk)}</b><span>${esc(r.plan)}</span></div>`).join('')}</div></div>`;
 }
 function productHtml() {
   return `<div class="sh"><div><span class="eyebrow">Your product</span><h2>${esc(P.title)}</h2></div><p>${esc(P.subtitle || '')}</p></div>
@@ -326,12 +357,19 @@ function salesHtml() {
 }
 function postsHtml() {
   if (!CP.length) return '<p>Your content plan is on its way.</p>';
-  const fm = [...new Set(CP.map((c) => c.format))];
-  let cells = ''; CP.slice().sort((a, b) => a.day - b.day).forEach((c, i) => { if (i % 7 === 0) cells += `<div class="wk">Week ${i / 7 + 1}</div>`;
-    cells += `<button class="cd rv" data-cp="${CP.indexOf(c)}" data-f="${esc(c.format)}" data-p="${esc(c.pillar)}"><span class="dn">${esc(c.day)}</span><span class="fm f-${esc(c.format)}">${esc(c.format)}</span><b>${esc(c.hook)}</b><span class="pl"><i style="background:${pcol(c.pillar)}"></i>${esc(c.pillar)}</span></button>`; });
-  return `<div class="sh"><div><span class="eyebrow">Content plan</span><h2>30 days of posts</h2></div><p>Every post written. Tap a day for what to show and the caption, then mark it posted.</p></div>
+  const ST = B.content_strategy || {}, WK = ST.weeks || [], FL = ST.filming || [];
+  const fm = [...new Set(CP.map((c) => c.format))], obs = Object.keys(OBC).filter((o) => CP.some((c) => c.objective === o));
+  const cnt = (o) => CP.filter((c) => c.objective === o).length;
+  const wkMin = (w) => CP.filter((c) => Math.ceil(c.day / 7) === w).reduce((a, c) => a + (c.minutes || 0), 0) + ((FL.find((f) => f.week === w) || {}).minutes || 0);
+  let cells = ''; CP.slice().sort((a, b) => a.day - b.day).forEach((c, i) => { if (i % 7 === 0) { const w = i / 7 + 1, f = WK.find((x) => x.week === w); cells += `<div class="wkf"><b>Week ${w}</b><span>${esc(f ? f.focus : '')}</span><b style="margin-left:auto;letter-spacing:.04em;text-transform:none;font-size:13px">About ${Math.round(wkMin(w) / 5) * 5} min</b></div>`; }
+    cells += `<button class="cd rv" data-cp="${CP.indexOf(c)}" data-f="${esc(c.format)}" data-o="${esc(c.objective || '')}" data-p="${esc(c.pillar)}"><span class="dn">${esc(c.day)}</span><span class="fm f-${esc(c.format)}">${esc(c.format)}</span><b>${esc(c.hook)}</b>${c.objective ? `<span class="ob o-${esc(c.objective)}">${esc(c.objective)}</span>` : ''}</button>`; });
+  return `<div class="sh"><div><span class="eyebrow">Content plan</span><h2>30 days of posts</h2></div><p>A month planned as one campaign. Every post has its text on screen, caption, hashtags and what to film. You film and post; the thinking's done.</p></div>
   <div class="prow" id="cprog"></div>
-  <div class="filt"><button class="on" data-fl="">All</button>${fm.map((f) => `<button data-fl="f:${esc(f)}">${esc(f === 'Story' ? 'Stories' : f + 's')}</button>`).join('')}${PIL.map((p) => `<button data-fl="p:${esc(p)}">${esc(p)}</button>`).join('')}</div>
+  <div class="bx" style="border-radius:24px;margin-bottom:16px"><b>The mix</b> <span style="opacity:.7;font-size:14px">${esc(ST.mix_note || '')}</span>
+   <div class="mixbar">${obs.map((o) => `<i style="width:${cnt(o) / CP.length * 100}%;background:${OBC[o]}"></i>`).join('')}</div>
+   <div class="mixleg">${obs.map((o) => `<span><i style="background:${OBC[o]}"></i>${cnt(o)} ${o}: ${OBD[o]}</span>`).join('')}</div></div>
+  ${FL.length ? `<h3 style="font-size:26px;color:var(--p);margin:26px 0 12px">Film once a week</h3><div class="film">${FL.map((f) => `<div class="rv"><h4>Week ${f.week}</h4><div class="mn">About ${f.minutes} minutes</div>${(f.clips || []).map((k) => `<div class="clip"><i>${esc(k.id)}</i><span><b>${esc(k.name)}</b>${esc(k.film)}<small>Used on day ${(k.days || []).join(' and ')}</small></span></div>`).join('')}</div>`).join('')}</div>` : ''}
+  <div class="filt"><button class="on" data-fl="">All</button>${obs.map((o) => `<button data-fl="o:${o}">${o}</button>`).join('')}${fm.map((f) => `<button data-fl="f:${esc(f)}">${esc(f === 'Story' ? 'Stories' : f + 's')}</button>`).join('')}</div>
   <div class="cal">${cells}</div>`;
 }
 function setupHtml() {
@@ -376,8 +414,11 @@ function playBeats() {
 $$('.cd').forEach((b) => b.onclick = () => { const i = +b.dataset.cp, c = CP[i], tags = (c.hashtags || []).join(' ');
   $('#sheetIn').classList.add('wide');
   $('#sheetIn').innerHTML = `<div class="pv"><div>${preview(c)}</div><div><span class="fm f-${esc(c.format)}">${esc(c.format)}</span> <span style="font-size:13px;opacity:.7;margin-left:6px">Day ${esc(c.day)} · ${esc(c.pillar)}</span><h3>${esc(c.hook)}</h3>
-   <span class="lbl">Text on screen</span><div class="osl">${(c.on_screen || []).map((l, k) => `<div><i>${c.format === 'Carousel' ? 'Slide ' : 'Beat '}${k + 1}</i>${esc(l)}</div>`).join('')}</div>
-   <span class="lbl">What to film or show</span><div class="showbox">${esc(c.show)}</div>
+   ${c.objective ? `<div class="meta3"><span style="color:${OBC[c.objective]}">${esc(c.objective)}: ${OBD[c.objective]}</span>${c.minutes ? `<span>About ${c.minutes} min</span>` : ''}${c.measure ? `<span>Watch: ${esc(c.measure)}</span>` : ''}</div>` : ''}
+   ${c.why ? `<span class="lbl">Why this works</span><div class="why">${esc(c.why)}</div>` : ''}
+   ${c.story_prompt ? `<div class="prompt"><b>Before you post:</b> ${esc(c.story_prompt)}</div>` : ''}
+   <span class="lbl">Text on screen</span><div class="osl">${(c.on_screen || []).map((l, k) => `<div><i class="tm">${c.timings ? esc(c.timings[k]) : (c.format === 'Carousel' ? 'Slide ' : 'Beat ') + (k + 1)}</i>${esc(l)}</div>`).join('')}</div>
+   <span class="lbl">What to film or show${c.clip ? ' · clip ' + esc(c.clip) : ''}</span><div class="showbox">${esc(c.show)}</div>
    <span class="lbl">Caption</span><pre>${esc(c.caption)}</pre>
    <span class="lbl">Hashtags</span><div class="tags">${(c.hashtags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="cpc">Copy caption and hashtags</button><button class="btn gh" id="cpt">Copy text on screen</button><button class="btn gh" id="mk">${S.c[i] ? 'Mark as not posted' : 'Mark as posted'}</button><button class="btn gh" id="cls">Close</button></div></div></div>`;
@@ -387,7 +428,7 @@ $$('.cd').forEach((b) => b.onclick = () => { const i = +b.dataset.cp, c = CP[i],
   $('#cpc').onclick = () => copy(c.caption + '\n\n' + tags, 'Caption and hashtags copied'); $('#cpt').onclick = () => copy((c.on_screen || []).join('\n'), 'Text on screen copied'); $('#cls').onclick = close;
   $('#mk').onclick = () => { S.c[i] = !S.c[i]; save(); paintPosts(S.c[i]); close(); toast(S.c[i] ? 'Nice. Day ' + c.day + ' posted.' : 'Unmarked'); }; });
 $$('.filt button').forEach((b) => b.onclick = () => { $$('.filt button').forEach((x) => x.classList.toggle('on', x === b)); const [k, v] = (b.dataset.fl || ':').split(/:(.*)/s);
-  $$('.cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : c.dataset.p !== v))); $$('.cal .wk').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
+  $$('.cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : k === 'o' ? c.dataset.o !== v : c.dataset.p !== v))); $$('.cal .wkf').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
 paintSteps(); paintDays(); paintPosts();
 // load the second phone only when the product tab opens
 $$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if (b.dataset.t === 'product' && !f.src) f.src = f.dataset.src; })));

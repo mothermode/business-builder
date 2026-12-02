@@ -6,7 +6,7 @@ import urllib.request
 
 BUILD_PRICE_CENTS = 14700  # A$147, the one-off build
 BUILD_NAME = "Launchwell: The Complete Business Launch System"
-NO_REFUND_LINE = "Every build is personalised, so builds are non-refundable."
+NO_REFUND_LINE = "Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."
 
 SB_URL = "https://goijnhetzacyypvgsrko.supabase.co"
 SB_KEY = "sb_publishable_q_YxfZAOS_Ut8ESRNiABfg_z-yzLQ1x"  # publishable key, safe to ship

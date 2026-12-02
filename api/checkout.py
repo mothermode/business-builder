@@ -14,7 +14,7 @@ UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 def run(body, host):
     if body.get("agree") is not True:
-        return 400, {"error": "Please tick the box to confirm builds are non-refundable."}
+        return 400, {"error": "Please tick the box to confirm you understand there are no change-of-mind refunds."}
     lead = str(body.get("lead") or "").lower()
     lead = lead if UUID.match(lead) else ""
     email = str(body.get("email") or "").strip()[:200]

@@ -21,7 +21,10 @@ BANNED = [
     (r"^(here's|here is) (the|what|how|why)\b", "opens with 'Here's'"),
     (r"\b(color|organize|organization|favor|behavior|center|realize)\b", "US spelling"),
     (r"lorem ipsum|TODO|TBC|\[insert", "placeholder"),
+    (r"\b(all sales (are )?final|non-refundable|no refunds)\b", "refund wording breaks Australian Consumer Law: say 'no change-of-mind refunds' and that ACL rights still apply"),
     (r"\b(we|us|our)\b", "we/us (write as the buyer or to 'you')"),
+    (r"\bI (saved|found|bought|paid off|cut|discovered|tracked|typed|asked the|got pre-?approved|hit my)\b|\bI didn'?t know I had\b|\bmy (savings|deposit|first home)\b", "invented founder result: only use experiences she gave in the quiz. Use 'you', a clearly hypothetical example, or her real background"),
+    (r"\b(customers? (say|love)|\d+\+? (happy )?(buyers|customers)|testimonial|rated \d)", "invented social proof"),
 ]
 # Max words per field, so nothing turns into a wall of text.
 LIMITS = {"tagline": 9, "product.subtitle": 14, "product.welcome": 40, "blueprint.summary": 30, "blueprint.who.line": 30,
@@ -75,6 +78,11 @@ def check(b):
         need(len(bp.get("ladder") or []) == 3, "blueprint.ladder needs exactly 3 rungs")
         need(len(bp.get("pillars") or []) == 3, "blueprint.pillars needs exactly 3")
         need(len(bp.get("watch") or []) == 3, "blueprint.watch needs exactly 3")
+    rs = b.get("research") or {}
+    need(rs.get("checked") and rs.get("gap") and rs.get("why_it_can_sell") and rs.get("price_reasoning"), "research needs checked, gap, why_it_can_sell and price_reasoning")
+    need(len(rs.get("demand") or []) >= 2 and all(str(d.get("url", "")).startswith("https://") for d in rs.get("demand") or []), "research.demand needs 2+ signals, each with a real https source")
+    need(len(rs.get("competitors") or []) >= 3 and all(str(c.get("url", "")).startswith("https://") and c.get("price") and c.get("gap") for c in rs.get("competitors") or []), "research.competitors needs 3+ real competitors with price, gap and https link")
+    need(len(rs.get("risks") or []) >= 3, "research.risks needs 3+ {risk, plan}")
     br = b.get("brand") or {}
     for k in ("words", "say", "avoid", "bio"):
         need(br.get(k), f"brand.{k} missing")
@@ -83,7 +91,7 @@ def check(b):
     pillars = {p.get("title") for p in (b.get("blueprint") or {}).get("pillars") or [] if isinstance(p, dict)}
     for i, x in enumerate(cp):
         os_ = x.get("on_screen") or []
-        need(2 <= len(os_) <= 8 and all(words(l) <= 12 for l in os_), f"content_plan[{i}].on_screen needs 2 to 8 lines of 12 words or fewer")
+        need(2 <= len(os_) <= 8 and all(words(l) <= 14 for l in os_), f"content_plan[{i}].on_screen needs 2 to 8 lines of 14 words or fewer")
         need(os_ and os_[0].strip().lower() == str(x.get("hook", "")).strip().lower(), f"content_plan[{i}].on_screen must open with the hook")
         tags = x.get("hashtags") or []
         need(len(tags) == 5 and all(re.fullmatch(r"#[a-z0-9]+", t) for t in tags), f"content_plan[{i}].hashtags needs exactly 5 lowercase niche hashtags")
@@ -91,9 +99,24 @@ def check(b):
             need(x.get(k), f"content_plan[{i}].{k} missing")
         need(x.get("format") in ("Reel", "Carousel", "Story", "Pin"), f"content_plan[{i}].format must be Reel, Carousel, Story or Pin")
         need(x.get("pillar") in pillars, f"content_plan[{i}].pillar must be one of the blueprint pillar titles")
-        need(words(x.get("hook")) <= 10, f"content_plan[{i}].hook is over 10 words")
+        need(words(x.get("hook")) <= 14, f"content_plan[{i}].hook is over 14 words")
         need(words(x.get("show")) <= 28, f"content_plan[{i}].show is over 28 words")
         need(words(x.get("caption")) <= 120, f"content_plan[{i}].caption is over 120 words")
+    OBJ = {"Discovery": (10, 14), "Authority": (4, 8), "Bridging": (4, 8), "Conversion": (2, 5), "Community": (2, 5)}
+    for o, (lo, hi) in OBJ.items():
+        n = sum(1 for x in cp if x.get("objective") == o)
+        need(lo <= n <= hi, f"content_plan has {n} {o} posts; aim for {lo} to {hi}")
+    for i, x in enumerate(cp):
+        need(x.get("objective") in OBJ, f"content_plan[{i}].objective must be one of {', '.join(OBJ)}")
+        need(x.get("why") and x.get("measure") and isinstance(x.get("minutes"), int), f"content_plan[{i}] needs why, measure and minutes")
+        if x.get("format") in ("Reel", "Story") and x.get("format") == "Reel":
+            need(len(x.get("timings") or []) == len(x.get("on_screen") or []), f"content_plan[{i}] reel needs a timing for every on_screen line")
+    ends = [str(x.get("caption", "")).strip().split("\n")[-1].strip().lower() for x in cp]
+    for e in set(ends):
+        need(ends.count(e) <= 3, f"the same closing line is used {ends.count(e)} times: vary the call to action ({e[:50]!r})")
+    st = b.get("content_strategy") or {}
+    need(len(st.get("weeks") or []) >= 4, "content_strategy.weeks needs a focus for each week")
+    need(len(st.get("filming") or []) >= 4 and all(w.get("clips") for w in st.get("filming") or []), "content_strategy.filming needs a batch filming guide for each week")
     em = b.get("emails") or []
     need(len(em) == 3 and all(e.get("subject") and e.get("preview") and e.get("body") for e in em), "emails needs 3 {subject, preview, body}")
     s = b.get("sales") or {}

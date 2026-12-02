@@ -27,7 +27,7 @@
      {
       "big": "3",
       "title": "A date",
-      "body": "Circle it. Every week you save, it gets closer and you can watch it move."
+      "body": "Circle it. Log a month's savings and it moves closer."
      },
      {
       "title": "Doing this with a partner?",
@@ -40,7 +40,7 @@
     "type": "calculator",
     "title": "Your deposit goal",
     "summary": "The full number, not just the deposit",
-    "intro": "Drag the sliders. Watch the date move.",
+    "intro": "Drag the sliders. Your target date updates as you go, and it pulls in what the tracker finds.",
     "inputs": [
      {
       "id": "price",
@@ -59,14 +59,14 @@
       "min": 2,
       "max": 20,
       "step": 1,
-      "hint": "5% with the government scheme. 20% without it."
+      "hint": "5% is the minimum with the government's 5% Deposit Scheme. Without a scheme, most lenders charge lenders mortgage insurance under 20%."
      },
      {
       "id": "duty",
       "label": "Stamp duty",
       "unit": "A$",
       "default": 0,
-      "hint": "Lots of first home buyers pay little or none. Check your state's calculator."
+      "hint": "Put in your state's figure. Many first home buyers pay less or none, but check your state revenue office's calculator before you leave this at zero."
      },
      {
       "id": "costs",
@@ -94,29 +94,46 @@
       "default": 8000,
       "min": 0,
       "max": 200000,
-      "step": 500
+      "step": 500,
+      "from": "saved_latest",
+      "from_label": "From your last monthly check-in",
+      "key": "saved"
      },
      {
       "id": "weekly",
-      "label": "You can save each week",
+      "label": "You save each week now",
       "unit": "A$",
       "default": 350,
-      "min": 50,
+      "min": 0,
       "max": 2000,
       "step": 10
+     },
+     {
+      "id": "found",
+      "label": "Extra the tracker found",
+      "unit": "A$",
+      "default": 0,
+      "min": 0,
+      "max": 1000,
+      "step": 5,
+      "from": "weekly_found",
+      "from_label": "From Where your money goes",
+      "hint": "Fills in once you've logged your spending."
      }
     ],
     "outputs": [
      {
-      "label": "Ready by",
-      "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved) / weekly",
+      "label": "Savings target reached",
+      "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved) / max(1, weekly + found)",
       "format": "date_weeks",
-      "hero": true
+      "hero": true,
+      "key": "target_weeks"
      },
      {
-      "label": "Total you need",
+      "label": "Your savings target",
       "formula": "price * pct / 100 + duty + costs + buffer",
-      "format": "currency"
+      "format": "currency",
+      "key": "target"
      },
      {
       "label": "Still to save",
@@ -124,13 +141,14 @@
       "format": "currency"
      },
      {
-      "label": "Deposit",
-      "formula": "price * pct / 100",
-      "format": "currency"
+      "label": "Saving each week",
+      "formula": "weekly + found",
+      "format": "currency",
+      "key": "weekly_total"
      },
      {
       "label": "Weeks to go",
-      "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved) / weekly",
+      "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved) / max(1, weekly + found)",
       "format": "weeks"
      }
     ],
@@ -138,22 +156,32 @@
      "label": "Saved so far",
      "value": "saved",
      "goal": "price * pct / 100 + duty + costs + buffer"
-    }
+    },
+    "callouts": [
+     {
+      "title": "Target reached isn't the same as ready to buy",
+      "body": "Hitting this number means you have the cash. You'll still need pre-approval, and your lender decides how much you can borrow."
+     }
+    ]
    },
    {
-    "type": "tracker",
+    "type": "spending",
     "title": "Where your money goes",
-    "summary": "Four weeks to find your savings",
-    "intro": "Tick what you did each day. After four weeks you'll know your real weekly amount.",
-    "rows": [
-     "Wrote down every spend",
-     "No takeaway",
-     "Lunch from home",
-     "Spare cash to savings",
-     "Cancelled or switched something"
+    "summary": "Four weeks to find your weekly amount",
+    "intro": "Once a week, add up what you spent in each category from your bank app. After four weeks, set what you could cut each one to. The difference feeds straight into your deposit goal.",
+    "categories": [
+     "Groceries",
+     "Takeaway and delivery",
+     "Eating out and coffee",
+     "Subscriptions",
+     "Shopping",
+     "Transport and fuel",
+     "Phone and internet",
+     "Going out"
     ],
-    "periods": 28,
-    "period_label": "Day",
+    "weeks": 4,
+    "publish": "weekly_found",
+    "result_label": "Extra you could save each week",
     "callouts": [
      {
       "title": "Why four weeks?",
@@ -164,7 +192,7 @@
    {
     "type": "planner",
     "title": "Your savings plan",
-    "summary": "One check-in a month",
+    "summary": "A five-minute check-in each month",
     "repeatable": true,
     "entry_label": "Month",
     "fields": [
@@ -173,11 +201,13 @@
       "type": "date"
      },
      {
-      "label": "Saved this month",
-      "type": "number"
+      "label": "Total saved so far",
+      "type": "number",
+      "key": "saved_latest",
+      "hint": "Your deposit account balance today. Your target date updates from this."
      },
      {
-      "label": "Where it went",
+      "label": "Where it's kept",
       "type": "select",
       "options": [
        "High interest savings",
@@ -204,19 +234,35 @@
     "items": [
      {
       "term": "5% Deposit Scheme",
-      "detail": "Buy with a 5% deposit and skip lenders mortgage insurance. No income caps since October 2025, but price caps apply by area. You apply through a participating lender."
+      "detail": "Buy with a 5% deposit and skip lenders mortgage insurance. No income caps since October 2025, but price caps apply by area. You apply through a participating lender.",
+      "source": {
+       "label": "firsthomebuyers.gov.au",
+       "url": "https://www.firsthomebuyers.gov.au/"
+      }
      },
      {
       "term": "Help to Buy",
-      "detail": "The government chips in part of the price and owns that share. Income and price limits, and limited places each year."
+      "detail": "The government chips in part of the price and owns that share. Income and price limits, and limited places each year.",
+      "source": {
+       "label": "firsthomebuyers.gov.au",
+       "url": "https://firsthomebuyers.gov.au/australian-government-help-buy-scheme"
+      }
      },
      {
       "term": "First Home Super Saver",
-      "detail": "Save extra into super, then take it out for your deposit with a tax benefit. There are contribution limits, so check the ATO first."
+      "detail": "Save extra into super, then take it out for your deposit with a tax benefit. There are contribution limits, so check the ATO first.",
+      "source": {
+       "label": "ATO",
+       "url": "https://www.ato.gov.au/FHSS"
+      }
      },
      {
       "term": "First Home Owner Grant",
-      "detail": "A state grant, usually only for brand new homes. Amounts differ by state."
+      "detail": "A state or territory grant, usually only for a brand new home. Amounts and price limits differ by state, so check your state revenue office.",
+      "source": {
+       "label": "firsthomebuyers.gov.au",
+       "url": "https://www.firsthomebuyers.gov.au/"
+      }
      },
      {
       "term": "Stamp duty concessions",
@@ -240,7 +286,8 @@
       "title": "Rules change",
       "body": "Check firsthomebuyers.gov.au and your state revenue office before you count on any of these."
      }
-    ]
+    ],
+    "verified": "December 2026"
    },
    {
     "type": "checklist",
@@ -289,7 +336,11 @@
         "label": "Under halfway",
         "scores": {
          "saving": 2
-        }
+        },
+        "rule_out": [
+         "ready",
+         "nearly"
+        ]
        },
        {
         "label": "Halfway or more",
@@ -312,13 +363,19 @@
         "label": "No idea",
         "scores": {
          "saving": 2
-        }
+        },
+        "rule_out": [
+         "ready"
+        ]
        },
        {
         "label": "Rough idea from a calculator",
         "scores": {
          "nearly": 2
-        }
+        },
+        "rule_out": [
+         "ready"
+        ]
        },
        {
         "label": "I'm pre-approved",
@@ -401,15 +458,18 @@
     "results": {
      "saving": {
       "title": "Keep building",
-      "body": "You're in the saving stretch. Keep the auto transfer going and go to open homes for research only."
+      "body": "You're in the saving stretch. Keep the auto transfer going and go to open homes for research only.",
+      "next": "Log four weeks in Where your money goes, then update your deposit goal."
      },
      "nearly": {
       "title": "Nearly there",
-      "body": "Talk to a broker this month and get pre-approval. That's your next big step."
+      "body": "Talk to a broker this month and get pre-approval. That's your next big step.",
+      "next": "Book a chat with a broker about pre-approval and the schemes."
      },
      "ready": {
       "title": "Go look",
-      "body": "You know your number and your limit. Book those open homes."
+      "body": "You know your number, you've got pre-approval and you have a buffer. Time to look properly.",
+      "next": "Write your walk-away number before your first open home."
      }
     }
    },
@@ -448,7 +508,31 @@
      }
     ]
    }
-  ]
+  ],
+  "dashboard": [
+   {
+    "key": "target_weeks",
+    "label": "Savings target reached",
+    "format": "date_weeks",
+    "note": "Updates as you save. Pre-approval comes next."
+   },
+   {
+    "key": "target",
+    "label": "Your savings target",
+    "format": "currency"
+   },
+   {
+    "key": "saved",
+    "label": "Saved so far",
+    "format": "currency"
+   },
+   {
+    "key": "weekly_total",
+    "label": "Saving each week",
+    "format": "currency"
+   }
+  ],
+  "privacy": "Everything you type stays in this browser on this phone. Nothing is sent anywhere, so it's private, but clearing your browser data or changing phones wipes it. Tap Back up every month or so."
  },
  "blueprint": {
   "summary": "A planner that turns a vague savings goal into a number and a date, sold to people saving for their first place.",
@@ -460,7 +544,7 @@
     "Want a date to aim for"
    ]
   },
-  "why_you": "Ten years in a real estate office. You've seen every first home buyer mistake from the front desk.",
+  "why_you": "Ten years managing a real estate office. You know how buying works from the agency side.",
   "problem": {
    "before": [
     "A vague number",
@@ -497,17 +581,17 @@
    {
     "title": "Costs nobody mentions",
     "line": "The money on top of the deposit.",
-    "example": "Five costs that caught every buyer I worked with"
+    "example": "You've saved your 5% deposit. You might still be short."
    },
    {
     "title": "Small saving wins",
     "line": "Real numbers from the tracker.",
-    "example": "Four weeks of tracking found $86 a week"
+    "example": "Four weeks of logging spending can find you money"
    },
    {
-    "title": "From the front desk",
+    "title": "From the agency side",
     "line": "What actually happens at open homes and settlement.",
-    "example": "What buyers forget on settlement day"
+    "example": "Settlement week jobs first home buyers leave too late"
    }
   ],
   "where": [
@@ -546,9 +630,9 @@
    "Insider"
   ],
   "say": [
-   "The cost nobody mentions is stamp duty.",
-   "Boring and consistent wins this one.",
-   "I saw this every week at the front desk."
+   "Stamp duty is the one that catches people out.",
+   "You don't need a spreadsheet for this.",
+   "From the agency side, here's how that part works."
   ],
   "avoid": [
    "Lecturing about smashed avo",
@@ -558,17 +642,17 @@
   "bio": "10 years inside a real estate agency. Now helping first home buyers find their number 👇"
  },
  "sales": {
-  "headline": "Know your number. See your date.",
-  "subheadline": "A first home deposit planner that lives on your phone.",
-  "intro": "Most people save for the deposit and get ambushed by everything else. This planner adds up the real number, finds your weekly amount and shows the month you'll get there. Made by someone who spent ten years watching first home buyers from the front desk of a real estate agency.",
-  "cta": "Get the planner",
+  "headline": "How far away is your first home, really?",
+  "subheadline": "Your real savings target, the money hiding in your spending, and the month you'll get there.",
+  "intro": "You've been putting money aside, but towards what? Most people only know the deposit figure, and the costs on top turn up late. This planner adds them all, tracks your actual spending for four weeks to find your weekly amount, and shows your target month. Made by someone who ran a real estate office for ten years.",
+  "cta": "Find my number",
   "bullets": [
-   "Deposit calculator with the costs people forget",
-   "Four-week tracker to find your savings",
-   "Monthly plan with a real date",
-   "Every government scheme in plain English",
-   "Milestone checklist to pre-approval",
-   "A quick ready-to-look check"
+   "A savings target that includes stamp duty, fees, moving and a buffer",
+   "A four-week spending tracker that finds how much more you could save",
+   "A target date that updates every time you check in",
+   "Every government scheme, with links to the official sites",
+   "A milestone checklist from first dollar to pre-approval",
+   "A readiness check that's honest about pre-approval"
   ],
   "who_for": [
    "You're renting and saving for your first place",
@@ -590,7 +674,7 @@
    },
    {
     "q": "Refunds?",
-    "a": "It's a digital product you get straight away, so all sales are final."
+    "a": "It's a digital product you get straight away, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."
    }
   ],
   "price_aud": 27
@@ -693,641 +777,845 @@
   {
    "day": 1,
    "format": "Reel",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "5 costs on top of your deposit",
-   "show": "Text on screen over a slow scroll of a listing. One cost per beat.",
-   "caption": "Everyone saves for the deposit. Then stamp duty, inspections, the conveyancer, the loan fees and the removalist all turn up.\n\nSave this before you set your goal.\n\nThe planner's linked in my bio.",
+   "hook": "You've saved your 5% deposit. You might still be short.",
    "on_screen": [
-    "5 costs on top of your deposit",
-    "1. Stamp duty",
-    "2. Building and pest inspection",
-    "3. Conveyancer",
-    "4. Loan fees",
-    "5. The removalist"
+    "You've saved your 5% deposit. You might still be short.",
+    "Stamp duty, unless your state waives it",
+    "Building and pest inspection",
+    "Conveyancer and loan fees",
+    "Moving day",
+    "Your deposit isn't your whole target"
    ],
+   "show": "Clip A: slow scroll through listings on a property app. Text sits in the top third so the app stays visible.",
+   "caption": "On a $650,000 place, 5% is $32,500. That's the number everyone quotes, and it's only part of what has to be in your account by settlement.\n\nInspections, the conveyancer, loan fees, moving and any stamp duty your state charges come out of your savings as well.\n\nSave this for when you work out your own number.",
    "hashtags": [
     "#firsthomeaus",
     "#homeloanaustralia",
     "#savingforahouse",
     "#firsthomebuyertips",
-    "#propertyaustralia"
-   ]
+    "#australianproperty"
+   ],
+   "why": "Challenges something most savers assume, so they stop and check their own plan.",
+   "measure": "Saves and shares",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s",
+    "11-14s"
+   ],
+   "clip": "A"
   },
   {
    "day": 2,
    "format": "Carousel",
-   "pillar": "From the front desk",
-   "hook": "10 years at a real estate front desk",
-   "show": "Slides with one short line each about what you saw. Coffee cup, keys, a desk.",
-   "caption": "I answered the phone at an agency for ten years. These are the questions first home buyers asked me every single week.\n\nThe planner's linked in my bio.",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "Ten years running a real estate office",
    "on_screen": [
-    "10 years at a real estate front desk",
-    "Every week someone asked: how much do I actually need?",
-    "Almost nobody knew",
-    "So I built the thing I wish they'd had"
+    "Ten years running a real estate office",
+    "I saw the whole process from the other side of the desk",
+    "Contracts, inspections, settlement, the lot",
+    "This account is everything I wish first home buyers knew going in",
+    "Follow along if you're saving for your first place"
    ],
+   "show": "Canva carousel in your brand colours. Slide 1 big serif heading, the rest one line each on alternating colours.",
+   "caption": "Quick intro, because a few new people have found this page.\n\nI managed a real estate office for ten years. I'm not a broker or a financial adviser, so you won't get loan advice here. What you'll get is how buying actually works, the costs that come up, and how to plan for them.\n\nTell me where you're at in the comments: just starting to save, halfway, or nearly there?",
    "hashtags": [
     "#openhome",
     "#firsthomebuyer",
     "#realestateaustralia",
     "#househunting",
     "#firsthomebuyertips"
-   ]
+   ],
+   "why": "Tells new followers who she is and why to listen, using only her real background.",
+   "measure": "Follows and comments",
+   "minutes": 15,
+   "story_prompt": "Swap slide 2 for one moment from your ten years that stuck with you, if you're happy to share it."
   },
   {
    "day": 3,
    "format": "Reel",
+   "objective": "Bridging",
    "pillar": "Small saving wins",
-   "hook": "Watch the date move",
-   "show": "Screen record: drag the price slider down and watch 'Ready by' jump forward.",
-   "caption": "Dropped the price $50k. Took seven weeks off.\n\nThat's the whole point of knowing your number.\n\nThe planner's linked in my bio.",
+   "hook": "Moving your price $50k changes your date by weeks",
    "on_screen": [
-    "Watch the date move",
+    "Moving your price $50k changes your date by weeks",
     "$650k: 105 weeks to go",
     "$600k: 98 weeks to go",
-    "Know your number"
+    "Same savings, different target",
+    "Find your own date"
    ],
+   "show": "Clip B: screen record dragging the price slider in the planner from $650k to $600k. Zoom in on the date.",
+   "caption": "These numbers assume a 5% deposit, $7,000 in costs, a $5,000 buffer, $8,000 already saved and $350 a week.\n\nYour numbers will be different, which is the point. Seeing how each change moves your date makes the trade-offs a lot clearer than staring at a total.\n\nThe planner I used for this is linked in my bio if you want to try yours.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
     "#firsthomeaus",
     "#savingmoneytips",
     "#couplesfinance"
-   ]
+   ],
+   "why": "Shows the product doing something useful, so the bio link has an obvious reason to be clicked.",
+   "measure": "Profile visits and link clicks",
+   "minutes": 8,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-12s"
+   ],
+   "clip": "B"
   },
   {
    "day": 4,
    "format": "Story",
+   "objective": "Community",
    "pillar": "Small saving wins",
-   "hook": "Do you know your exact deposit number?",
-   "show": "Poll sticker: 'I know my exact number' or 'Ballpark at best'.",
-   "caption": "Be honest. Most people are on the right.\n\nThe planner's linked in my bio.",
+   "hook": "Do you know your exact savings target?",
    "on_screen": [
-    "Do you know your exact deposit number?",
+    "Do you know your exact savings target?",
     "Yes, to the dollar",
-    "Ballpark at best"
+    "Roughly",
+    "No idea"
    ],
+   "show": "Poll sticker on a plain background in your main colour.",
+   "caption": "Honest answers only. I'll share the results tomorrow.",
    "hashtags": [
     "#savingforahouse",
     "#housedeposit",
     "#moneytipsaustralia",
     "#budgetingaustralia",
     "#firsthomebuyer"
-   ]
+   ],
+   "why": "Easy to answer and tells you how aware your audience is.",
+   "measure": "Poll votes",
+   "minutes": 2
   },
   {
    "day": 5,
    "format": "Carousel",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "What 5% actually means on $650k",
-   "show": "Simple maths slides. Big numbers, one per slide.",
-   "caption": "$32,500 for the deposit. Then the extras. Here are the real numbers, start to finish.\n\nThe planner's linked in my bio.",
+   "hook": "What 5% actually means on a $650k place",
    "on_screen": [
-    "What 5% actually means on $650k",
+    "What 5% actually means on a $650k place",
     "Deposit: $32,500",
-    "Fees and moving: about $7,000",
-    "Buffer: $5,000",
-    "Real number: $44,500"
+    "Fees, inspections and moving: about $7,000",
+    "A buffer for surprises: $5,000",
+    "Stamp duty: depends on your state",
+    "Your real target: $44,500 plus any duty"
    ],
+   "show": "Canva carousel. One big number per slide, with the label underneath in your body font.",
+   "caption": "The deposit is just the start. These are typical figures, so swap in your own once you have quotes.\n\nWhich of these did you already have in your budget? Tell me in the comments.",
    "hashtags": [
     "#firsthomeaus",
     "#homeloanaustralia",
     "#savingforahouse",
     "#firsthomebuyertips",
-    "#propertyaustralia"
-   ]
+    "#australianproperty"
+   ],
+   "why": "Concrete numbers are easy to save and share, and they show the problem plainly.",
+   "measure": "Saves and comments",
+   "minutes": 15
   },
   {
    "day": 6,
    "format": "Reel",
-   "pillar": "From the front desk",
-   "hook": "What buyers forget on settlement day",
-   "show": "Hands ticking a paper list on a clipboard.",
-   "caption": "The keys are the easy part. These are the things I watched buyers scramble for, every week.\n\nThe planner's linked in my bio.",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "Settlement week jobs first home buyers leave too late",
    "on_screen": [
-    "What buyers forget on settlement day",
-    "Connecting power and internet",
-    "Booking the removalist early",
-    "Final inspection",
-    "Where the keys actually are"
+    "Settlement week jobs first home buyers leave too late",
+    "Book the removalist",
+    "Connect power, gas and internet",
+    "Arrange home insurance from settlement day",
+    "Book the final inspection"
    ],
+   "show": "Clip C: overhead of hands ticking a paper checklist next to a coffee.",
+   "caption": "Most of these need booking a week or two ahead, and they all land in the same week as settlement.\n\nSave this and set a reminder for two weeks before your date.",
    "hashtags": [
     "#openhome",
     "#firsthomebuyer",
     "#realestateaustralia",
     "#househunting",
     "#firsthomebuyertips"
-   ]
+   ],
+   "why": "A practical list from someone who knows the process, which builds trust.",
+   "measure": "Saves",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-12s"
+   ],
+   "clip": "C"
   },
   {
    "day": 7,
    "format": "Pin",
+   "objective": "Bridging",
    "pillar": "Small saving wins",
-   "hook": "First home deposit checklist",
-   "show": "Pin of the milestone checklist screen, tall format.",
-   "caption": "Every step from first dollar to pre-approval. Save it for later.\n\nThe planner's linked in my bio.",
+   "hook": "First home savings checklist",
    "on_screen": [
-    "First home deposit checklist",
-    "From first dollar to pre-approval",
-    "13 steps, tick as you go"
+    "First home savings checklist",
+    "From your first dollar to pre-approval",
+    "13 steps to tick off"
    ],
+   "show": "Tall Pinterest pin (1000 x 1500) of the milestone checklist screen inside a phone frame.",
+   "caption": "Thirteen steps from your first dollar to pre-approval. The full checklist is inside the First Home Deposit Planner, linked on this pin.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
     "#firsthomeaus",
     "#savingmoneytips",
     "#couplesfinance"
-   ]
+   ],
+   "why": "Pinterest sends traffic for months, and a checklist is what people save there.",
+   "measure": "Outbound clicks",
+   "minutes": 5
   },
   {
    "day": 8,
    "format": "Carousel",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "Check this before you set your goal",
-   "show": "State by state slide: 'Check your state's first home concession'. No figures that might change.",
-   "caption": "In most states, first home buyers pay less or nothing under a certain price. It changes your goal by thousands.\n\nThe planner's linked in my bio.",
+   "hook": "Check this before you set your savings goal",
    "on_screen": [
-    "Check this before you set your goal",
+    "Check this before you set your savings goal",
     "Stamp duty",
-    "Most states cut it for first home buyers",
-    "Under a price limit",
-    "It can be thousands"
+    "Most states cut or waive it for first home buyers",
+    "Usually under a price limit",
+    "The difference can be thousands",
+    "Check your state revenue office"
    ],
+   "show": "Canva carousel with a map outline of Australia on slide 1 (simple shape, no logos).",
+   "caption": "Stamp duty rules are set by each state, and most have a first home buyer concession under a price threshold.\n\nIt's worth checking before you set your goal, because it can move your target a long way in either direction. Your state revenue office has a calculator.",
    "hashtags": [
     "#firsthomebuyer",
     "#firsthomebuyeraustralia",
     "#stampduty",
     "#housedeposit",
     "#buyingahouseaustralia"
-   ]
+   ],
+   "why": "Useful, specific and shareable, and it sets up why the planner asks for duty separately.",
+   "measure": "Saves and shares",
+   "minutes": 15
   },
   {
    "day": 9,
    "format": "Reel",
+   "objective": "Bridging",
    "pillar": "Small saving wins",
-   "hook": "Four weeks of ticking boxes",
-   "show": "Screen record the tracker filling up, then the number.",
-   "caption": "No budget. No spreadsheet. Just ticking boxes for four weeks.\n\nThat's $4,472 a year I didn't know I had.\n\nThe planner's linked in my bio.",
+   "hook": "Four weeks of logging spending can find you money",
    "on_screen": [
-    "Four weeks of ticking boxes",
-    "Week 1: nothing",
-    "Week 2: a forgotten subscription",
-    "Week 4: $86 a week",
-    "$4,472 a year"
+    "Four weeks of logging spending can find you money",
+    "Week 1: you notice takeaway",
+    "Week 2: a subscription you forgot",
+    "Week 4: the monthly bills show up",
+    "Then you pick what to cut"
    ],
+   "show": "Clip B: screen record of the Where your money goes screen, typing in a week and switching to Your averages.",
+   "caption": "The tracker in the planner asks for four weeks because one week hides the monthly bills.\n\nOnce you've got your averages, you choose what each category could realistically drop to, and the difference goes straight into your target date.\n\nIt's linked in my bio if you'd like to try it.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
     "#firsthomeaus",
     "#savingmoneytips",
     "#couplesfinance"
-   ]
+   ],
+   "why": "Explains how the product works without overselling it, with a clear reason to click.",
+   "measure": "Link clicks",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-12s"
+   ],
+   "clip": "B"
   },
   {
    "day": 10,
    "format": "Story",
-   "pillar": "From the front desk",
-   "hook": "10 years in a real estate agency",
-   "show": "Question sticker on a plain background in your colours.",
-   "caption": "Ten years in an agency. Ask away, I'll answer them all this week.\n\nThe planner's linked in my bio.",
+   "objective": "Community",
+   "pillar": "From the agency side",
+   "hook": "Ten years in a real estate office",
    "on_screen": [
-    "10 years in a real estate agency",
-    "Ask me anything about open homes"
+    "Ten years in a real estate office",
+    "Ask me anything about buying your first place"
    ],
+   "show": "Question sticker on your soft colour background.",
+   "caption": "I'll answer as many as I can this week. No loan advice, but anything about how the process works is fair game.",
    "hashtags": [
     "#openhome",
     "#firsthomebuyer",
     "#realestateaustralia",
     "#househunting",
     "#firsthomebuyertips"
-   ]
+   ],
+   "why": "Questions give you a month of content ideas in the buyer's own words.",
+   "measure": "Questions sent",
+   "minutes": 2
   },
   {
    "day": 11,
    "format": "Carousel",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "Your hot water system will die",
-   "show": "Slide 1: 'Your hot water system will die.' Then what a buffer covers.",
-   "caption": "Week one in a new place always comes with a surprise. Put $5k aside for it, and don't touch it for the bidding.\n\nThe planner's linked in my bio.",
+   "hook": "The money you shouldn't put in your deposit",
    "on_screen": [
-    "Your hot water system will die",
-    "Probably in week one",
-    "Keep $5k aside",
+    "The money you shouldn't put in your deposit",
+    "Your buffer",
+    "Something always breaks in the first month",
+    "Keep a few thousand aside",
     "Don't spend it at the auction"
    ],
+   "show": "Canva carousel. Slide 1 in your accent colour, the rest alternating base and main.",
+   "caption": "A buffer isn't part of your deposit. It's the money that stops a broken hot water system or a surprise strata bill turning into credit card debt in your first month.\n\nHow much are you planning to keep aside? Tell me below.",
    "hashtags": [
     "#firsthomeaus",
     "#homeloanaustralia",
     "#savingforahouse",
     "#firsthomebuyertips",
-    "#propertyaustralia"
-   ]
+    "#australianproperty"
+   ],
+   "why": "Flips an assumption and starts a conversation.",
+   "measure": "Comments and saves",
+   "minutes": 15
   },
   {
    "day": 12,
    "format": "Reel",
-   "pillar": "From the front desk",
-   "hook": "My open home routine",
-   "show": "Hands opening cupboards, turning on taps, checking under sinks.",
-   "caption": "My open home routine after ten years watching buyers. Run every tap. Open every cupboard. Look up.\n\nThe planner's linked in my bio.",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "What to check at an open home in two minutes",
    "on_screen": [
-    "My open home routine",
-    "Run every tap",
+    "What to check at an open home in two minutes",
+    "Run the taps",
     "Open every cupboard",
-    "Check the water pressure",
-    "Look up at the ceilings"
+    "Look up at the ceilings",
+    "Ask how long it's been listed"
    ],
+   "show": "Clip D: hands opening a cupboard and turning on a tap (your own kitchen works fine). No faces.",
+   "caption": "None of this replaces a building and pest inspection, but it helps you decide which places are worth paying one for.\n\nSave it for your next Saturday of open homes.",
    "hashtags": [
     "#openhome",
     "#firsthomebuyer",
     "#realestateaustralia",
     "#househunting",
     "#firsthomebuyertips"
-   ]
+   ],
+   "why": "Easy wins that show practical know-how.",
+   "measure": "Saves",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-12s"
+   ],
+   "clip": "D"
   },
   {
    "day": 13,
    "format": "Carousel",
+   "objective": "Discovery",
    "pillar": "Small saving wins",
-   "hook": "Saving as a couple",
-   "show": "Two coffee cups, one phone. Slides: one number, one transfer, one check-in.",
-   "caption": "One shared number. One auto transfer on payday. One check-in a month. That's the whole system.\n\nThe planner's linked in my bio.",
+   "hook": "Before you and your partner agree on a budget, agree on this number",
    "on_screen": [
-    "Saving as a couple",
-    "One shared number",
-    "One auto transfer on payday",
-    "One check-in a month",
-    "That's it"
+    "Before you and your partner agree on a budget, agree on this number",
+    "Your total savings target",
+    "Not just the deposit",
+    "Write it down together",
+    "Then agree on the weekly amount"
    ],
+   "show": "Canva carousel with two coffee cups on slide 1 (stock photo or your own, no faces).",
+   "caption": "Couples often agree on a house price and skip the savings target, which is where the costs on top of the deposit get missed.\n\nWork out the full number together first. Send this to the person you're saving with.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
     "#firsthomeaus",
     "#savingmoneytips",
     "#couplesfinance"
-   ]
+   ],
+   "why": "Shareable between partners, which doubles reach.",
+   "measure": "Shares",
+   "minutes": 15
   },
   {
    "day": 14,
    "format": "Pin",
+   "objective": "Bridging",
    "pillar": "Costs nobody mentions",
    "hook": "The real cost of your first home",
-   "show": "Tall graphic listing every cost, in your colours.",
-   "caption": "Deposit is just the start. Save this list before you set your goal.\n\nThe planner's linked in my bio.",
    "on_screen": [
     "The real cost of your first home",
-    "Deposit",
-    "Stamp duty",
-    "Inspections",
-    "Conveyancer",
-    "Loan fees",
-    "Moving",
-    "Buffer"
+    "Deposit, duty, inspections, conveyancer, loan fees, moving and a buffer"
    ],
+   "show": "Tall pin listing every cost in your colours, with a phone showing the deposit goal screen.",
+   "caption": "Every cost to plan for beyond the deposit. Work out your own total in the First Home Deposit Planner.",
    "hashtags": [
     "#firsthomebuyer",
     "#firsthomebuyeraustralia",
     "#stampduty",
     "#housedeposit",
     "#buyingahouseaustralia"
-   ]
+   ],
+   "why": "Evergreen Pinterest traffic to the shop.",
+   "measure": "Outbound clicks",
+   "minutes": 5
   },
   {
    "day": 15,
    "format": "Reel",
+   "objective": "Conversion",
    "pillar": "Small saving wins",
-   "hook": "I asked the planner when I'd be ready",
-   "show": "Screen record typing real numbers in, landing on a month.",
-   "caption": "Typed in my numbers. Got a date. Way less scary than a total.\n\nThe planner's linked in my bio.",
+   "hook": "What's inside the First Home Deposit Planner",
    "on_screen": [
-    "I asked the planner when I'd be ready",
-    "Price: $650k",
-    "Saving $350 a week",
-    "Answer: 105 weeks"
+    "What's inside the First Home Deposit Planner",
+    "A target that includes the costs on top",
+    "A four-week spending tracker",
+    "A date that updates as you save",
+    "Every scheme, with official links"
    ],
+   "show": "Clip B: quick screen recording tapping through each screen of the planner.",
+   "caption": "It's A$27, works on your phone and saves as you go. No spreadsheets.\n\nThe link's in my bio. If you have questions about whether it suits you, send me a message first.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
     "#firsthomeaus",
     "#savingmoneytips",
     "#couplesfinance"
-   ]
+   ],
+   "why": "Clear offer with an honest description, for people already warm.",
+   "measure": "Link clicks and sales",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-12s"
+   ],
+   "clip": "B"
   },
   {
    "day": 16,
    "format": "Story",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "Who does LMI actually protect?",
-   "show": "Quiz sticker: 'Who does lenders mortgage insurance protect?' You or the lender.",
-   "caption": "Spoiler: it's the lender. And the 5% scheme can mean you skip it.\n\nThe planner's linked in my bio.",
+   "hook": "Quick quiz",
    "on_screen": [
-    "Who does LMI actually protect?",
-    "You?",
-    "Or the lender?"
+    "Quick quiz",
+    "Who does lenders mortgage insurance protect?",
+    "You",
+    "The lender"
    ],
+   "show": "Quiz sticker. Answer: the lender.",
+   "caption": "It's the lender. The 5% Deposit Scheme lets eligible first home buyers skip it.",
    "hashtags": [
     "#firsthomebuyer",
     "#firsthomebuyeraustralia",
     "#stampduty",
     "#housedeposit",
     "#buyingahouseaustralia"
-   ]
+   ],
+   "why": "Interactive and slightly surprising, which keeps stories watched.",
+   "measure": "Quiz taps",
+   "minutes": 2
   },
   {
    "day": 17,
    "format": "Carousel",
+   "objective": "Authority",
    "pillar": "Costs nobody mentions",
-   "hook": "Help to Buy or the 5% scheme?",
-   "show": "Two-column comparison slides. Plain words.",
-   "caption": "Two very different deals. One the government owns part of your home, one it doesn't. The difference in plain English.\n\nThe planner's linked in my bio.",
+   "hook": "Help to Buy or the 5% Deposit Scheme?",
    "on_screen": [
-    "Help to Buy or the 5% scheme?",
-    "5% scheme: you own it all, smaller deposit",
-    "Help to Buy: government owns a share",
-    "Both have price limits",
-    "Ask your lender which fits"
+    "Help to Buy or the 5% Deposit Scheme?",
+    "5% scheme: you own it all, with a smaller deposit",
+    "Help to Buy: the government owns part of your home",
+    "Both have price limits and eligibility rules",
+    "Check firsthomebuyers.gov.au"
    ],
+   "show": "Canva carousel with two columns on slides 2 and 3.",
+   "caption": "Two different schemes that get mixed up a lot. This is a plain-English starting point, not advice, so check the official site and talk to a lender about which suits you.\n\nSave it for when you're comparing.",
    "hashtags": [
     "#firsthomeaus",
     "#homeloanaustralia",
     "#savingforahouse",
     "#firsthomebuyertips",
-    "#propertyaustralia"
-   ]
+    "#australianproperty"
+   ],
+   "why": "Clears up a confusing topic and builds credibility.",
+   "measure": "Saves",
+   "minutes": 15
   },
   {
    "day": 18,
    "format": "Reel",
-   "pillar": "From the front desk",
-   "hook": "What agents notice about ready buyers",
-   "show": "Text on screen over b-roll of a street of houses.",
-   "caption": "From the front desk: the buyers who were ready had three things in common.\n\nThe planner's linked in my bio.",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "Three things to have sorted before you make an offer",
    "on_screen": [
-    "What agents notice about ready buyers",
-    "They know their limit",
-    "They're pre-approved",
-    "Their paperwork's in one folder"
+    "Three things to have sorted before you make an offer",
+    "Pre-approval that hasn't expired",
+    "Your walk-away number",
+    "Your documents in one folder"
    ],
+   "show": "Clip C: overhead of a folder being filled with papers, then closed.",
+   "caption": "If you're ready on these three, you can move quickly when the right place comes up.\n\nWhich one have you not done yet?",
    "hashtags": [
     "#openhome",
     "#firsthomebuyer",
     "#realestateaustralia",
     "#househunting",
     "#firsthomebuyertips"
-   ]
+   ],
+   "why": "Useful checklist that also prompts comments.",
+   "measure": "Saves and comments",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-6s",
+    "6-9s",
+    "9-12s"
+   ],
+   "clip": "C"
   },
   {
    "day": 19,
    "format": "Carousel",
+   "objective": "Bridging",
    "pillar": "Small saving wins",
-   "hook": "$44,500 feels impossible",
-   "show": "Slide 1 big total, slide 2 the same number as a month.",
-   "caption": "A total is scary. A date is a plan. Work out yours in ten minutes.\n\nThe planner's linked in my bio.",
+   "hook": "When you're saving for a house and have no idea when you'll have enough",
    "on_screen": [
-    "$44,500 feels impossible",
-    "105 weeks feels like a plan",
-    "Same number",
-    "Get your date"
+    "When you're saving for a house and have no idea when you'll have enough",
+    "A total can feel huge",
+    "A date gives you something to work towards",
+    "Work out your weekly amount",
+    "Then see the month"
    ],
+   "show": "Canva carousel. Last slide shows the planner's target date screen.",
+   "caption": "Turning a big total into a date made the whole thing feel more manageable for a lot of people I've spoken to about it. That's what the planner does: put your numbers in and it shows the month.\n\nIt's linked in my bio.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
     "#firsthomeaus",
     "#savingmoneytips",
     "#couplesfinance"
-   ]
+   ],
+   "why": "Speaks to the feeling first, then shows the fix.",
+   "measure": "Profile visits and link clicks",
+   "minutes": 15,
+   "story_prompt": "Only keep the line about people you've spoken to if it's true for you. Otherwise cut it."
   },
   {
    "day": 20,
    "format": "Pin",
+   "objective": "Bridging",
    "pillar": "Small saving wins",
-   "hook": "4-week spending tracker",
-   "show": "Pin of the tracker screen.",
-   "caption": "Four weeks of ticking boxes. That's how you find your weekly amount.\n\nThe planner's linked in my bio.",
+   "hook": "Four-week spending tracker",
    "on_screen": [
-    "4-week spending tracker",
-    "Tick each day",
-    "Find your weekly amount"
+    "Four-week spending tracker",
+    "Find the money you can put towards a house"
    ],
+   "show": "Tall pin of the Where your money goes screen inside a phone.",
+   "caption": "Log four weeks of spending by category and see how much more you could save each week. Part of the First Home Deposit Planner.",
    "hashtags": [
     "#savingforahouse",
     "#housedeposit",
     "#moneytipsaustralia",
     "#budgetingaustralia",
     "#firsthomebuyer"
-   ]
+   ],
+   "why": "Pinterest search traffic for budgeting.",
+   "measure": "Outbound clicks",
+   "minutes": 5
   },
   {
    "day": 21,
    "format": "Reel",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "Pre-approval expires",
-   "show": "Calendar pages flipping, text on screen.",
-   "caption": "Most people don't know this. Get it too early and you'll be doing it again.\n\nThe planner's linked in my bio.",
+   "hook": "Something worth knowing before you apply for pre-approval",
    "on_screen": [
-    "Pre-approval expires",
-    "Usually 3 to 6 months",
-    "Get it too early, you'll do it twice",
-    "Get it when you're close"
+    "Something worth knowing before you apply for pre-approval",
+    "It usually lasts three to six months",
+    "Apply too early and you might do it twice",
+    "Apply when you're close"
    ],
+   "show": "Clip E: close-up of a calendar page being turned, or a pen circling a date.",
+   "caption": "Check your lender's timeframe. Each application can mean another credit check, so it's worth timing it for when you're actually close to looking.",
    "hashtags": [
     "#firsthomeaus",
     "#homeloanaustralia",
     "#savingforahouse",
     "#firsthomebuyertips",
-    "#propertyaustralia"
-   ]
+    "#australianproperty"
+   ],
+   "why": "Practical and specific, with a useful takeaway.",
+   "measure": "Saves and shares",
+   "minutes": 8,
+   "timings": [
+    "0-3s",
+    "3-6s",
+    "6-9s",
+    "9-12s"
+   ],
+   "clip": "E"
   },
   {
    "day": 22,
    "format": "Story",
+   "objective": "Community",
    "pillar": "Small saving wins",
-   "hook": "Savings win of the month",
-   "show": "Question sticker: 'What did you cut or switch this month?'",
-   "caption": "Phone plan, insurance, a subscription you forgot. Tell me yours and I'll share the best ones.\n\nThe planner's linked in my bio.",
+   "hook": "Saving for a house?",
    "on_screen": [
-    "Savings win of the month",
-    "What did you cut or switch?"
+    "Saving for a house?",
+    "What have you cut or switched to get there?"
    ],
+   "show": "Question sticker on your accent colour.",
+   "caption": "I'll share the best ones (anonymously) later this week.",
    "hashtags": [
     "#savingforahouse",
     "#housedeposit",
     "#moneytipsaustralia",
     "#budgetingaustralia",
     "#firsthomebuyer"
-   ]
+   ],
+   "why": "Collects real audience language for future posts.",
+   "measure": "Replies",
+   "minutes": 2
   },
   {
    "day": 23,
    "format": "Carousel",
-   "pillar": "From the front desk",
-   "hook": "Ask these at every open home",
-   "show": "Checklist slides, one question per slide.",
-   "caption": "Agents expect these. Ask every one, every time.\n\nThe planner's linked in my bio.",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "Questions to ask at every open home",
    "on_screen": [
-    "Ask these at every open home",
-    "How long has it been listed?",
-    "Any offers so far?",
-    "Why are they selling?",
-    "What's included?"
+    "Questions to ask at every open home",
+    "How long has it been on the market?",
+    "Have there been any offers?",
+    "What's included in the sale?",
+    "When are the strata or council rates due?"
    ],
+   "show": "Canva carousel, one question per slide in your heading font.",
+   "caption": "Agents expect these, so don't feel awkward asking. Save it and take it with you on Saturday.",
    "hashtags": [
     "#settlementday",
     "#househuntingaustralia",
     "#firsthomeaus",
     "#buyingahouse",
     "#openhometips"
-   ]
+   ],
+   "why": "High-save practical list.",
+   "measure": "Saves",
+   "minutes": 15
   },
   {
    "day": 24,
    "format": "Reel",
+   "objective": "Conversion",
    "pillar": "Small saving wins",
-   "hook": "From 'one day' to a date",
-   "show": "Phone on a desk, finger dragging sliders, calendar circled.",
-   "caption": "This is the planner I wish every buyer I met had.\n\nThe planner's linked in my bio.",
+   "hook": "Questions people ask before buying the planner",
    "on_screen": [
-    "From 'one day' to a date",
-    "In ten minutes",
-    "On your phone"
+    "Questions people ask before buying the planner",
+    "Is it financial advice? No",
+    "Do I need an app? No, it opens in your browser",
+    "Can my partner use it? Yes"
    ],
+   "show": "Clip B: phone on a desk with the planner open, finger scrolling slowly.",
+   "caption": "Answering the questions that come up most. It's A$27, and there are no change-of-mind refunds because you get it straight away, so ask me anything first.\n\nLink's in my bio.",
    "hashtags": [
     "#savingforahouse",
     "#housedeposit",
     "#moneytipsaustralia",
     "#budgetingaustralia",
     "#firsthomebuyer"
-   ]
+   ],
+   "why": "Handles objections for people close to buying.",
+   "measure": "Link clicks and sales",
+   "minutes": 8,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-10s"
+   ],
+   "clip": "B"
   },
   {
    "day": 25,
    "format": "Carousel",
+   "objective": "Discovery",
    "pillar": "Costs nobody mentions",
-   "hook": "Genuine savings, explained",
-   "show": "Bank statement mock (no real numbers), with arrows.",
-   "caption": "Lenders want to see you've saved steadily over a few months. Here's what that looks like.\n\nThe planner's linked in my bio.",
+   "hook": "Having the deposit and proving you saved it aren't the same",
    "on_screen": [
-    "Genuine savings, explained",
-    "Money you saved yourself",
-    "Over a few months",
-    "Steady beats lumpy",
-    "Lenders love one account that grows"
+    "Having the deposit and proving you saved it aren't the same",
+    "Lenders look at genuine savings",
+    "Usually a few months of steady saving",
+    "In an account in your name",
+    "A gift or windfall may be treated differently"
    ],
+   "show": "Canva carousel with a simple bar chart graphic that steps up each month (no real bank details).",
+   "caption": "Each lender has its own rules on genuine savings, so ask yours early. A steady pattern in one account makes the conversation easier.\n\nSave this for before you apply.",
    "hashtags": [
     "#firsthomeaus",
     "#homeloanaustralia",
     "#savingforahouse",
     "#firsthomebuyertips",
-    "#propertyaustralia"
-   ]
+    "#australianproperty"
+   ],
+   "why": "A detail many first home buyers miss, which makes it share-worthy.",
+   "measure": "Saves and shares",
+   "minutes": 15
   },
   {
    "day": 26,
    "format": "Pin",
-   "pillar": "From the front desk",
+   "objective": "Discovery",
+   "pillar": "From the agency side",
    "hook": "Open home checklist",
-   "show": "Tall checklist graphic: taps, cupboards, water pressure, questions.",
-   "caption": "Take this to every inspection.\n\nThe planner's linked in my bio.",
    "on_screen": [
     "Open home checklist",
-    "Taps",
-    "Cupboards",
-    "Water pressure",
-    "Ceilings",
-    "Questions for the agent"
+    "Taps, cupboards, ceilings and questions for the agent"
    ],
+   "show": "Tall pin checklist in your colours.",
+   "caption": "Take this to every inspection, and save the pin so it's on your phone on Saturday.",
    "hashtags": [
     "#openhome",
     "#firsthomebuyer",
     "#realestateaustralia",
     "#househunting",
     "#firsthomebuyertips"
-   ]
+   ],
+   "why": "Evergreen traffic.",
+   "measure": "Outbound clicks",
+   "minutes": 5
   },
   {
    "day": 27,
    "format": "Reel",
-   "pillar": "From the front desk",
-   "hook": "Write your walk-away number now",
-   "show": "Hand writing a number on a sticky note, folding it.",
-   "caption": "Not at the auction. At home, with a cup of tea, before you're in a room full of other buyers.\n\nThe planner's linked in my bio.",
+   "objective": "Discovery",
+   "pillar": "From the agency side",
+   "hook": "Decide your walk-away number before you start bidding",
    "on_screen": [
-    "Write your walk-away number now",
-    "Not at the auction",
+    "Decide your walk-away number before you start bidding",
     "At home",
-    "On a sticky note",
-    "Then stick to it"
+    "With a clear head",
+    "Written down"
    ],
+   "show": "Clip E: hand writing a number on a sticky note and folding it.",
+   "caption": "Auctions and multiple offers move fast. Deciding your limit beforehand, with your partner if you're buying together, makes it much easier to stick to.",
    "hashtags": [
     "#settlementday",
     "#househuntingaustralia",
     "#firsthomeaus",
     "#buyingahouse",
     "#openhometips"
-   ]
+   ],
+   "why": "Relatable and emotional, built to be shared.",
+   "measure": "Shares",
+   "minutes": 8,
+   "timings": [
+    "0-3s",
+    "3-6s",
+    "6-9s",
+    "9-12s"
+   ],
+   "clip": "E"
   },
   {
    "day": 28,
    "format": "Story",
+   "objective": "Conversion",
    "pillar": "Small saving wins",
    "hook": "Halfway check-in",
-   "show": "Slider sticker: 'How close are you to your number?'",
-   "caption": "Wherever you're at, it's further than last month.\n\nThe planner's linked in my bio.",
    "on_screen": [
     "Halfway check-in",
-    "How close are you to your number?"
+    "If you're still guessing your number, this is your sign",
+    "First Home Deposit Planner, link below"
    ],
+   "show": "Three story frames. Add a link sticker on frame 3.",
+   "caption": "A$27, on your phone, saves as you go.",
    "hashtags": [
     "#savingforahouse",
     "#housedeposit",
     "#moneytipsaustralia",
     "#budgetingaustralia",
     "#firsthomebuyer"
-   ]
+   ],
+   "why": "Direct link sticker for warm followers.",
+   "measure": "Link sticker taps",
+   "minutes": 3
   },
   {
    "day": 29,
    "format": "Carousel",
-   "pillar": "Small saving wins",
-   "hook": "What's inside the planner",
-   "show": "One slide per screen of the planner, phone mockups.",
-   "caption": "Deposit calculator, tracker, savings plan, schemes, checklist and a ready-to-look quiz. All on your phone.\n\nThe planner's linked in my bio.",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "Your target and being ready to buy aren't the same thing",
    "on_screen": [
-    "What's inside the planner",
-    "Deposit calculator",
-    "4-week tracker",
-    "Savings plan",
-    "Every scheme",
-    "Ready-to-look quiz"
+    "Your target and being ready to buy aren't the same thing",
+    "Target reached: you have the cash",
+    "Ready to buy: you also have pre-approval",
+    "And you know your walk-away number",
+    "Do both"
    ],
+   "show": "Canva carousel with two columns on slide 1.",
+   "caption": "Reaching your savings target is a huge step. Pre-approval and a firm limit are what make you ready to actually buy.\n\nWhich one are you working on?",
    "hashtags": [
-    "#savingsgoals",
-    "#depositgoals",
     "#firsthomeaus",
-    "#savingmoneytips",
-    "#couplesfinance"
-   ]
+    "#homeloanaustralia",
+    "#savingforahouse",
+    "#firsthomebuyertips",
+    "#australianproperty"
+   ],
+   "why": "Tests a new angle: readiness rather than saving.",
+   "measure": "Saves and comments",
+   "minutes": 15
   },
   {
    "day": 30,
    "format": "Reel",
-   "pillar": "Costs nobody mentions",
-   "hook": "If I'd known my real number",
-   "show": "Text on screen over keys on a bench.",
-   "caption": "If I'd known my real number, I'd have saved for the right thing from day one. Work yours out tonight.\n\nThe planner's linked in my bio.",
+   "objective": "Discovery",
+   "pillar": "Small saving wins",
+   "hook": "Saving for your first home? Start with the full number",
    "on_screen": [
-    "If I'd known my real number",
-    "I'd have saved for the right thing",
-    "From day one",
-    "Work yours out tonight"
+    "Saving for your first home? Start with the full number",
+    "Not just the deposit",
+    "Then the weekly amount",
+    "Then the date"
    ],
+   "show": "Clip A reused: listing scroll with a slower pace and new text.",
+   "caption": "If you've only got the deposit figure in your head, start there tonight: add the costs on top and see what you're really aiming for.\n\nWhich part are you up to? Comment target, weekly or date.",
    "hashtags": [
-    "#firsthomebuyer",
-    "#firsthomebuyeraustralia",
-    "#stampduty",
+    "#savingforahouse",
     "#housedeposit",
-    "#buyingahouseaustralia"
-   ]
+    "#moneytipsaustralia",
+    "#budgetingaustralia",
+    "#firsthomebuyer"
+   ],
+   "why": "Repeats the best-performing topic from week 1 with a new hook.",
+   "measure": "Comments and saves",
+   "minutes": 8,
+   "timings": [
+    "0-3s",
+    "3-6s",
+    "6-9s",
+    "9-12s"
+   ],
+   "clip": "A"
   }
  ],
  "emails": [
@@ -1339,12 +1627,231 @@
   {
    "subject": "The cost that catches everyone",
    "preview": "It's not the deposit.",
-   "body": "Hi {first name},\n\nTen years at a real estate front desk taught me this: the deposit is never the problem. Stamp duty, inspections and loan fees are.\n\nIf you haven't checked your state's first home stamp duty concession yet, do it today. It can change your number by thousands.\n\nThen pop the new figure into your planner and watch the date move.\n\nJo"
+   "body": "Hi {first name},\n\nAfter ten years running a real estate office, the thing I'd tell every first home buyer is this: the deposit is rarely what catches people out. Stamp duty, inspections and loan fees are.\n\nIf you haven't checked your state's first home stamp duty concession yet, do it today. It can change your number by thousands.\n\nThen pop the figure into your planner and watch your target date move.\n\nJo"
   },
   {
-   "subject": "Day 28 is the one that matters",
-   "preview": "Four weeks of ticking boxes.",
-   "body": "Hi {first name},\n\nThe tracker in your planner runs for four weeks. Most people give up in week one because it feels like nothing's happening.\n\nStick with it. Week four is where you find the money, because that's when the monthly bills show up.\n\nReply and tell me what you find. I read every one.\n\nJo"
+   "subject": "Week four is the one that counts",
+   "preview": "Why the tracker asks for a month.",
+   "body": "Hi {first name},\n\nThe spending tracker in your planner runs for four weeks. Week one can feel like nothing's happening, so it's easy to stop.\n\nStick with it. The monthly bills usually show up later in the month, and that's when your averages start to mean something.\n\nReply and tell me what you find.\n\nJo"
   }
- ]
+ ],
+ "research": {
+  "checked": "2 December 2026",
+  "demand": [
+   {
+    "stat": "1 in 2",
+    "signal": "First home buyers in 2025 to 26 who used the 5% Deposit Scheme or Help to Buy, up from 1 in 3 the year before.",
+    "source": "Broker News, reporting Housing Australia",
+    "url": "https://www.brokernews.com.au/news/breaking-news/5-deposit-scheme-backs-one-in-two-firsthome-buyers-in-202526-290343.aspx"
+   },
+   {
+    "stat": "102,000",
+    "signal": "First home buyers helped by the 5% Deposit Scheme since it opened to all first home buyers in October 2025.",
+    "source": "Treasury ministers' media release",
+    "url": "https://ministers.treasury.gov.au/ministers/clare-oneil-2025/media-releases/helping-100000-first-home-buyers-home-their-own"
+   },
+   {
+    "stat": "6 yrs 8 mths",
+    "signal": "Domain's estimate of how long a Sydney couple aged 25 to 34 takes to save a 20% deposit on an entry-priced house.",
+    "source": "Domain",
+    "url": "https://www.domain.com.au/advice/budgeting-tips-1273413"
+   }
+  ],
+  "competitors": [
+   {
+    "name": "Bank upfront cost calculators (Westpac, NAB, ANZ)",
+    "type": "Free",
+    "price": "Free",
+    "url": "https://www.nab.com.au/personal/home-loans/calculators/stamp-duty-calculator",
+    "what": "Estimate stamp duty and upfront costs.",
+    "gap": "One-off answer from a lender. Nothing to track week to week."
+   },
+   {
+    "name": "Moneysmart savings calculator",
+    "type": "Free",
+    "price": "Free",
+    "url": "https://moneysmart.gov.au/saving/save-for-a-house-deposit",
+    "what": "Government guide and calculator for how long a goal takes.",
+    "gap": "Generic. Doesn't add the buying costs or your real spending."
+   },
+   {
+    "name": "ANZ First Home Coach",
+    "type": "Free",
+    "price": "Free",
+    "url": "https://anz.com.au/personal/home-loans/buying-home/how-to-save-house-deposit",
+    "what": "Free appointment and a paper deposit plan booklet.",
+    "gap": "Tied to one bank, and you have to book in."
+   },
+   {
+    "name": "Etsy savings and deposit spreadsheets",
+    "type": "Paid",
+    "price": "About A$3 to A$20",
+    "url": "https://www.etsy.com/listing/4463017307",
+    "what": "Google Sheets and Excel trackers, many built for the UK or America.",
+    "gap": "Spreadsheets on a phone are fiddly, and most aren't Australian."
+   },
+   {
+    "name": "FHSS Estimator (Payhip)",
+    "type": "Paid",
+    "price": "A$15.68",
+    "url": "https://payhip.com/b/Cyh6f",
+    "what": "Excel estimator for the First Home Super Saver scheme.",
+    "gap": "Covers one scheme only."
+   }
+  ],
+  "gap": "The free tools answer one question once. Nothing Australian ties the real costs, your actual spending and your date together in something you keep coming back to on your phone.",
+  "why_it_can_sell": "People already pay A$3 to A$20 for clunky spreadsheets. A connected, Australian phone planner from someone who worked inside an agency is a clear step up.",
+  "price_reasoning": "A$27 sits above the spreadsheets because it does more and works on a phone. If it's slow after 30 days, test A$19 before changing anything else.",
+  "risks": [
+   {
+    "risk": "Free calculators are everywhere",
+    "plan": "Show the connected bits in every demo: the date moving when the tracker finds money."
+   },
+   {
+    "risk": "It's general information, not financial advice",
+    "plan": "Keep the disclaimer, never tell anyone what to borrow, and point to lenders and brokers."
+   },
+   {
+    "risk": "Scheme rules change",
+    "plan": "Check the schemes screen every three months and update the date on it."
+   },
+   {
+    "risk": "Buyers leave once they've bought",
+    "plan": "That's what the Move and Settle bundle is for, three months in."
+   }
+  ]
+ },
+ "content_strategy": {
+  "weeks": [
+   {
+    "week": 1,
+    "focus": "Show the problem: the costs people don't plan for"
+   },
+   {
+    "week": 2,
+    "focus": "Build trust: practical know-how from the agency side"
+   },
+   {
+    "week": 3,
+    "focus": "Show the solution and what's inside the planner"
+   },
+   {
+    "week": 4,
+    "focus": "Answer questions and give people a reason to buy now"
+   },
+   {
+    "week": 5,
+    "focus": "Repeat what worked and test a new angle"
+   }
+  ],
+  "mix_note": "Every week has a mix, so selling starts in week 1, not week 4. Stories and pins are quick; reels reuse the week's clips.",
+  "filming": [
+   {
+    "week": 1,
+    "minutes": 30,
+    "clips": [
+     {
+      "id": "A",
+      "name": "Listing scroll",
+      "film": "Screen record 20 seconds of slowly scrolling a property app.",
+      "days": [
+       1,
+       30
+      ]
+     },
+     {
+      "id": "B",
+      "name": "Planner demo",
+      "film": "Screen record dragging the price slider and opening the tracker. Two takes.",
+      "days": [
+       3,
+       9
+      ]
+     },
+     {
+      "id": "C",
+      "name": "Desk overhead",
+      "film": "Phone above a table: hands ticking a list, coffee, a folder of papers.",
+      "days": [
+       6
+      ]
+     }
+    ]
+   },
+   {
+    "week": 2,
+    "minutes": 25,
+    "clips": [
+     {
+      "id": "D",
+      "name": "Kitchen checks",
+      "film": "Hands opening cupboards and running a tap. Your own kitchen is fine.",
+      "days": [
+       12
+      ]
+     },
+     {
+      "id": "B",
+      "name": "Planner demo",
+      "film": "Reuse week 1, or record the tracker averages screen.",
+      "days": [
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "week": 3,
+    "minutes": 25,
+    "clips": [
+     {
+      "id": "B",
+      "name": "Planner tour",
+      "film": "Tap through every screen of the planner, slowly.",
+      "days": [
+       15
+      ]
+     },
+     {
+      "id": "C",
+      "name": "Desk overhead",
+      "film": "Filling a folder with papers and closing it.",
+      "days": [
+       18
+      ]
+     },
+     {
+      "id": "E",
+      "name": "Calendar close-up",
+      "film": "Turning a calendar page or circling a date.",
+      "days": [
+       21
+      ]
+     }
+    ]
+   },
+   {
+    "week": 4,
+    "minutes": 20,
+    "clips": [
+     {
+      "id": "B",
+      "name": "Phone on desk",
+      "film": "Planner open, finger scrolling. 15 seconds.",
+      "days": [
+       24
+      ]
+     },
+     {
+      "id": "E",
+      "name": "Sticky note",
+      "film": "Writing a number on a sticky note and folding it.",
+      "days": [
+       27
+      ]
+     }
+    ]
+   }
+  ]
+ }
 }
