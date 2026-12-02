@@ -3,7 +3,8 @@
 // they get one private DM with the reveal link and a short public reply.
 //
 // Env vars (Vercel):
-//   IG_VERIFY_TOKEN   any random string, also typed into the Meta webhook setup
+//   IG_VERIFY_TOKEN   optional, the phrase typed into the Meta webhook setup
+//                     (not a secret: POSTs are checked with the app secret signature)
 //   IG_APP_SECRET     Instagram app secret from the Meta app dashboard
 //   IG_ACCESS_TOKEN   system-user or Page access token with instagram_manage_messages
 //                     and instagram_manage_comments for @launchwellco
@@ -14,6 +15,7 @@
 import crypto from "node:crypto";
 
 const GRAPH = "https://graph.facebook.com/v23.0";
+const VERIFY = process.env.IG_VERIFY_TOKEN || "launchwell-replies";
 const KEYWORD = (process.env.IG_KEYWORD || "LAUNCH").trim();
 const REVEAL_URL = process.env.REVEAL_URL || "https://launchwellco.com";
 
@@ -90,7 +92,7 @@ export default async function handler(req, res) {
     const mode = url.searchParams.get("hub.mode");
     const token = url.searchParams.get("hub.verify_token");
     const challenge = url.searchParams.get("hub.challenge");
-    if (mode === "subscribe" && token && token === process.env.IG_VERIFY_TOKEN) {
+    if (mode === "subscribe" && token && token === VERIFY) {
       res.statusCode = 200;
       res.setHeader("Content-Type", "text/plain");
       return res.end(challenge);
