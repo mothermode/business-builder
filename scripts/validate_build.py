@@ -14,11 +14,18 @@ from engine.interactive import build_interactive, WARNINGS, LOOK_BY_ID, TEMPLATE
 
 BANNED = [
     (r"[–—]", "en or em dash"),
-    (r"\b(guaranteed income|passive income|six[- ]figure|get rich|financial freedom)\b", "income claim"),
-    (r"\b(game[- ]changer|unlock|elevate|seamless|empower|dive in|delve|journey)\b", "hype word"),
+    (r"\b(guaranteed income|passive income|six[- ]figure|get rich|financial freedom|quit your job)\b", "income claim"),
+    (r"\b(game[- ]?changer|unlock|elevate|seamless|seamlessly|empower|dive in|delve|journey|navigate|landscape|leverage|robust|comprehensive|tailored|effortless|streamline|embark|crucial|transformative|level up|supercharge|holistic)\b", "sounds like AI"),
+    (r"\b(peace of mind|take the guesswork out|say goodbye to|whether you're|in today's|look no further|made easy|the result\?|imagine a|it's not just|not just a|designed to help|all in one place|at your fingertips|without the overwhelm|step-by-step guide)\b", "sounds like AI"),
+    (r"\bit'?s not (about )?\w+[^.]{0,40}, it'?s\b", "the 'it's not X, it's Y' line"),
+    (r"^(here's|here is) (the|what|how|why)\b", "opens with 'Here's'"),
     (r"\b(color|organize|organization|favor|behavior|center|realize)\b", "US spelling"),
     (r"lorem ipsum|TODO|TBC|\[insert", "placeholder"),
+    (r"\b(we|us|our)\b", "we/us (write as the buyer or to 'you')"),
 ]
+# Max words per field, so nothing turns into a wall of text.
+LIMITS = {"tagline": 9, "product.subtitle": 14, "product.welcome": 40, "blueprint.summary": 30, "blueprint.who.line": 30,
+          "blueprint.why_you": 28, "brand.bio": 22, "sales.headline": 9, "sales.subheadline": 16, "sales.intro": 70}
 
 
 def texts(x, path="build"):
@@ -26,11 +33,21 @@ def texts(x, path="build"):
         yield path, x
     elif isinstance(x, dict):
         for k, v in x.items():
-            if k not in ("look", "template", "type", "id", "formula", "format"):
+            if k not in ("look", "template", "type", "id", "formula", "format", "value", "goal", "tone", "scores"):
                 yield from texts(v, f"{path}.{k}")
     elif isinstance(x, list):
         for i, v in enumerate(x):
             yield from texts(v, f"{path}[{i}]")
+
+
+def words(t):
+    return len(re.findall(r"\S+", str(t or "")))
+
+
+def get(b, dotted):
+    for k in dotted.split("."):
+        b = (b or {}).get(k) if isinstance(b, dict) else None
+    return b
 
 
 def check(b):
@@ -42,21 +59,52 @@ def check(b):
     p = b.get("product") or {}
     need(p.get("title"), "product.title missing")
     need(len(p.get("screens") or []) >= 6, "product needs at least 6 screens")
-    need(len(b.get("blueprint") or []) >= 5, "blueprint needs at least 5 sections")
+    for i, sc in enumerate(p.get("screens") or []):
+        if sc.get("type") == "lesson":
+            need(sc.get("cards") or sc.get("steps"), f"product.screens[{i}] lesson needs cards or steps, not just a body")
+            need(words(sc.get("body")) <= 80, f"product.screens[{i}].body is over 80 words: use cards")
+            for j, c in enumerate(sc.get("cards") or []):
+                need(words(c.get("body")) <= 35, f"product.screens[{i}].cards[{j}].body is over 35 words")
+        for j, it in enumerate(sc.get("items") or []):
+            need(words(it.get("detail")) <= 40, f"product.screens[{i}].items[{j}].detail is over 40 words")
+    bp = b.get("blueprint") or {}
+    need(isinstance(bp, dict), "blueprint must be an object (see BUILD_TASK.md)")
+    if isinstance(bp, dict):
+        for k in ("summary", "who", "why_you", "problem", "ladder", "pillars", "where", "month_one", "watch"):
+            need(bp.get(k), f"blueprint.{k} missing")
+        need(len(bp.get("ladder") or []) == 3, "blueprint.ladder needs exactly 3 rungs")
+        need(len(bp.get("pillars") or []) == 3, "blueprint.pillars needs exactly 3")
+        need(len(bp.get("watch") or []) == 3, "blueprint.watch needs exactly 3")
     br = b.get("brand") or {}
-    need(br.get("voice") and br.get("bio"), "brand.voice and brand.bio needed")
-    need(len(br.get("post_ideas") or []) >= 10, "brand.post_ideas needs at least 10")
+    for k in ("words", "say", "avoid", "bio"):
+        need(br.get(k), f"brand.{k} missing")
+    ideas = br.get("post_ideas") or []
+    need(len(ideas) >= 10 and all(isinstance(x, dict) and x.get("hook") and x.get("caption") for x in ideas), "brand.post_ideas needs 10+ {format, hook, caption}")
+    for i, x in enumerate(ideas):
+        if isinstance(x, dict):
+            need(words(x.get("hook")) <= 9, f"brand.post_ideas[{i}].hook is over 9 words")
     s = b.get("sales") or {}
-    for k in ("headline", "subheadline", "body", "price_aud"):
+    for k in ("headline", "subheadline", "intro", "cta", "price_aud"):
         need(s.get(k), f"sales.{k} missing")
     need(len(s.get("bullets") or []) >= 4, "sales.bullets needs at least 4")
-    need(len(s.get("faq") or []) >= 4, "sales.faq needs at least 4")
+    need(len(s.get("who_for") or []) >= 3, "sales.who_for needs at least 3")
+    need(len(s.get("faq") or []) >= 3, "sales.faq needs at least 3")
+    for i, x in enumerate(b.get("setup") or []):
+        need(words(x.get("body")) <= 40, f"setup[{i}].body is over 40 words")
     need(len(b.get("setup") or []) >= 4, "setup needs at least 4 steps")
     days = [d.get("day") for d in b.get("launch_plan") or []]
     need(sorted(int(d) for d in days if str(d).isdigit()) == list(range(1, 15)), "launch_plan needs days 1 to 14, one each")
+    for i, d in enumerate(b.get("launch_plan") or []):
+        need(words(d.get("body")) <= 22, f"launch_plan[{i}].body is over 22 words")
+    for k, n in LIMITS.items():
+        need(words(get(b, k)) <= n, f"{k} is over {n} words")
     for path, t in texts(b):
+        if words(t) > 60 and "caption" not in path:
+            errs.append(f"wall of text at {path} ({words(t)} words)")
         for rx, why in BANNED:
-            m = re.search(rx, t, re.I)
+            if why.startswith("we/us") and any(k in path for k in (".caption", ".say", "post_ideas", ".options", ".questions")):
+                continue
+            m = re.search(rx, t, re.I | re.M)
             if m:
                 errs.append(f"{why} at {path}: {m.group(0)!r}")
     if p.get("screens"):

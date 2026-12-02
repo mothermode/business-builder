@@ -38,43 +38,53 @@ Read `studio.notes` and act on anything reasonable in it.
 Search the web before writing any fact that could have changed (government schemes, platform fees,
 rules, prices). Never invent statistics, studies or quotes.
 
-Build JSON shape:
+The finished example to match for shape, length and voice is `tests/fixtures/build_example.json`.
+Read it before writing. Build JSON shape (word limits are enforced by the validator):
 
-```json
-{
-  "name": "", "tagline": "", "look": "", "template": "",
-  "product": {"title": "", "subtitle": "", "welcome": "", "footer": "", "screens": []},
-  "blueprint": [{"title": "", "body": "markdown"}],
-  "brand": {"voice": "markdown", "bio": "", "post_ideas": [""]},
-  "sales": {"headline": "", "subheadline": "", "body": "markdown", "bullets": [""], "faq": [{"q": "", "a": ""}], "price_aud": 27},
-  "setup": [{"title": "", "body": "markdown"}],
-  "launch_plan": [{"day": 1, "title": "", "body": "markdown"}]
+```
+name, tagline (<=9 words), look, template
+product: {title, subtitle (<=14), welcome (<=40), footer, screens[]}
+blueprint: {
+  summary (<=30), who: {line (<=30), details[3]}, why_you (<=28),
+  problem: {before[3], after[3]}   short phrases
+  ladder[3]: {name, price, when, what}   now, a few months in, later
+  pillars[3]: {title, line, example}
+  where[4 to 6]: short chips
+  month_one[4 to 6]: short actions
+  watch[3]: {metric, why}
 }
+brand: {words[3], say[3] (lines in her voice), avoid[3], bio (<=22), post_ideas[12]: {format Carousel|Reel|Story, hook (<=9), caption}}
+sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud}
+setup[4 to 6]: {title, body (<=40)}
+launch_plan[14]: {day, title, body (<=22)}
 ```
 
-**Product screens**: one screen per studio topic, same order, same title, same type. Shapes
-(see `tests/fixtures/interactive_sample.json`):
-- lesson: `body` (markdown, 250 to 600 words of real teaching), optional `callouts` [{title, body}]
-- checklist: `groups` [{title, items[]}], 10+ items
-- quiz: `questions` [{q, options [{label, scores {key: n}}]}], `results` {key: {title, body}}; 5+ questions
+**Product screens**: one screen per studio topic, same order, same title, same type. Make every screen
+something to do or tap, not something to read:
+- lesson: `cards` [{title, body (<=35 words), big (optional number or short stat), points[] (optional), tone dark|accent (optional)}],
+  4 to 7 cards, swiped one at a time. Or `steps` [{title, body}]. A `body` is only for one short line.
+- checklist: `groups` [{title, items[]}], 10+ items, each a short action
+- quiz: `questions` [{q, options [{label, scores {key: n}}]}], `results` {key: {title, body}}; 4 to 6 questions
 - planner: `fields` [{label, type text|textarea|date|number|select, hint, options}], `repeatable`, `entry_label`
 - tracker: `rows[]`, `periods`, `period_label`
-- calculator: `inputs` [{id, label, unit, default, hint}], `outputs` [{label, formula, format currency|percent|number}], `note`.
-  Formulas use input ids, numbers, + - * / ( ) and min max round ceil floor abs only.
-- reference: `items` [{term, detail}], 8+ items
-Every screen gets a `summary` (one short line). Content must be specific to this buyer's niche: someone
-paying for it should learn or get something done on every screen.
+- calculator: `inputs` [{id, label, unit, default, hint, min, max, step}] (give min and max for sliders),
+  `outputs` [{label, formula, format currency|percent|number|weeks|date_weeks, hero}]. Mark the one result
+  people care about `hero: true` (it sits big at the top and moves as they drag). Add
+  `progress` {label, value, goal} when there is a goal. Formulas use input ids, numbers, + - * / ( ) and
+  min max round ceil floor abs only.
+- reference: `items` [{term, detail (<=40 words)}], 6+ items
+Every screen gets a `summary` (one short line). Content must be specific to this buyer's niche.
 
-**Blueprint** (6 to 8 sections): who it's for, the problem, the offer and price ladder (this product, a
-next product, a bigger offer later), where buyers are found, the content angle, what to do in month one,
-what to measure. **Brand**: voice notes, a ready bio under 150 characters, 12 post ideas.
-**Sales**: a complete sales page. Start from the price in `reveal.directions[n].price.aud` unless the product has grown enough to justify more. **Setup**: step by step for selling it (Stan Store, Payhip or the
-buyer's own site; hosting the product with the zip; delivering the link). **Launch plan**: 14 days, one
-small job each.
-
-Writing rules: Australian spelling. No en or em dashes. Plain, warm, specific, expert. No income
-promises, no hype words. Write in the buyer's voice for brand and sales copy, and speak to the buyer as
-"you" everywhere else.
+**How it should sound.** Read it aloud. If it sounds like a brochure or a chatbot, rewrite it.
+- Write like the buyer talking to a friend over coffee: contractions, short sentences, real numbers, real
+  nouns ("the hot water system that dies in week one", not "unexpected expenses").
+- Use her actual experience from the quiz answers. "Ten years at the front desk" beats "industry expertise".
+- One idea per line. If a line needs a comma and an "and" and another comma, split it.
+- Never: "Here's", "Whether you're", "It's not X, it's Y", "not just", "unlock", "elevate", "seamless",
+  "journey", "navigate", "empower", "game changer", "peace of mind", "take the guesswork out", "imagine",
+  rhetorical questions as openers, lists of three adjectives, exclamation marks.
+- Australian spelling. No en or em dashes. No income promises. Speak to the buyer as "you"; brand and sales
+  copy is in the buyer's own voice.
 
 ## 4. Check
 
