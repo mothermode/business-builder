@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe | Launchwell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/launchwell.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="wordmark" href="/">Launchwell</a></div></header>
+<main style="max-width:620px;margin:0 auto;padding:72px 24px 96px">
+  <div id="ask">
+    <h1 style="font-size:clamp(40px,8vw,60px)">Unsubscribe?</h1>
+    <p>Tap the button and you won't get any more Launchwell emails.</p>
+    <button class="btn" id="go" type="button">Unsubscribe me</button>
+    <p id="err" style="margin-top:14px"></p>
+  </div>
+  <div id="done" hidden>
+    <h1 style="font-size:clamp(40px,8vw,60px)">You're unsubscribed.</h1>
+    <p>You won't get any more Launchwell emails.</p>
+  </div>
+</main>
+<script>
+const u = new URLSearchParams(location.search).get("u") || "";
+document.getElementById("go").onclick = async () => {
+  try {
+    const r = await fetch("https://goijnhetzacyypvgsrko.supabase.co/functions/v1/lw-emails?u=" + encodeURIComponent(u), { method: "POST" });
+    if (!r.ok) throw new Error();
+    document.getElementById("ask").hidden = true; document.getElementById("done").hidden = false;
+  } catch (_) { document.getElementById("err").textContent = "That didn't work. Reply to any Launchwell email with \"unsubscribe\" instead."; }
+};
+</script>
+</body>
+</html>
