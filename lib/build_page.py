@@ -172,6 +172,45 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--p);color:var(--on);padding:13px 22px;font-weight:600;text-decoration:none}
 .btn.gh{background:transparent;color:var(--t);border:1px solid color-mix(in srgb,var(--t) 25%,transparent)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 1.9s cubic-bezier(.3,.5,.4,1) forwards}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.filt button{border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;background:#fff;transition:all .2s}.filt button.on{background:var(--t);color:var(--bg)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.cal .wk{grid-column:1/-1;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.55;margin:10px 0 -2px}
+.cd{border:0;border-radius:20px;background:#fff;padding:12px 12px 14px;min-height:150px;display:flex;flex-direction:column;gap:8px;text-align:left;position:relative;transition:transform .2s,box-shadow .2s,opacity .3s}
+.cd:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(0,0,0,.08)}
+.cd .dn{font-family:var(--fh);font-size:26px;line-height:1;color:var(--p)}.cd b{font-size:14px;line-height:1.3}
+.fm{align-self:flex-start;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding:4px 8px;border-radius:999px}
+.f-Reel{background:var(--p);color:var(--on)}.f-Carousel{background:color-mix(in srgb,var(--a) 25%,#fff);color:var(--t)}.f-Story{background:color-mix(in srgb,var(--s) 40%,#fff);color:var(--t)}.f-Pin{background:var(--t);color:var(--bg)}
+.cd .pl{margin-top:auto;font-size:11px;opacity:.6;display:flex;gap:6px;align-items:center}.cd .pl i{width:8px;height:8px;border-radius:50%;flex:none}
+.cd.done{opacity:.55}.cd.done::after{content:"Posted";position:absolute;right:10px;top:12px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+.cd.today{box-shadow:0 0 0 3px var(--a),0 16px 30px color-mix(in srgb,var(--a) 28%,transparent)}
+.cd.hide{display:none}
+.sheet .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.6;margin:16px 0 6px;display:block}
+.sheet .showbox{background:color-mix(in srgb,var(--s) 25%,#fff);border-radius:16px;padding:14px 16px}
+.mail{background:#fff;border-radius:22px;overflow:hidden}.mail+.mail{margin-top:12px}
+.mail summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;padding:16px 20px}.mail summary::-webkit-details-marker{display:none}
+.mail .av2{flex:none;width:42px;height:42px;border-radius:50%;background:var(--p);color:var(--on);display:grid;place-items:center;font-family:var(--fh)}
+.mail .ms{flex:1;min-width:0}.mail .ms b{display:block}.mail .ms span{display:block;font-size:14px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .mb{padding:4px 20px 20px 76px;position:relative}.mail pre{white-space:pre-wrap;font:15px/1.65 var(--fb);margin:0 0 12px}
+@media(max-width:900px){.cal{grid-template-columns:1fr 1fr}.cal .wk{margin-top:6px}.mail .mb{padding-left:20px}}
+.sheet .in.wide{width:min(920px,100%)}
+.pv{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start}
+.frame{position:relative;border-radius:26px;overflow:hidden;background:var(--p);color:var(--on);box-shadow:0 24px 50px rgba(0,0,0,.25)}
+.frame.r{aspect-ratio:9/16}.frame.c{aspect-ratio:4/5}.frame.pn{aspect-ratio:2/3}
+.frame::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-90px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 70%,transparent),transparent 65%)}
+.frame::after{content:"";position:absolute;width:220px;height:220px;left:-80px;bottom:-80px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--s) 55%,transparent),transparent 65%)}
+.beat{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:var(--fh);font-size:27px;line-height:1.15;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .45s,transform .45s}
+.beat.on{opacity:1;transform:none}.beat.h{font-size:32px}
+.frame .tag2{position:absolute;z-index:2;left:16px;top:14px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.8}
+.frame .bars{position:absolute;z-index:2;left:12px;right:12px;top:8px;display:flex;gap:4px}.frame .bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--on) 30%,transparent);overflow:hidden}.frame .bars i b{display:block;height:100%;width:0;background:var(--on)}
+.frame .bars i.done b{width:100%}.frame .bars i.now b{animation:grow 1.8s linear forwards}@keyframes grow{to{width:100%}}
+.slides{position:absolute;inset:0;z-index:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:30px 26px;font-family:var(--fh);font-size:25px;line-height:1.2;position:relative}
+.slide:nth-child(even){background:var(--bg);color:var(--p)}.slide .sn{position:absolute;right:16px;bottom:14px;font-family:var(--fb);font-size:11px;opacity:.6}
+.slide:first-child{font-size:31px}.frame .dots2{position:absolute;z-index:2;bottom:12px;left:0;right:0;display:flex;gap:5px;justify-content:center}.frame .dots2 i{width:6px;height:6px;border-radius:6px;background:currentColor;opacity:.35}.frame .dots2 i.on{opacity:1;width:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--p) 10%,#fff);color:var(--p)}
+.osl{display:grid;gap:6px}.osl div{display:flex;gap:12px;align-items:baseline;background:#fff;border-radius:12px;padding:9px 12px}.osl i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a);flex:none;width:56px}
+.cd .os{font-size:12px;opacity:.6;line-height:1.35}
+@media(max-width:760px){.pv{grid-template-columns:1fr}.frame{max-width:280px;margin:0 auto}}
 footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity:.6}
 
 @media(max-width:900px){
@@ -210,7 +249,9 @@ const ring = (pc) => { const r = 30, C = 2 * Math.PI * r; return `<div class="ri
 function confetti() { const box = document.createElement('div'); box.className = 'confetti'; const cs = getComputedStyle(document.body); const cols = ['--p', '--a', '--s'].map((v) => cs.getPropertyValue(v));
   for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 3]; p.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px'); p.style.animationDelay = Math.random() * .5 + 's'; box.appendChild(p); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2800); }
-const P = B.product || {}, BP = B.blueprint || {}, BR = B.brand || {}, SA = B.sales || {}, app = '/b/' + T + '/app/';
+const P = B.product || {}, BP = B.blueprint || {}, BR = B.brand || {}, SA = B.sales || {}, CP = B.content_plan || [], app = '/b/' + T + '/app/';
+const PIL = (BP.pillars || []).map((p) => p.title), pcol = (t) => ['var(--p)', 'var(--a)', 'var(--s)'][Math.max(0, PIL.indexOf(t)) % 3];
+const POSTS = CP.length ? CP : (BR.post_ideas || []);
 const initials = (n) => String(n || '').split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const icon = { lesson: '📖', checklist: '✅', quiz: '✨', planner: '🗓️', tracker: '📈', calculator: '🧮', reference: '🔎' };
 
@@ -224,7 +265,7 @@ $('#floaters').innerHTML = `<div class="chip-f cf1">Your product<b>${esc(P.title
 // sections
 const SEC = [
  ['plan', 'Your plan', planHtml], ['product', 'Your product', productHtml], ['brand', 'Brand kit', brandHtml],
- ['sales', 'Sales page', salesHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml]];
+ ['sales', 'Sales page', salesHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml]];
 $('#tabs').innerHTML = SEC.map(([id, t]) => `<button data-t="${id}">${t}</button>`).join('');
 $('#main').innerHTML = SEC.map(([id, t, f]) => `<section class="panel" id="p-${id}">${f()}</section>`).join('');
 function show(id, scroll) { if (!SEC.some((s) => s[0] === id)) id = 'plan'; $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === id)); $$('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + id));
@@ -267,7 +308,7 @@ function brandHtml() {
     <div class="sa"><div class="y"><small>Sounds like</small>${(BR.say || []).map((x) => `<p>“${esc(x)}”</p>`).join('')}</div><div class="n"><small>Never</small>${(BR.avoid || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div></div></div>
    <div class="bx c2 rv" style="background:transparent;padding:0"><div class="ig cb"><button class="cpy" data-copy="${esc(BR.bio)}">Copy bio</button><div class="top"><div class="av"><i>${esc(initials(B.name))}</i></div><div class="st"><span><b>0</b>posts</span><span><b>0</b>followers</span><span><b>1</b>product</span></div></div>
     <div class="bio"><b>${esc(B.name)}</b><br>${esc(BR.bio)}</div><div class="lnk">🔗 your shop link</div></div></div>
-   <div class="bx c4 rv"><h3>Your first ${(BR.post_ideas || []).length} posts</h3><div class="posts">${(BR.post_ideas || []).map((p, i) => `<button class="post p${i % 4}" data-post="${i}"><small>${esc(p.format || 'Post')}</small><b>${esc(p.hook)}</b><span class="go">Caption →</span></button>`).join('')}</div></div>
+   <div class="bx c4 rv"><h3>Your first posts</h3><div class="posts">${POSTS.slice(0, 10).map((p, i) => `<button class="post p${i % 4}" data-post="${i}"><small>${esc(p.format || 'Post')}</small><b>${esc(p.hook)}</b><span class="go">Caption →</span></button>`).join('')}</div>${CP.length ? `<button class="btn gh" style="margin-top:6px" onclick="show('posts',true);history.replaceState(null,'','#posts')">See all 30 days →</button>` : ''}</div>
   </div>`;
 }
 function salesHtml() {
@@ -279,7 +320,19 @@ function salesHtml() {
     <div class="sp-b"><div class="sp-card cb" style="grid-column:1/-1"><button class="cpy" data-copy="${esc(SA.intro)}">Copy</button><p style="font-size:18px">${inl(SA.intro)}</p></div>
      <div class="sp-card cb"><button class="cpy" data-copy="${esc((SA.bullets || []).join('\n'))}">Copy</button><h4>What's inside</h4><ul class="ticks">${(SA.bullets || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
      <div class="sp-card cb"><button class="cpy" data-copy="${esc((SA.who_for || []).join('\n'))}">Copy</button><h4>Made for you if</h4><ul class="ticks">${(SA.who_for || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
-     <div class="sp-card faq" style="grid-column:1/-1"><h4>Questions</h4>${(SA.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></div></div>`;
+     <div class="sp-card faq" style="grid-column:1/-1"><h4>Questions</h4>${(SA.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></div></div>
+  ${(B.emails || []).length ? `<div class="sh" style="margin-top:56px"><div><span class="eyebrow">After they buy</span><h2>Three welcome emails</h2></div><p>Set these to send on day 0, day 2 and day 5. Tap one to open it.</p></div>
+  ${B.emails.map((e, i) => `<details class="mail rv" ${i ? '' : 'open'}><summary><span class="av2">${esc(initials(B.name))}</span><span class="ms"><b>${esc(e.subject)}</b><span>${esc(e.preview)}</span></span><span class="chip-d" style="font-size:12px;opacity:.6">Day ${[0, 2, 5][i] ?? i}</span></summary><div class="mb"><pre>${esc(e.body)}</pre><button class="btn" data-copy="${esc('Subject: ' + e.subject + '\n\n' + e.body)}">Copy email</button></div></details>`).join('')}` : ''}`;
+}
+function postsHtml() {
+  if (!CP.length) return '<p>Your content plan is on its way.</p>';
+  const fm = [...new Set(CP.map((c) => c.format))];
+  let cells = ''; CP.slice().sort((a, b) => a.day - b.day).forEach((c, i) => { if (i % 7 === 0) cells += `<div class="wk">Week ${i / 7 + 1}</div>`;
+    cells += `<button class="cd rv" data-cp="${CP.indexOf(c)}" data-f="${esc(c.format)}" data-p="${esc(c.pillar)}"><span class="dn">${esc(c.day)}</span><span class="fm f-${esc(c.format)}">${esc(c.format)}</span><b>${esc(c.hook)}</b><span class="pl"><i style="background:${pcol(c.pillar)}"></i>${esc(c.pillar)}</span></button>`; });
+  return `<div class="sh"><div><span class="eyebrow">Content plan</span><h2>30 days of posts</h2></div><p>Every post written. Tap a day for what to show and the caption, then mark it posted.</p></div>
+  <div class="prow" id="cprog"></div>
+  <div class="filt"><button class="on" data-fl="">All</button>${fm.map((f) => `<button data-fl="f:${esc(f)}">${esc(f === 'Story' ? 'Stories' : f + 's')}</button>`).join('')}${PIL.map((p) => `<button data-fl="p:${esc(p)}">${esc(p)}</button>`).join('')}</div>
+  <div class="cal">${cells}</div>`;
 }
 function setupHtml() {
   return `<div class="sh"><div><span class="eyebrow">Set it up</span><h2>Selling in an afternoon</h2></div><p>Tick each one off. It remembers on this device.</p></div><div class="prow" id="sprog"></div>
@@ -294,8 +347,8 @@ function launchHtml() {
 $$('.sw').forEach((b) => b.onclick = () => copy(b.dataset.hex, b.dataset.hex + ' copied'));
 $$('[data-copy]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); copy(b.dataset.copy); });
 const cpAll = $('#cpAll'); if (cpAll) cpAll.onclick = () => copy(window.__full, 'Whole page copied');
-$$('.post').forEach((b) => b.onclick = () => { const p = BR.post_ideas[+b.dataset.post]; $('#sheetIn').innerHTML = `<span class="eyebrow">${esc(p.format || 'Post')}</span><h3>${esc(p.hook)}</h3><pre>${esc(p.caption || '')}</pre><div style="display:flex;gap:10px"><button class="btn" id="cpc">Copy caption</button><button class="btn gh" id="cls">Close</button></div>`; $('#sheet').classList.add('on'); $('#cpc').onclick = () => copy(p.hook + '\n\n' + (p.caption || ''), 'Caption copied'); $('#cls').onclick = () => $('#sheet').classList.remove('on'); });
-$('#sheet').onclick = (e) => { if (e.target.id === 'sheet') e.currentTarget.classList.remove('on'); };
+$$('.post').forEach((b) => b.onclick = () => { if (CP.length) { const t = $(`.cd[data-cp="${b.dataset.post}"]`); if (t) return t.click(); } const p = POSTS[+b.dataset.post]; $('#sheetIn').classList.remove('wide'); $('#sheetIn').innerHTML = `<span class="eyebrow">${esc(p.format || 'Post')}</span><h3>${esc(p.hook)}</h3><pre>${esc(p.caption || '')}</pre><div style="display:flex;gap:10px"><button class="btn" id="cpc">Copy caption</button><button class="btn gh" id="cls">Close</button></div>`; $('#sheet').classList.add('on'); $('#cpc').onclick = () => copy(p.hook + '\n\n' + (p.caption || ''), 'Caption copied'); $('#cls').onclick = () => $('#sheet').classList.remove('on'); });
+$('#sheet').onclick = (e) => { if (e.target.id === 'sheet') { e.currentTarget.classList.remove('on'); clearTimeout(beatT); } };
 S.s = S.s || {}; S.d = S.d || {};
 function paintSteps(cheer) { const n = (B.setup || []).length, d = Object.values(S.s).filter(Boolean).length; $$('.step').forEach((b) => b.classList.toggle('done', !!S.s[b.dataset.step]));
   $('#sprog').innerHTML = ring(n ? d / n * 100 : 0) + `<div><h3>${d === n ? "You're open for business" : d + ' of ' + n + ' done'}</h3><p>${d === n ? 'Go and make your first sale.' : 'Next: ' + esc((B.setup.find((_, i) => !S.s[i]) || {}).title)}</p></div>`; if (cheer && d === n) confetti(); }
@@ -304,7 +357,38 @@ function paintDays(cheer) { const n = (B.launch_plan || []).length, d = Object.v
   $('#lprog').innerHTML = ring(n ? d / n * 100 : 0) + `<div><h3>${d === n ? 'Launched' : d ? 'Day ' + (first + 1) + ' is up next' : 'Start with day 1'}</h3><p>${d === n ? 'Fourteen days, done.' : esc((B.launch_plan[first] || {}).title)}</p></div>`; if (cheer && d === n) confetti(); }
 $$('.step').forEach((b) => b.onclick = () => { S.s[b.dataset.step] = !S.s[b.dataset.step]; save(); paintSteps(S.s[b.dataset.step]); });
 $$('.day').forEach((b) => b.onclick = () => { S.d[b.dataset.day] = !S.d[b.dataset.day]; save(); paintDays(S.d[b.dataset.day]); });
-paintSteps(); paintDays();
+S.c = S.c || {};
+function paintPosts(cheer) { if (!CP.length) return; const n = CP.length, d = Object.values(S.c).filter(Boolean).length; const order = CP.map((c, i) => [c.day, i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); const first = order.find((i) => !S.c[i]);
+  $$('.cd').forEach((b) => { b.classList.toggle('done', !!S.c[b.dataset.cp]); b.classList.toggle('today', +b.dataset.cp === first); });
+  $('#cprog').innerHTML = ring(n ? d / n * 100 : 0) + `<div><h3>${d === n ? 'Thirty posts. Done.' : d ? d + ' posted' : 'Day 1 is ready to go'}</h3><p>${first != null ? 'Up next: ' + esc(CP[first].hook) : 'Time to look at what worked.'}</p></div>`; if (cheer && d === n) confetti(); }
+let beatT = null;
+function preview(c) {
+  const lines = c.on_screen && c.on_screen.length ? c.on_screen : [c.hook];
+  if (c.format === 'Carousel') return `<div class="frame c"><div class="slides">${lines.map((l, i) => `<div class="slide">${esc(l)}<span class="sn">${i + 1}/${lines.length}</span></div>`).join('')}</div><div class="dots2">${lines.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div><p style="text-align:center;font-size:13px;opacity:.6;margin-top:8px">Swipe the slides</p>`;
+  const cls = c.format === 'Pin' ? 'pn' : 'r';
+  return `<div class="frame ${cls}"><div class="bars">${lines.map(() => '<i><b></b></i>').join('')}</div><span class="tag2" style="top:22px">${esc(c.format)}</span>${lines.map((l, i) => `<div class="beat ${i ? '' : 'h'}">${esc(l)}</div>`).join('')}</div><p style="text-align:center;font-size:13px;opacity:.6;margin-top:8px">Text on screen, beat by beat</p>`;
+}
+function playBeats() {
+  clearTimeout(beatT); const bs = $$('#sheetIn .beat'), bars = $$('#sheetIn .bars i'); if (!bs.length) return; let k = 0;
+  const step = () => { bs.forEach((b, j) => b.classList.toggle('on', j === k)); bars.forEach((b, j) => { b.className = j < k ? 'done' : j === k ? 'now' : ''; }); k = (k + 1) % bs.length; beatT = setTimeout(step, k === 0 ? 2600 : 1800); };
+  step();
+}
+$$('.cd').forEach((b) => b.onclick = () => { const i = +b.dataset.cp, c = CP[i], tags = (c.hashtags || []).join(' ');
+  $('#sheetIn').classList.add('wide');
+  $('#sheetIn').innerHTML = `<div class="pv"><div>${preview(c)}</div><div><span class="fm f-${esc(c.format)}">${esc(c.format)}</span> <span style="font-size:13px;opacity:.7;margin-left:6px">Day ${esc(c.day)} · ${esc(c.pillar)}</span><h3>${esc(c.hook)}</h3>
+   <span class="lbl">Text on screen</span><div class="osl">${(c.on_screen || []).map((l, k) => `<div><i>${c.format === 'Carousel' ? 'Slide ' : 'Beat '}${k + 1}</i>${esc(l)}</div>`).join('')}</div>
+   <span class="lbl">What to film or show</span><div class="showbox">${esc(c.show)}</div>
+   <span class="lbl">Caption</span><pre>${esc(c.caption)}</pre>
+   <span class="lbl">Hashtags</span><div class="tags">${(c.hashtags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="cpc">Copy caption and hashtags</button><button class="btn gh" id="cpt">Copy text on screen</button><button class="btn gh" id="mk">${S.c[i] ? 'Mark as not posted' : 'Mark as posted'}</button><button class="btn gh" id="cls">Close</button></div></div></div>`;
+  $('#sheet').classList.add('on'); $('#sheetIn').scrollTop = 0; playBeats();
+  const sl = $('#sheetIn .slides'); if (sl) sl.onscroll = () => { const k = Math.round(sl.scrollLeft / sl.clientWidth); $$('#sheetIn .dots2 i').forEach((d, j) => d.classList.toggle('on', j === k)); };
+  const close = () => { $('#sheet').classList.remove('on'); clearTimeout(beatT); };
+  $('#cpc').onclick = () => copy(c.caption + '\n\n' + tags, 'Caption and hashtags copied'); $('#cpt').onclick = () => copy((c.on_screen || []).join('\n'), 'Text on screen copied'); $('#cls').onclick = close;
+  $('#mk').onclick = () => { S.c[i] = !S.c[i]; save(); paintPosts(S.c[i]); close(); toast(S.c[i] ? 'Nice. Day ' + c.day + ' posted.' : 'Unmarked'); }; });
+$$('.filt button').forEach((b) => b.onclick = () => { $$('.filt button').forEach((x) => x.classList.toggle('on', x === b)); const [k, v] = (b.dataset.fl || ':').split(/:(.*)/s);
+  $$('.cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : c.dataset.p !== v))); $$('.cal .wk').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
+paintSteps(); paintDays(); paintPosts();
 // load the second phone only when the product tab opens
 $$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if (b.dataset.t === 'product' && !f.src) f.src = f.dataset.src; })));
 show(location.hash.slice(1), false);

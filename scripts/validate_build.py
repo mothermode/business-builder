@@ -78,11 +78,24 @@ def check(b):
     br = b.get("brand") or {}
     for k in ("words", "say", "avoid", "bio"):
         need(br.get(k), f"brand.{k} missing")
-    ideas = br.get("post_ideas") or []
-    need(len(ideas) >= 10 and all(isinstance(x, dict) and x.get("hook") and x.get("caption") for x in ideas), "brand.post_ideas needs 10+ {format, hook, caption}")
-    for i, x in enumerate(ideas):
-        if isinstance(x, dict):
-            need(words(x.get("hook")) <= 9, f"brand.post_ideas[{i}].hook is over 9 words")
+    cp = b.get("content_plan") or []
+    need(sorted(int(x.get("day", 0)) for x in cp if str(x.get("day", "")).isdigit()) == list(range(1, 31)), "content_plan needs days 1 to 30, one each")
+    pillars = {p.get("title") for p in (b.get("blueprint") or {}).get("pillars") or [] if isinstance(p, dict)}
+    for i, x in enumerate(cp):
+        os_ = x.get("on_screen") or []
+        need(2 <= len(os_) <= 8 and all(words(l) <= 12 for l in os_), f"content_plan[{i}].on_screen needs 2 to 8 lines of 12 words or fewer")
+        need(os_ and os_[0].strip().lower() == str(x.get("hook", "")).strip().lower(), f"content_plan[{i}].on_screen must open with the hook")
+        tags = x.get("hashtags") or []
+        need(len(tags) == 5 and all(re.fullmatch(r"#[a-z0-9]+", t) for t in tags), f"content_plan[{i}].hashtags needs exactly 5 lowercase niche hashtags")
+        for k in ("format", "pillar", "hook", "show", "caption"):
+            need(x.get(k), f"content_plan[{i}].{k} missing")
+        need(x.get("format") in ("Reel", "Carousel", "Story", "Pin"), f"content_plan[{i}].format must be Reel, Carousel, Story or Pin")
+        need(x.get("pillar") in pillars, f"content_plan[{i}].pillar must be one of the blueprint pillar titles")
+        need(words(x.get("hook")) <= 10, f"content_plan[{i}].hook is over 10 words")
+        need(words(x.get("show")) <= 28, f"content_plan[{i}].show is over 28 words")
+        need(words(x.get("caption")) <= 120, f"content_plan[{i}].caption is over 120 words")
+    em = b.get("emails") or []
+    need(len(em) == 3 and all(e.get("subject") and e.get("preview") and e.get("body") for e in em), "emails needs 3 {subject, preview, body}")
     s = b.get("sales") or {}
     for k in ("headline", "subheadline", "intro", "cta", "price_aud"):
         need(s.get(k), f"sales.{k} missing")
@@ -99,10 +112,10 @@ def check(b):
     for k, n in LIMITS.items():
         need(words(get(b, k)) <= n, f"{k} is over {n} words")
     for path, t in texts(b):
-        if words(t) > 60 and "caption" not in path:
+        if words(t) > 60 and not any(k in path for k in (".caption", "emails[")):
             errs.append(f"wall of text at {path} ({words(t)} words)")
         for rx, why in BANNED:
-            if why.startswith("we/us") and any(k in path for k in (".caption", ".say", "post_ideas", ".options", ".questions")):
+            if why.startswith("we/us") and any(k in path for k in (".caption", ".say", "content_plan", "emails[", ".options", ".questions")):
                 continue
             m = re.search(rx, t, re.I | re.M)
             if m:

@@ -53,7 +53,13 @@ blueprint: {
   month_one[4 to 6]: short actions
   watch[3]: {metric, why}
 }
-brand: {words[3], say[3] (lines in her voice), avoid[3], bio (<=22), post_ideas[12]: {format Carousel|Reel|Story, hook (<=9), caption}}
+brand: {words[3], say[3] (lines in her voice), avoid[3], bio (<=22)}
+content_plan[30]: {day 1..30, format Reel|Carousel|Story|Pin, pillar (one of the 3 pillar titles),
+  hook (<=10, same as on_screen[0]), on_screen[2 to 8] (text on screen: reel beats or carousel slides, <=12 words each),
+  show (<=28: what to film or show, faceless unless the quiz says she's happy on camera), caption (<=120, ends with a soft CTA),
+  hashtags[5] (lowercase, niche to her audience, no generic tags like #love or #instagood)}
+  Mix: roughly 12 reels, 10 carousels, 5 stories, 3 pins. Rotate the three pillars. Numbers in posts must match the product.
+emails[3]: {subject, preview, body}   welcome emails for her buyers, sent day 0, 2 and 5, signed with her first name
 sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud}
 setup[4 to 6]: {title, body (<=40)}
 launch_plan[14]: {day, title, body (<=22)}
