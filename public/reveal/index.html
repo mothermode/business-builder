@@ -100,7 +100,7 @@ function stepHtml(q) {
   } else {
     body = `<input type="text" id="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
       <input type="email" id="email" autocomplete="email" placeholder="Email address" maxlength="200">
-      <label class="consent"><input type="checkbox" id="consent"><span>Send me my reveal and Launchwell emails. Unsubscribe any time.</span></label>`;
+      <label class="consent"><input type="checkbox" id="consent"><span>Send me my reveal and Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></span></label>`;
   }
   return `<div class="step" data-id="${q.id}"><h1 class="q-title">${esc(q.title)}</h1><p class="q-hint">${esc(q.hint)}</p>${body}</div>`;
 }
