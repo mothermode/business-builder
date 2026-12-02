@@ -29,6 +29,7 @@
   </div>
 </main>
 <script>
+if (location.search.includes("session_id=")) location.replace("/studio" + location.search);
 const box = document.getElementById("box");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sid = new URLSearchParams(location.search).get("session_id") || "";

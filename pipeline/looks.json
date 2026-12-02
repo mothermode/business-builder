@@ -1,0 +1,38 @@
+{
+  "fonts": {
+    "fraunces": {"family": "Fraunces", "files": [["fraunces-latin-600-normal.woff2", 600]], "fallback": "Georgia,serif"},
+    "cormorant": {"family": "Cormorant Garamond", "files": [["cormorant-garamond-latin-600-normal.woff2", 600]], "fallback": "Georgia,serif"},
+    "bricolage": {"family": "Bricolage Grotesque", "files": [["bricolage-grotesque-latin-700-normal.woff2", 700]], "fallback": "system-ui,sans-serif"},
+    "dmserif": {"family": "DM Serif Display", "files": [["dm-serif-display-latin-400-normal.woff2", 400]], "fallback": "Georgia,serif"},
+    "baskerville": {"family": "Libre Baskerville", "files": [["libre-baskerville-latin-400-normal.woff2", 400], ["libre-baskerville-latin-700-normal.woff2", 700]], "fallback": "Georgia,serif"},
+    "lora": {"family": "Lora", "files": [["Lora-latin.woff", "100 900"]], "fallback": "Georgia,serif"},
+    "manrope": {"family": "Manrope", "files": [["manrope-latin-400-normal.woff2", 400], ["manrope-latin-700-normal.woff2", 700]], "fallback": "system-ui,sans-serif"},
+    "nunito": {"family": "Nunito", "files": [["nunito-latin-400-normal.woff2", 400], ["nunito-latin-700-normal.woff2", 700]], "fallback": "system-ui,sans-serif"},
+    "outfit": {"family": "Outfit", "files": [["outfit-latin-400-normal.woff2", 400], ["outfit-latin-600-normal.woff2", 600]], "fallback": "system-ui,sans-serif"},
+    "dmsans": {"family": "DM Sans", "files": [["DMSans-latin.woff", "100 900"]], "fallback": "system-ui,sans-serif"}
+  },
+  "looks": [
+    {"id": "sage-clay", "name": "Sage and Clay", "mood": "Earthy, calm and grounded", "heading": "fraunces", "body": "manrope",
+     "colors": {"primary": "#2F4A3A", "secondary": "#8FA596", "background": "#F4F0E8", "accent": "#B8613F", "text": "#24302A"}},
+    {"id": "blush-studio", "name": "Blush Studio", "mood": "Soft, pretty and gentle", "heading": "cormorant", "body": "nunito",
+     "colors": {"primary": "#7A3B4E", "secondary": "#D9A7B0", "background": "#FBF3F1", "accent": "#B9774C", "text": "#3A2329"}},
+    {"id": "citrus-pop", "name": "Citrus Pop", "mood": "Bright, bold and fun", "heading": "bricolage", "body": "outfit",
+     "colors": {"primary": "#B83A1B", "secondary": "#F2B83A", "background": "#FFF8EC", "accent": "#2A6F6B", "text": "#2B1D14"}},
+    {"id": "coastal", "name": "Coastal Calm", "mood": "Fresh, airy and easy", "heading": "dmserif", "body": "manrope",
+     "colors": {"primary": "#1F5C6B", "secondary": "#9CC5C9", "background": "#F2F7F6", "accent": "#C98A3A", "text": "#17323A"}},
+    {"id": "navy-gold", "name": "Navy and Gold", "mood": "Polished, expert and premium", "heading": "baskerville", "body": "outfit",
+     "colors": {"primary": "#1E2340", "secondary": "#B9A27A", "background": "#F7F4EE", "accent": "#8E6B2E", "text": "#1E2340"}},
+    {"id": "garden-party", "name": "Garden Party", "mood": "Warm, cheerful and friendly", "heading": "fraunces", "body": "nunito",
+     "colors": {"primary": "#46632B", "secondary": "#C9D6A3", "background": "#FBFAF2", "accent": "#C2557A", "text": "#26301C"}},
+    {"id": "modern-mono", "name": "Modern Mono", "mood": "Clean, sharp and modern", "heading": "bricolage", "body": "manrope",
+     "colors": {"primary": "#141414", "secondary": "#BDBDBD", "background": "#FFFFFF", "accent": "#D9472B", "text": "#141414"}},
+    {"id": "lavender", "name": "Lavender Haze", "mood": "Dreamy, creative and modern", "heading": "dmserif", "body": "outfit",
+     "colors": {"primary": "#55468A", "secondary": "#C8BFE7", "background": "#F8F6FC", "accent": "#B8527F", "text": "#2A2440"}}
+  ],
+  "templates": [
+    {"id": "classic", "name": "Classic", "about": "Clean cards and a numbered step list. Calm and easy to follow."},
+    {"id": "bold", "name": "Bold", "about": "Big colour blocks, chunky tiles and strong headings. Feels like an app."},
+    {"id": "soft", "name": "Soft", "about": "Rounded, centred and roomy. Gentle and welcoming."},
+    {"id": "editorial", "name": "Editorial", "about": "Magazine style with big numbers, fine lines and no boxes."}
+  ]
+}

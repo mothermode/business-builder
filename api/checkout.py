@@ -26,7 +26,7 @@ def run(body, host):
         "line_items[0][price_data][unit_amount]": str(BUILD_PRICE_CENTS),
         "line_items[0][price_data][product_data][name]": BUILD_NAME,
         "line_items[0][price_data][product_data][description]": "Personalised business blueprint, brand kit, first product, sales copy, setup steps and launch plan.",
-        "success_url": base + "/welcome?session_id={CHECKOUT_SESSION_ID}",
+        "success_url": base + "/studio?session_id={CHECKOUT_SESSION_ID}",
         "cancel_url": base + "/checkout" + (f"?lead={lead}" if lead else ""),
         "billing_address_collection": "auto",
         "custom_text[submit][message]": NO_REFUND_LINE,

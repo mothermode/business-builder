@@ -22,7 +22,7 @@
     },
     "api/interactive.py": {
       "maxDuration": 30,
-      "includeFiles": "{engine/**,fonts/web/**}"
+      "includeFiles": "{engine/**,fonts/web/**,pipeline/looks.json}"
     },
     "api/checkout.py": {
       "maxDuration": 30,
@@ -31,6 +31,36 @@
     "api/order.py": {
       "maxDuration": 30,
       "includeFiles": "lib/**"
+    },
+    "api/studio.py": {
+      "maxDuration": 300,
+      "includeFiles": "{pipeline/**,engine/**,fonts/web/**,lib/**,api/generate.py,api/order.py}"
+    },
+    "api/delivery.py": {
+      "maxDuration": 30,
+      "includeFiles": "{engine/**,fonts/web/**,pipeline/looks.json,lib/**}"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/b/:t/app",
+      "destination": "/api/delivery?t=:t&f=app"
+    },
+    {
+      "source": "/b/:t/app/",
+      "destination": "/api/delivery?t=:t&f=app"
+    },
+    {
+      "source": "/b/:t/app/:f",
+      "destination": "/api/delivery?t=:t&f=:f"
+    },
+    {
+      "source": "/b/:t/download",
+      "destination": "/api/delivery?t=:t&f=download"
+    },
+    {
+      "source": "/b/:t",
+      "destination": "/api/delivery?t=:t"
+    }
+  ]
 }

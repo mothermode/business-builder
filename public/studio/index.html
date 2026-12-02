@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your build studio | Launchwell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gilda+Display&family=Fraunces:wght@600&family=Cormorant+Garamond:wght@600&family=Bricolage+Grotesque:wght@700&family=DM+Serif+Display&family=Libre+Baskerville:wght@400&family=Manrope:wght@400&family=Nunito:wght@400&family=Outfit:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/launchwell.css">
+<style>
+.studio { padding: 40px 0 120px; }
+.steps { display: flex; gap: 6px; margin: 0 0 28px; }
+.steps i { flex: 1; height: 4px; border-radius: 4px; background: var(--cobalt-tint); }
+.steps i.on { background: var(--cobalt); }
+.sh { margin: 0 0 6px; font-size: clamp(30px, 4.4vw, 44px); }
+.sub { color: var(--cobalt-soft); margin: 0 0 24px; }
+.choices { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: 0 0 18px; }
+.ch { text-align: left; font: inherit; color: inherit; background: var(--white); border: 2px solid transparent; border-radius: 18px; padding: 18px; cursor: pointer; box-shadow: 0 1px 0 var(--line); display: flex; flex-direction: column; gap: 6px; }
+.ch:hover { border-color: var(--cobalt-tint); }
+.ch.sel { border-color: var(--cobalt); box-shadow: 0 8px 24px rgba(31,58,138,.12); }
+.ch .t { font-family: var(--serif); font-size: 22px; line-height: 1.15; }
+.ch .s { font-size: 15px; color: var(--cobalt-soft); }
+.ch .k { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--cobalt-soft); }
+.sw { display: flex; gap: 0; border-radius: 10px; overflow: hidden; height: 46px; margin: 4px 0 6px; }
+.sw b { flex: 1; }
+.aa { font-size: 30px; line-height: 1.1; }
+.frame { width: 100%; height: 420px; border: 0; border-radius: 14px; background: #fff; pointer-events: none; }
+.frame.big { height: 640px; pointer-events: auto; max-width: 390px; display: block; margin: 0 auto; box-shadow: 0 20px 50px rgba(31,58,138,.18); border-radius: 28px; }
+.own { background: var(--white); border-radius: 18px; padding: 18px; margin: 0 0 18px; }
+.own label { display: block; font-weight: 600; margin: 0 0 6px; }
+.own input, .own textarea, .sec input { width: 100%; font: inherit; color: var(--cobalt); background: var(--champagne); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+.own textarea { min-height: 84px; }
+.sec { display: flex; gap: 10px; align-items: center; background: var(--white); border-radius: 14px; padding: 10px 12px; margin: 0 0 8px; }
+.sec.off { opacity: .45; }
+.sec input[type=checkbox] { width: 20px; height: 20px; flex: none; accent-color: var(--cobalt); }
+.sec input[type=text] { flex: 1; background: transparent; border: 0; padding: 6px; }
+.sec .ty { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt-soft); flex: none; }
+.sec button { background: none; border: 0; font: inherit; font-size: 18px; color: var(--cobalt); cursor: pointer; padding: 4px 6px; }
+.nav-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
+.ghost { background: transparent; color: var(--cobalt); border: 1px solid var(--line); }
+.ghost:hover { background: var(--white); }
+.summary { background: var(--white); border-radius: 18px; padding: 18px 20px; margin: 22px 0; }
+.summary div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.summary div:last-child { border: 0; }
+.summary span { color: var(--cobalt-soft); }
+.err { color: #b3261e; min-height: 22px; margin: 10px 0 0; }
+.wait { text-align: center; padding: 60px 0; }
+.spin { width: 42px; height: 42px; border: 3px solid var(--cobalt-tint); border-top-color: var(--cobalt); border-radius: 50%; margin: 0 auto 18px; animation: r 1s linear infinite; }
+@keyframes r { to { transform: rotate(360deg); } }
+.linkish { background: none; border: 0; font: inherit; color: var(--cobalt); text-decoration: underline; cursor: pointer; padding: 0; }
+.agree { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; margin: 18px 0 0; cursor: pointer; }
+.agree input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--cobalt); flex: none; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="wordmark" href="/">Launchwell</a><span class="eyebrow" style="margin:0">Build studio</span></div></header>
+<main class="studio"><div class="narrow" id="app"><div class="wait"><div class="spin"></div><p>Opening your studio</p></div></div></main>
+<script>
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sid = new URLSearchParams(location.search).get("session_id") || "";
+const FONTS = { fraunces: "Fraunces", cormorant: "Cormorant Garamond", bricolage: "Bricolage Grotesque", dmserif: "DM Serif Display", baskerville: "Libre Baskerville", manrope: "Manrope", nunito: "Nunito", outfit: "Outfit" };
+const TITLES = ["Your business", "Your look", "Your first product", "Your layout", "Your sections", "Check and start"];
+let C = null, SG = null, step = 0, allLooks = false;
+let S = { direction: 0, name: "", tagline: "", look: null, template: null, product: null, topics: [], notes: "" };
+
+const api = (body) => fetch("/api/studio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sid, ...body }) })
+  .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; });
+const save = (done = false) => api({ action: "save", studio: S, done });
+
+function frame(look, template, opts = {}) {
+  const id = "f" + Math.random().toString(36).slice(2);
+  api({ action: "preview", look, template, title: opts.title || (S.product && S.product.title) || "Your product", subtitle: S.name ? "by " + S.name : "", topics: opts.topics || S.topics.filter((t) => !t.off) })
+    .then((j) => { const f = document.getElementById(id); if (f) f.srcdoc = j.html; }).catch(() => {});
+  return `<iframe class="frame ${opts.big ? "big" : ""}" id="${id}" title="Preview" loading="lazy"></iframe>`;
+}
+
+function bar() { return `<div class="steps">${TITLES.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`; }
+function navRow(nextLabel = "Next") {
+  return `<p class="err" id="err"></p><div class="nav-row">${step > 0 ? '<button class="btn ghost" id="back">Back</button>' : "<span></span>"}<button class="btn" id="next">${nextLabel} <span class="arr">&rarr;</span></button></div>`;
+}
+function wire(check) {
+  const b = document.getElementById("back"); if (b) b.onclick = () => { step--; render(); };
+  document.getElementById("next").onclick = () => {
+    const e = check ? check() : "";
+    if (e) { document.getElementById("err").textContent = e; return; }
+    step++; save().catch(() => {}); render(); scrollTo(0, 0);
+  };
+}
+function pick(sel, fn) { app.querySelectorAll(sel).forEach((el) => el.onclick = () => { fn(el.dataset.i, el); render(); }); }
+
+function render() {
+  const R = [business, look, product, layout, sections, review][step];
+  app.innerHTML = bar() + `<p class="eyebrow">Step ${step + 1} of 6</p><h1 class="sh">${TITLES[step]}</h1>` + R();
+  R.after && R.after();
+}
+
+function business() {
+  const ds = C.directions;
+  const names = SG.names.map((n, i) => `<button class="ch ${S.name === n.name ? "sel" : ""}" data-i="${i}" data-kind="name"><span class="t">${esc(n.name)}</span><span>${esc(n.line)}</span><span class="s">${esc(n.why)}</span></button>`).join("");
+  return `<p class="sub">This is the business your build is made for. Choose its name, or write your own.</p>
+    ${ds.length > 1 ? `<div class="choices">${ds.map((d, i) => `<button class="ch ${S.direction === i ? "sel" : ""}" data-i="${i}" data-kind="dir"><span class="k">${esc(d.angle)}</span><span class="t">${esc(d.business)}</span><span class="s">${esc(d.one_line)}</span></button>`).join("")}</div>` : ""}
+    <h3>Name</h3><div class="choices">${names}</div>
+    <div class="own"><label for="nm">Business name</label><input id="nm" maxlength="40" value="${esc(S.name)}" placeholder="Or type your own">
+    <label for="tg" style="margin-top:12px">Tagline</label><input id="tg" maxlength="90" value="${esc(S.tagline)}"></div>` + navRow();
+}
+business.after = () => {
+  app.querySelectorAll('[data-kind="name"]').forEach((el) => el.onclick = () => { const n = SG.names[el.dataset.i]; S.name = n.name; S.tagline = n.line; render(); });
+  app.querySelectorAll('[data-kind="dir"]').forEach((el) => el.onclick = () => {
+    const i = +el.dataset.i; if (i === S.direction) return;
+    if (!window.confirm("Switching business gives you a fresh set of suggestions for every step. Switch?")) return;
+    S.direction = i; S.name = ""; S.tagline = ""; S.product = null; S.topics = []; loadSuggestions();
+  });
+  document.getElementById("nm").oninput = (e) => S.name = e.target.value;
+  document.getElementById("tg").oninput = (e) => S.tagline = e.target.value;
+  wire(() => S.name.trim() ? "" : "Choose a name or type your own.");
+};
+
+function lookCard(l, why) {
+  const c = l.colors;
+  return `<button class="ch ${S.look === l.id ? "sel" : ""}" data-i="${l.id}" data-kind="look"><span class="k">${esc(l.mood)}</span>
+    <span class="sw"><b style="background:${c.primary}"></b><b style="background:${c.secondary}"></b><b style="background:${c.accent}"></b><b style="background:${c.background}"></b></span>
+    <span class="aa" style="font-family:'${FONTS[l.heading]}',serif;color:${c.primary}">${esc(S.name || l.name)}</span>
+    <span style="font-family:'${FONTS[l.body]}',sans-serif">${esc(l.name)}</span>${why ? `<span class="s">${esc(why)}</span>` : ""}</button>`;
+}
+function look() {
+  const byId = Object.fromEntries(C.looks.map((l) => [l.id, l]));
+  const list = allLooks ? C.looks.map((l) => [l, (SG.looks.find((x) => x.id === l.id) || {}).why]) : SG.looks.map((x) => [byId[x.id], x.why]);
+  return `<p class="sub">Your colours and fonts, used across your product, brand kit and posts.</p><div class="choices">${list.map(([l, w]) => lookCard(l, w)).join("")}</div>
+    ${allLooks ? "" : '<button class="linkish" id="more">See all eight looks</button>'}` + navRow();
+}
+look.after = () => {
+  app.querySelectorAll('[data-kind="look"]').forEach((el) => el.onclick = () => { S.look = el.dataset.i; render(); });
+  const m = document.getElementById("more"); if (m) m.onclick = () => { allLooks = true; render(); };
+  wire(() => S.look ? "" : "Choose a look.");
+};
+
+function product() {
+  const cards = SG.products.map((p, i) => `<button class="ch ${S.product && !S.product.own && S.product.title === p.title ? "sel" : ""}" data-i="${i}" data-kind="prod"><span class="k">${esc(p.format)}</span><span class="t">${esc(p.title)}</span><span>${esc(p.helps)}</span><span class="s">${esc(p.best_for)}</span></button>`).join("");
+  const own = S.product && S.product.own ? S.product : { title: "", helps: "" };
+  return `<p class="sub">The product you'll sell first. It's built as an interactive product that works on a phone, plus a printable version.</p>
+    <div class="choices">${cards}</div>
+    <div class="own"><label for="pt">Or describe your own</label><input id="pt" maxlength="70" placeholder="Product name" value="${esc(own.title)}">
+    <textarea id="ph" maxlength="300" placeholder="What does it help your buyer do?" style="margin-top:10px">${esc(own.helps)}</textarea></div>` + navRow();
+}
+product.after = () => {
+  app.querySelectorAll('[data-kind="prod"]').forEach((el) => el.onclick = () => {
+    const p = SG.products[el.dataset.i];
+    if (!S.product || S.product.title !== p.title) S.topics = p.outline.map((o) => ({ ...o }));
+    S.product = { title: p.title, format: p.format, helps: p.helps, own: false }; render();
+  });
+  const upd = () => {
+    const t = document.getElementById("pt").value, h = document.getElementById("ph").value;
+    if (t.trim()) { if (!S.product || !S.product.own) S.topics = S.topics.length ? S.topics : SG.products[0].outline.map((o) => ({ ...o })); S.product = { title: t, format: "guided workbook", helps: h, own: true }; }
+  };
+  document.getElementById("pt").oninput = upd; document.getElementById("ph").oninput = upd;
+  wire(() => S.product && S.product.title.trim() ? "" : "Choose a product or describe your own.");
+};
+
+function layout() {
+  const rec = SG.template;
+  return `<p class="sub">How your product is laid out on a phone, shown here in your look. Scroll inside each one to look around.</p>
+    <div class="choices">${C.templates.map((t) => `<button class="ch ${S.template === t.id ? "sel" : ""}" data-kind="tpl" data-i="${t.id}"><span class="k">${t.id === rec ? "Suggested for you" : "&nbsp;"}</span><span class="t">${esc(t.name)}</span><span class="s">${esc(t.about)}</span>${frame(S.look, t.id)}</button>`).join("")}</div>` + navRow();
+}
+layout.after = () => {
+  app.querySelectorAll('[data-kind="tpl"]').forEach((el) => el.onclick = () => { S.template = el.dataset.i; app.querySelectorAll('[data-kind="tpl"]').forEach((x) => x.classList.toggle("sel", x === el)); });
+  wire(() => S.template ? "" : "Choose a layout.");
+};
+
+function sections() {
+  const rows = S.topics.map((t, i) => `<div class="sec ${t.off ? "off" : ""}"><input type="checkbox" data-on="${i}" ${t.off ? "" : "checked"} aria-label="Include"><input type="text" data-tt="${i}" value="${esc(t.title)}" maxlength="70"><span class="ty">${esc(t.type)}</span><button data-up="${i}" aria-label="Move up">&uarr;</button><button data-dn="${i}" aria-label="Move down">&darr;</button></div>`).join("");
+  return `<p class="sub">What goes inside your product. Untick anything you don't want, rename sections, change the order or add your own.</p>${rows}
+    <div class="own"><label for="ns">Add a section</label><div style="display:flex;gap:10px"><input id="ns" maxlength="70" placeholder="Section name"><button class="btn" id="add" style="padding:10px 18px">Add</button></div></div>` + navRow();
+}
+sections.after = () => {
+  app.querySelectorAll("[data-on]").forEach((el) => el.onchange = () => { S.topics[el.dataset.on].off = !el.checked; render(); });
+  app.querySelectorAll("[data-tt]").forEach((el) => el.oninput = () => { S.topics[el.dataset.tt].title = el.value; });
+  const mv = (i, d) => { const j = i + d; if (j < 0 || j >= S.topics.length) return; [S.topics[i], S.topics[j]] = [S.topics[j], S.topics[i]]; render(); };
+  app.querySelectorAll("[data-up]").forEach((el) => el.onclick = () => mv(+el.dataset.up, -1));
+  app.querySelectorAll("[data-dn]").forEach((el) => el.onclick = () => mv(+el.dataset.dn, 1));
+  document.getElementById("add").onclick = () => { const v = document.getElementById("ns").value.trim(); if (v) { S.topics.push({ title: v, type: "lesson", about: "" }); render(); } };
+  wire(() => S.topics.filter((t) => !t.off && t.title.trim()).length >= 4 ? "" : "Keep at least four sections.");
+};
+
+function review() {
+  const l = C.looks.find((x) => x.id === S.look) || {}, t = C.templates.find((x) => x.id === S.template) || {};
+  return `<p class="sub">Here's your product's front page in your look and layout. Your real content is written in your build.</p>
+    ${frame(S.look, S.template, { big: true })}
+    <div class="summary"><div><span>Business</span><b>${esc(S.name)}</b></div><div><span>Look</span><b>${esc(l.name)}</b></div><div><span>Product</span><b>${esc(S.product.title)}</b></div><div><span>Layout</span><b>${esc(t.name)}</b></div><div><span>Sections</span><b>${S.topics.filter((x) => !x.off).length}</b></div></div>
+    <div class="own"><label for="nt">Anything else your build should know? (optional)</label><textarea id="nt" maxlength="800">${esc(S.notes)}</textarea></div>
+    <label class="agree"><input type="checkbox" id="ok"> <span>I'm happy with my choices. Once my build starts they're locked in.</span></label>` + navRow("Start my build");
+}
+review.after = () => {
+  document.getElementById("nt").oninput = (e) => S.notes = e.target.value;
+  document.getElementById("back").onclick = () => { step--; render(); };
+  document.getElementById("next").onclick = async () => {
+    const err = document.getElementById("err");
+    if (!document.getElementById("ok").checked) { err.textContent = "Tick the box to start your build."; return; }
+    err.textContent = "Starting your build...";
+    try {
+      await api({ action: "save", studio: { ...S, topics: S.topics.filter((x) => !x.off) }, done: true });
+      done();
+    } catch (e) { err.textContent = e.message; }
+  };
+};
+
+function done() {
+  app.innerHTML = `<div class="center"><p class="eyebrow">Your build has started</p><h1 class="sh">${C.first_name ? esc(C.first_name) + ", it's" : "It's"} underway</h1>
+    <p class="lead">Your business blueprint, brand kit, ${esc((S.product && S.product.title) || "first product")} and launch plan are being made from your choices.
+    Everything is checked before it's sent, including how your product looks on a phone.</p>
+    <p class="lead">It arrives by email within 6 hours. Questions? Email hello@launchwellco.com.</p></div>`;
+}
+
+function loadSuggestions() {
+  app.innerHTML = `<div class="wait"><div class="spin"></div><h3>Making your suggestions</h3><p class="sub">Names, looks, product ideas and sections made for your business. This takes about a minute.</p></div>`;
+  api({ action: "suggest", direction: S.direction }).then((j) => {
+    SG = j;
+    if (!S.template) S.template = SG.template;
+    step = 0; render();
+  }).catch((e) => { app.innerHTML = `<div class="wait"><h3>Your suggestions didn't load</h3><p class="sub">${esc(e.message)}</p><button class="btn" onclick="loadSuggestions()">Try again</button></div>`; });
+}
+
+fetch("/api/studio?session_id=" + encodeURIComponent(sid)).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; }).then((c) => {
+  C = c;
+  if (c.studio_done) { S = { ...S, ...(c.studio || {}) }; return done(); }
+  if (c.studio) S = { ...S, ...c.studio, product: c.studio.product && c.studio.product.title ? c.studio.product : null };
+  else S.direction = c.direction || 0;
+  if (c.suggestions && c.suggestions.direction === S.direction) { SG = c.suggestions; if (!S.template) S.template = SG.template; render(); }
+  else loadSuggestions();
+}).catch((e) => {
+  app.innerHTML = `<div class="wait"><h3>Your studio couldn't open</h3><p class="sub">${esc(e.message || "")} Use the link from your payment email, or email hello@launchwellco.com.</p></div>`;
+});
+</script>
+</body>
+</html>

@@ -27,5 +27,6 @@
   },
   "web_search_usd_per_call": 0.01,
   "notes": "Pricing from OpenAI's published rates, checked 29 Nov 2026. web_search per-call fee is an estimate pending confirmation; check the OpenAI usage dashboard for the true total.",
-  "preview_enabled": true
+  "preview_enabled": true,
+  "studio_enabled": false
 }

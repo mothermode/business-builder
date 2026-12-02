@@ -45,7 +45,8 @@ def contrast(a, b):
 
 
 def palette(doc):
-    c = {k: _hex((doc.get("colors") or {}).get(k), v) for k, v in DEFAULT_COLORS.items()}
+    base = {**DEFAULT_COLORS, **(look_for(doc).get("colors") or {})}
+    c = {k: _hex((doc.get("colors") or {}).get(k), v) for k, v in base.items()}
     # Text must read on the background; fall back to near-black if the brand pair is too weak.
     if contrast(c["text"], c["background"]) < 4.5:
         WARNINGS.append("text colour too light on background; using a darker text colour")
@@ -154,25 +155,43 @@ def png_icon(size, bg, fg):
 
 
 # ---------- page ----------
-def font_css():
-    def face(family, file, style):
-        p = WEB_FONTS / file
-        if not p.exists():
-            return ""
-        b64 = base64.b64encode(p.read_bytes()).decode()
-        return f"@font-face{{font-family:'{family}';src:url(data:font/woff;base64,{b64}) format('woff');font-weight:100 900;font-style:{style};font-display:swap}}"
-    return face("Lora", "Lora-latin.woff", "normal") + face("Lora", "Lora-Italic-latin.woff", "italic") + face("DM Sans", "DMSans-latin.woff", "normal")
+LOOKS = json.loads((ROOT / "pipeline" / "looks.json").read_text())
+LOOK_BY_ID = {l["id"]: l for l in LOOKS["looks"]}
+TEMPLATE_IDS = {t["id"] for t in LOOKS["templates"]}
+
+
+def look_for(doc):
+    """The buyer's chosen look (from the build studio), or the default editorial pairing."""
+    return LOOK_BY_ID.get(doc.get("look")) or {"heading": "lora", "body": "dmsans", "colors": {}}
+
+
+def font_css(look=None):
+    look = look or {"heading": "lora", "body": "dmsans"}
+    out = []
+    for key in dict.fromkeys([look["heading"], look["body"]]):
+        f = LOOKS["fonts"][key]
+        for file, weight in f["files"]:
+            pth = WEB_FONTS / file
+            if not pth.exists():
+                WARNINGS.append(f"font file missing: {file}")
+                continue
+            fmt = "woff2" if file.endswith("woff2") else "woff"
+            b64 = base64.b64encode(pth.read_bytes()).decode()
+            out.append(f"@font-face{{font-family:'{f['family']}';src:url(data:font/{fmt};base64,{b64}) format('{fmt}');font-weight:{weight};font-style:normal;font-display:swap}}")
+    fh, fb = LOOKS["fonts"][look["heading"]], LOOKS["fonts"][look["body"]]
+    out.append(f":root{{--fh:'{fh['family']}',{fh['fallback']};--fb:'{fb['family']}',{fb['fallback']}}}")
+    return "".join(out)
 
 
 CSS = """
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body.has-tip .app{padding-bottom:140px}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 'DM Sans',system-ui,-apple-system,sans-serif;min-height:100vh}
+body.has-tip .app{padding-bottom:140px}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--fb);min-height:100vh}
 .app{max-width:640px;margin:0 auto;padding:0 20px 64px}
 header.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 header.bar .t{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{background:none;border:0;color:var(--text);font:inherit;font-size:15px;padding:8px 4px;cursor:pointer;display:none}
 .back.on{display:inline-block}
-h1,h2,h3{font-family:'Lora',Georgia,serif;font-weight:600;color:var(--heading);line-height:1.18;margin:0 0 12px}
+h1,h2,h3{font-family:var(--fh);font-weight:600;color:var(--heading);line-height:1.18;margin:0 0 12px}
 h1{font-size:34px}h2{font-size:28px}h3{font-size:20px}
 p{margin:0 0 14px}.muted{color:var(--muted)}
 .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--accent-text);margin:24px 0 8px}
@@ -207,7 +226,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .grid-t{overflow-x:auto;margin:16px 0}.grid-t table{border-collapse:collapse;font-size:14px;min-width:100%}
 .grid-t th,.grid-t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}.grid-t th:first-child,.grid-t td:first-child{text-align:left;min-width:104px;position:sticky;left:0;background:var(--bg);z-index:1}.grid-t td,.grid-t th{padding:8px 4px}
 .grid-t input{width:22px;height:22px;accent-color:var(--primary)}
-.out{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.out b{font-family:'Lora',Georgia,serif;font-size:22px;color:var(--heading)}
+.out{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.out b{font-family:var(--fh);font-size:22px;color:var(--heading)}
 dl.ref dt{font-weight:600;margin-top:14px}dl.ref dd{margin:2px 0 0;color:var(--muted)}
 .tip{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:var(--text);color:var(--bg);border-radius:14px;padding:14px 16px;font-size:15px;display:flex;gap:12px;align-items:flex-start;max-width:616px;margin:0 auto}
 .tip button{background:none;border:0;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0 4px}
@@ -215,6 +234,59 @@ footer.f{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-
 a{color:var(--heading)}
 @media print{header.bar,.tip,.btn,.back,.row{display:none!important}body{background:#fff}.app{max-width:none}}
 """
+
+TEMPLATE_CSS = {
+    "classic": "",
+    "bold": """
+body.t-bold header.bar{background:var(--primary);color:var(--on-primary);border:0;margin:0 -20px;padding:14px 20px}
+body.t-bold header.bar .back{color:var(--on-primary)}
+body.t-bold .hero{background:var(--primary);color:var(--on-primary);margin:0 -20px;padding:36px 20px 40px;border-radius:0 0 28px 28px}
+body.t-bold .hero h1{color:var(--on-primary);font-size:40px;line-height:1.05;letter-spacing:-.02em}
+body.t-bold .hero .muted{color:var(--on-primary);opacity:.85}
+body.t-bold h2{font-size:32px;letter-spacing:-.02em}
+body.t-bold .list{grid-template-columns:1fr 1fr;gap:12px}
+body.t-bold .list button{flex-direction:column;align-items:flex-start;gap:10px;min-height:150px;border:0;border-radius:18px;background:var(--soft);padding:18px}
+body.t-bold .num{width:auto;height:auto;background:none;font-family:var(--fh);font-size:34px;line-height:1;color:var(--primary)}
+body.t-bold .num.done{background:none;color:var(--accent)}
+body.t-bold .btn{border-radius:12px}
+body.t-bold .kicker{color:var(--accent);font-size:13px}
+body.t-bold .welcome{border-radius:18px;background:var(--card);border:2px solid var(--primary)}
+body.t-bold .callout{border-left:0;border-radius:16px;border-top:6px solid var(--primary)}
+@media(max-width:380px){body.t-bold .list{grid-template-columns:1fr}}
+""",
+    "soft": """
+body.t-soft .app{max-width:600px}
+body.t-soft header.bar{justify-content:center;border:0;text-align:center}
+body.t-soft .hero{text-align:center;padding:40px 8px 12px}
+body.t-soft .hero h1{font-size:36px}
+body.t-soft .hero::before{content:"";display:block;width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--secondary),var(--accent))}
+body.t-soft .welcome{border-radius:28px;text-align:center;padding:22px 24px}
+body.t-soft .list button{border:0;border-radius:28px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.06);padding:18px 20px}
+body.t-soft .num{background:var(--secondary);color:var(--text)}
+body.t-soft .num.done{background:var(--accent);color:#fff}
+body.t-soft .btn{border-radius:999px;padding:15px 30px}
+body.t-soft .callout{border-left:0;border-radius:24px;background:var(--soft)}
+body.t-soft .opt,body.t-soft .result,body.t-soft .entry{border-radius:24px}
+body.t-soft h2{text-align:center}body.t-soft .kicker{text-align:center}
+""",
+    "editorial": """
+body.t-editorial header.bar{border-bottom:2px solid var(--text)}
+body.t-editorial .hero{padding:44px 0 12px;border-bottom:1px solid var(--line-strong)}
+body.t-editorial .hero h1{font-size:46px;line-height:1.02;letter-spacing:-.02em;font-weight:400}
+body.t-editorial .welcome{background:none;border-radius:0;padding:0 0 0 18px;border-left:2px solid var(--accent);font-size:18px}
+body.t-editorial .list{gap:0}
+body.t-editorial .list button{background:none;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;padding:18px 0;gap:18px}
+body.t-editorial .num{background:none;width:52px;height:auto;font-family:var(--fh);font-size:32px;color:var(--accent);justify-content:start}
+body.t-editorial .num.done{background:none;color:var(--muted)}
+body.t-editorial .li-t{font-family:var(--fh);font-size:20px;font-weight:400}
+body.t-editorial .kicker{border-top:1px solid var(--text);padding-top:10px;display:inline-block}
+body.t-editorial h2{font-size:34px;font-weight:400;letter-spacing:-.01em}
+body.t-editorial .btn{border-radius:0;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+body.t-editorial .callout{background:none;border-left:0;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);border-radius:0;padding:14px 0}
+body.t-editorial .opt,body.t-editorial .result,body.t-editorial .entry{border-radius:0;background:none}
+body.t-editorial #view>p:first-of-type::first-letter{font-family:var(--fh);float:left;font-size:58px;line-height:.9;padding:6px 8px 0 0;color:var(--accent)}
+""",
+}
 
 JS = r"""
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -387,13 +459,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 """
 
 
-def page_html(p, c):
+def page_html(p, c, look=None, template="classic"):
     soft = c["secondary"] + "26"
     data = json.dumps(p, ensure_ascii=False).replace("</", "<\\/")
     title = html.escape(p["title"])
     icon = base64.b64encode(png_icon(180, c["primary"], c["background"])).decode()
     vars_ = (f":root{{--bg:{c['background']};--text:{c['text']};--primary:{c['primary']};--on-primary:{c['on_primary']};"
-             f"--heading:{c['heading']};--accent:{c['accent']};--accent-text:{c['heading']};--soft:{soft};--card:#ffffff;"
+             f"--heading:{c['heading']};--accent:{c['accent']};--accent-text:{c['heading']};--soft:{soft};--secondary:{c['secondary']};--card:#ffffff;"
              f"--line:{c['text']}1f;--line-strong:{c['text']}40;--muted:{c['text']}b3}}")
     return f"""<!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8">
@@ -405,8 +477,8 @@ def page_html(p, c):
 <meta name="apple-mobile-web-app-title" content="{html.escape(p['title'][:24])}">
 <link rel="apple-touch-icon" href="data:image/png;base64,{icon}">
 <link rel="manifest" href="manifest.webmanifest">
-<style>{font_css()}{vars_}{CSS}</style>
-</head><body>
+<style>{font_css(look)}{vars_}{CSS}{TEMPLATE_CSS.get(template, '')}</style>
+</head><body class="t-{template}">
 <div class="app"><header class="bar"><button class="back" id="back" aria-label="Back to the start">&larr; All steps</button><span class="t" id="bt"></span></header>
 <main id="view"></main></div>
 <script type="application/json" id="data">{data}</script>
@@ -419,7 +491,8 @@ def build_interactive(doc):
     WARNINGS.clear()
     p = normalise(doc)
     c = palette(doc)
-    index = page_html(p, c)
+    template = doc.get("template") if doc.get("template") in TEMPLATE_IDS else "classic"
+    index = page_html(p, c, look_for(doc), template)
     manifest = {
         "name": p["title"], "short_name": p["title"][:24], "start_url": ".", "scope": ".",
         "display": "standalone", "background_color": c["background"], "theme_color": c["primary"],
