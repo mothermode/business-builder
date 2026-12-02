@@ -5,13 +5,15 @@
 // Env vars (Vercel):
 //   IG_VERIFY_TOKEN   any random string, also typed into the Meta webhook setup
 //   IG_APP_SECRET     Instagram app secret from the Meta app dashboard
-//   IG_ACCESS_TOKEN   long-lived Instagram user access token for @launchwellco
+//   IG_ACCESS_TOKEN   system-user or Page access token with instagram_manage_messages
+//                     and instagram_manage_comments for @launchwellco
+//   IG_PAGE_ID        Facebook Page ID linked to @launchwellco (private replies go via the Page)
 //   IG_KEYWORD        optional, defaults to LAUNCH
 //   REVEAL_URL        optional, defaults to https://launchwellco.com
 
 import crypto from "node:crypto";
 
-const GRAPH = "https://graph.instagram.com/v23.0";
+const GRAPH = "https://graph.facebook.com/v23.0";
 const KEYWORD = (process.env.IG_KEYWORD || "LAUNCH").trim();
 const REVEAL_URL = process.env.REVEAL_URL || "https://launchwellco.com";
 
@@ -72,7 +74,8 @@ async function handleComment(igUserId, value) {
   if (value?.parent_id) return; // only top-level comments
 
   // Private reply: one DM per comment, allowed within 7 days of the comment.
-  await graphPost(`${igUserId}/messages`, {
+  const sender = process.env.IG_PAGE_ID || "me";
+  await graphPost(`${sender}/messages`, {
     recipient: { comment_id: commentId },
     message: { text: DM_TEXT },
   });
