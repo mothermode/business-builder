@@ -14,7 +14,7 @@
 
 import crypto from "node:crypto";
 
-const GRAPH = "https://graph.facebook.com/v23.0";
+const GRAPH = "https://graph.facebook.com/v27.0";
 const VERIFY = process.env.IG_VERIFY_TOKEN || "launchwell-replies";
 const KEYWORD = (process.env.IG_KEYWORD || "LAUNCH").trim();
 const REVEAL_URL = process.env.REVEAL_URL || "https://launchwellco.com";
