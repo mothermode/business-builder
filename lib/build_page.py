@@ -166,6 +166,28 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .day.today{box-shadow:0 0 0 3px var(--a),0 18px 34px color-mix(in srgb,var(--a) 30%,transparent)}
 .day.done{background:var(--p);color:var(--on)}.day.done small{color:var(--on);opacity:.8}.day.done::after{content:"✓";position:absolute;right:14px;top:12px;font-size:18px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--t);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;transition:all .3s;z-index:50}.toast.on{transform:translate(-50%,0);opacity:1}
+/* membership */
+.mhero{background:var(--p);color:var(--on);border-radius:32px;padding:34px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;position:relative;overflow:hidden}
+.mhero::after{content:"";position:absolute;width:380px;height:380px;right:-120px;top:-140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 50%,transparent),transparent 65%);pointer-events:none}
+.mhero h2{font-size:clamp(34px,4.4vw,52px);color:var(--on);margin-bottom:12px}.mhero p{opacity:.9;max-width:460px}
+.mprice{display:flex;align-items:baseline;gap:10px;margin:22px 0 16px}.mprice b{font-family:var(--fh);font-size:54px;line-height:1}.mprice span{opacity:.8;font-size:15px}
+.btn.mjoin{background:var(--bg);color:var(--p);box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.mperks{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:1}
+.mperks div{background:color-mix(in srgb,var(--on) 10%,transparent);border:1px solid color-mix(in srgb,var(--on) 18%,transparent);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.mperks i{font-style:normal;font-size:26px}.mperks b{font-size:17px}.mperks span{font-size:14px;opacity:.85;line-height:1.45}
+.mstat{background:var(--p);color:var(--on);border-radius:28px;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.mstat h3{font-size:30px;color:var(--on);margin-bottom:6px}.mstat .btn.gh{color:var(--on);border-color:color-mix(in srgb,var(--on) 40%,transparent)}.mstat .btn:not(.gh){background:var(--bg);color:var(--p)}
+.mtabs{display:flex;gap:8px;overflow-x:auto;margin-top:22px;scrollbar-width:none}.mtabs button{border:0;border-radius:999px;padding:10px 16px;background:#fff;font-weight:600;white-space:nowrap}.mtabs button.on{background:var(--p);color:var(--on)}
+.move{margin-top:12px;font-size:15px;background:color-mix(in srgb,var(--bg) 70%,#fff);border-radius:14px;padding:12px 14px}
+.mdates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.mdates div{border-left:3px solid var(--a);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:4px}
+.mdates em{font-style:normal;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--a)}.mdates span{font-size:14px;opacity:.8}
+.midea{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:color-mix(in srgb,var(--a) 16%,#fff)}
+.mbuild{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#fff;border-radius:24px;padding:20px 22px}.mbuild small{opacity:.65}.mbuild b{font-family:var(--fh);font-size:40px;color:var(--p);line-height:1;margin-bottom:8px}
+.xrow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border-radius:24px;padding:18px 22px;margin-bottom:12px}.xrow b{display:block;font-size:20px}.xrow span:not(.eyebrow){opacity:.75;font-size:15px}.xrow.wait{border:2px dashed color-mix(in srgb,var(--p) 30%,transparent);background:transparent}
+.xform{display:grid;gap:14px;max-width:720px}.xform label{display:grid;gap:6px;font-weight:600}.xform small{font-weight:400;opacity:.6}
+.xform input:not([type]),.xform textarea{font:inherit;font-weight:400;border:1px solid color-mix(in srgb,var(--t) 20%,transparent);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.xform .xagree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;opacity:.85}.xform .xagree input{margin-top:3px;width:18px;height:18px;accent-color:var(--p)}.xform .btn{justify-self:start}
+@media(max-width:900px){.mhero{grid-template-columns:1fr;padding:26px}.midea{grid-template-columns:1fr}.mperks{grid-template-columns:1fr 1fr}}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
 .sheet .in{background:var(--bg);width:min(560px,100%);border-radius:28px 28px 0 0;padding:26px 24px 30px;animation:up .35s both;max-height:85vh;overflow:auto}
 .sheet h3{font-size:28px;color:var(--p);margin:6px 0 14px}.sheet pre{white-space:pre-wrap;font:15px/1.6 var(--fb);background:#fff;border-radius:16px;padding:16px;margin:0 0 14px}
@@ -281,6 +303,11 @@ function confetti() { const box = document.createElement('div'); box.className =
 const M = B._meta || {}, P = B.product || {}, BP = B.blueprint || {}, BR = B.brand || {}, SA = B.sales || {}, CP = B.content_plan || [], app = '/b/' + T + '/app/';
 const PIL = (BP.pillars || []).map((p) => p.title), pcol = (t) => ['var(--p)', 'var(--a)', 'var(--s)'][Math.max(0, PIL.indexOf(t)) % 3];
 const POSTS = CP.length ? CP : (BR.post_ideas || []);
+const MB = M.member || null, DR = M.drops || [], EX = M.extras || [];
+const isMember = () => !!(MB && ['active', 'trialing', 'past_due'].includes(MB.status));
+const fmtD = (d) => d ? new Date(d).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const monthName = (p) => { const [y, m] = String(p).split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }); };
+S.m = S.m || {};
 const OBC = { Discovery: '#2f6f5e', Authority: '#7a4fa0', Bridging: '#b26a1f', Conversion: '#b3263a', Community: '#2f5fa0' };
 const OBD = { Discovery: 'Reach new people', Authority: 'Build trust', Bridging: 'Give a reason to visit your shop', Conversion: 'Ask for the sale', Community: 'Get people talking' };
 const initials = (n) => String(n || '').split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -296,7 +323,7 @@ $('#floaters').innerHTML = `<div class="chip-f cf1">Your product<b>${esc(P.title
 // sections
 const SEC = [
  ['plan', 'Your plan', planHtml], ['product', 'Your product', productHtml], ['brand', 'Brand kit', brandHtml],
- ['sales', 'Sales page', salesHtml], ['emails', 'Emails', emailsHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml]];
+ ['sales', 'Sales page', salesHtml], ['emails', 'Emails', emailsHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml], ['member', 'Membership', memberHtml]];
 $('#tabs').innerHTML = SEC.map(([id, t]) => `<button data-t="${id}">${t}</button>`).join('');
 $('#main').innerHTML = SEC.map(([id, t, f]) => `<section class="panel" id="p-${id}">${f()}</section>`).join('');
 function show(id, scroll) { if (!SEC.some((s) => s[0] === id)) id = 'plan'; $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === id)); $$('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + id));
@@ -425,7 +452,7 @@ $$('.step').forEach((b) => b.onclick = () => { S.s[b.dataset.step] = !S.s[b.data
 $$('.day').forEach((b) => b.onclick = () => { S.d[b.dataset.day] = !S.d[b.dataset.day]; save(); paintDays(S.d[b.dataset.day]); });
 S.c = S.c || {};
 function paintPosts(cheer) { if (!CP.length) return; const n = CP.length, d = Object.values(S.c).filter(Boolean).length; const order = CP.map((c, i) => [c.day, i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); const first = order.find((i) => !S.c[i]);
-  $$('.cd').forEach((b) => { b.classList.toggle('done', !!S.c[b.dataset.cp]); b.classList.toggle('today', +b.dataset.cp === first); });
+  $$('.cd[data-cp]').forEach((b) => { b.classList.toggle('done', !!S.c[b.dataset.cp]); b.classList.toggle('today', +b.dataset.cp === first); });
   $('#cprog').innerHTML = ring(n ? d / n * 100 : 0) + `<div><h3>${d === n ? 'Thirty posts. Done.' : d ? d + ' posted' : 'Day 1 is ready to go'}</h3><p>${first != null ? 'Up next: ' + esc(CP[first].hook) : 'Time to look at what worked.'}</p></div>`; if (cheer && d === n) confetti(); }
 let beatT = null;
 function preview(c) {
@@ -439,7 +466,7 @@ function playBeats() {
   const step = () => { bs.forEach((b, j) => b.classList.toggle('on', j === k)); bars.forEach((b, j) => { b.className = j < k ? 'done' : j === k ? 'now' : ''; }); k = (k + 1) % bs.length; beatT = setTimeout(step, k === 0 ? 2600 : 1800); };
   step();
 }
-$$('.cd').forEach((b) => b.onclick = () => { const i = +b.dataset.cp, c = CP[i], tags = (c.hashtags || []).join(' ');
+function openPost(c, mark) { const tags = (c.hashtags || []).join(' ');
   $('#sheetIn').classList.add('wide');
   $('#sheetIn').innerHTML = `<div class="pv"><div>${preview(c)}</div><div><span class="fm f-${esc(c.format)}">${esc(c.format)}</span> <span style="font-size:13px;opacity:.7;margin-left:6px">Day ${esc(c.day)} · ${esc(c.pillar)}</span><h3>${esc(c.hook)}</h3>
    ${c.objective ? `<div class="meta3"><span style="color:${OBC[c.objective]}">${esc(c.objective)}: ${OBD[c.objective]}</span>${c.minutes ? `<span>About ${c.minutes} min</span>` : ''}${c.measure ? `<span>Watch: ${esc(c.measure)}</span>` : ''}</div>` : ''}
@@ -449,15 +476,103 @@ $$('.cd').forEach((b) => b.onclick = () => { const i = +b.dataset.cp, c = CP[i],
    <span class="lbl">What to film or show${c.clip ? ' · clip ' + esc(c.clip) : ''}</span><div class="showbox">${esc(c.show)}</div>
    <span class="lbl">Caption</span><pre>${esc(c.caption)}</pre>
    <span class="lbl">Hashtags</span><div class="tags">${(c.hashtags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="cpc">Copy caption and hashtags</button><button class="btn gh" id="cpt">Copy text on screen</button><button class="btn gh" id="mk">${S.c[i] ? 'Mark as not posted' : 'Mark as posted'}</button><button class="btn gh" id="cls">Close</button></div></div></div>`;
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="cpc">Copy caption and hashtags</button><button class="btn gh" id="cpt">Copy text on screen</button><button class="btn gh" id="mk">${mark.get() ? 'Mark as not posted' : 'Mark as posted'}</button><button class="btn gh" id="cls">Close</button></div></div></div>`;
   $('#sheet').classList.add('on'); $('#sheetIn').scrollTop = 0; playBeats();
   const sl = $('#sheetIn .slides'); if (sl) sl.onscroll = () => { const k = Math.round(sl.scrollLeft / sl.clientWidth); $$('#sheetIn .dots2 i').forEach((d, j) => d.classList.toggle('on', j === k)); };
   const close = () => { $('#sheet').classList.remove('on'); clearTimeout(beatT); };
   $('#cpc').onclick = () => copy(c.caption + '\n\n' + tags, 'Caption and hashtags copied'); $('#cpt').onclick = () => copy((c.on_screen || []).join('\n'), 'Text on screen copied'); $('#cls').onclick = close;
-  $('#mk').onclick = () => { S.c[i] = !S.c[i]; save(); paintPosts(S.c[i]); close(); toast(S.c[i] ? 'Nice. Day ' + c.day + ' posted.' : 'Unmarked'); }; });
-$$('.filt button').forEach((b) => b.onclick = () => { $$('.filt button').forEach((x) => x.classList.toggle('on', x === b)); const [k, v] = (b.dataset.fl || ':').split(/:(.*)/s);
-  $$('.cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : k === 'o' ? c.dataset.o !== v : c.dataset.p !== v))); $$('.cal .wkf').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
+  $('#mk').onclick = () => { const v = !mark.get(); mark.set(v); save(); close(); toast(v ? 'Nice. Day ' + c.day + ' posted.' : 'Unmarked'); }; }
+$$('.cd[data-cp]').forEach((b) => b.onclick = () => { const i = +b.dataset.cp; openPost(CP[i], { get: () => !!S.c[i], set: (v) => { S.c[i] = v; paintPosts(v); } }); });
+$$('#p-posts .filt button').forEach((b) => b.onclick = () => { $$('#p-posts .filt button').forEach((x) => x.classList.toggle('on', x === b)); const [k, v] = (b.dataset.fl || ':').split(/:(.*)/s);
+  $$('#p-posts .cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : k === 'o' ? c.dataset.o !== v : c.dataset.p !== v))); $$('#p-posts .cal .wkf').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
 paintSteps(); paintDays(); paintPosts();
+// Membership and extras
+function memberHtml() {
+  const perks = [['📈', 'An opportunity report', 'What\'s moving in your niche this month, with sources, and what to do about it.'],
+    ['💡', 'A new product idea', 'One idea for your next product, worked out for your audience and ready to build.'],
+    ['🗓️', '30 fresh posts', 'A new month of posts with hooks, text on screen, captions and hashtags.'],
+    ['🏷️', 'Extras for A$49', 'Another product for your business for A$49 instead of A$79.']];
+  const head = isMember()
+    ? `<div class="mstat rv"><div><span class="eyebrow" style="color:inherit;opacity:.75">Membership</span><h3>You're a member</h3><p>${MB.cancelling ? 'Your membership ends on ' + fmtD(MB.until) + '. Everything you\'ve received stays here.' : 'Renews on ' + fmtD(MB.until) + ' for A$27.'}</p></div>
+       <div class="mact">${MB.cancelling ? '<button class="btn" id="mResume">Keep my membership</button>' : '<button class="btn gh" id="mCancel">Cancel membership</button>'}</div></div>`
+    : `<div class="mhero rv"><div><span class="eyebrow" style="color:inherit;opacity:.8">Membership</span><h2>Keep it growing</h2><p>Your build gets you launched. The membership keeps the ideas, research and posts coming every month.</p>
+       <div class="mprice"><b>A$27</b><span>a month · cancel any time from this page</span></div><button class="btn mjoin" id="mJoin">Join for A$27 a month</button>
+       ${MB && MB.status ? `<p style="font-size:14px;opacity:.75;margin-top:12px">Your last membership ended${MB.until ? ' on ' + fmtD(MB.until) : ''}. Your past months are still below.</p>` : ''}</div>
+       <div class="mperks">${perks.map(([i, t, d]) => `<div><i>${i}</i><b>${t}</b><span>${d}</span></div>`).join('')}</div></div>`;
+  const months = DR.length ? `<div class="mtabs">${DR.map((d, k) => `<button data-mi="${k}" class="${k ? '' : 'on'}">${esc(monthName(d.period))}</button>`).join('')}</div><div id="mdrop">${dropHtml(DR[0], 0)}</div>`
+    : isMember() ? `<div class="bx rv" style="margin-top:18px"><h3>Your first month is on its way</h3><p>Your opportunity report, product idea and 30 new posts are being put together for ${esc(B.name || 'your business')}. They're usually here within 48 hours, and you'll get an email.</p></div>` : '';
+  return `<div class="sh"><div><span class="eyebrow">Every month</span><h2>Membership</h2></div><p>${isMember() ? 'Each month lands here, newest first.' : 'Optional. Your build is yours either way.'}</p></div>${head}${months}${extrasHtml()}`;
+}
+function dropHtml(d, k) {
+  const D = d.drop || {}, R = D.report || {}, I = D.idea || {}, PS = D.content_plan || [];
+  return `<div class="bento" style="margin-top:18px">
+   <div class="bx dark c6 rv"><span class="eyebrow" style="color:inherit;opacity:.75">${esc(monthName(d.period))} · opportunity report</span><h3 style="font-size:clamp(26px,3.4vw,38px)">${esc(R.headline)}</h3><p style="max-width:720px;opacity:.9">${esc(R.summary)}</p></div>
+   ${(R.signals || []).length ? `<div class="c6 rv"><div class="rs-stats">${R.signals.map((x) => `<a class="rs-stat" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.stat)}</b><span>${esc(x.signal)}</span><small>${esc(x.source)} ↗</small></a>`).join('')}</div></div>` : ''}
+   ${(R.opportunities || []).map((o, j) => `<div class="bx ${j % 3 === 1 ? 'acc' : j % 3 === 2 ? 'soft' : ''} c2 rv"><span class="eyebrow">Opportunity ${j + 1}</span><h3 style="font-size:22px">${esc(o.title)}</h3><p style="font-size:15px;opacity:.85">${esc(o.why)}</p><p class="move"><b>This month:</b> ${esc(o.move)}</p></div>`).join('')}
+   ${(R.dates || []).length ? `<div class="bx c6 rv"><h3>Dates worth planning around</h3><div class="mdates">${R.dates.map((x) => `<div><em>${esc(x.date)}</em><b>${esc(x.what)}</b><span>${esc(x.idea)}</span></div>`).join('')}</div></div>` : ''}
+   <div class="bx c6 rv midea"><div><span class="eyebrow">Your next product</span><h3 style="font-size:clamp(26px,3.4vw,36px)">${esc(I.name)}</h3><p>${esc(I.what)}</p><p style="opacity:.75;font-size:15px;margin-top:8px"><b>Why now:</b> ${esc(I.why_now)}</p>
+     <div class="chips" style="margin-top:14px">${(I.screens || []).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>
+     <div class="mbuild">${I.price_aud ? `<small>Could sell for</small><b>A$${esc(I.price_aud)}</b>` : ''}<button class="btn" data-xname="${esc(I.name)}" data-xnote="${esc(I.what)}" data-xperiod="${esc(d.period)}">Build this for ${isMember() ? 'A$49' : 'A$79'}</button></div></div>
+  </div>
+  ${PS.length ? `<h3 style="font-size:26px;color:var(--p);margin:28px 0 6px">30 new posts</h3><p style="opacity:.7;margin-bottom:14px">${esc((D.content_strategy || {}).mix_note || 'Tap a day for the hook, text on screen, caption and hashtags.')}</p>
+   <div class="cal">${PS.slice().sort((a, b) => a.day - b.day).map((c) => `<button class="cd rv${S.m[d.period + ':' + PS.indexOf(c)] ? ' done' : ''}" data-dp="${k}:${PS.indexOf(c)}"><span class="dn">${esc(c.day)}</span><span class="fm f-${esc(c.format)}">${esc(c.format)}</span><b>${esc(c.hook)}</b>${c.objective ? `<span class="ob o-${esc(c.objective)}">${esc(c.objective)}</span>` : ''}</button>`).join('')}</div>` : ''}`;
+}
+function extrasHtml() {
+  const list = EX.map((e) => { const xb = e.build || {}, xp = xb.product || {};
+    return e.status === 'delivered'
+      ? `<div class="xrow rv"><div><span class="eyebrow">Extra product</span><b>${esc(xp.title || e.brief.name)}</b><span>${esc(xp.subtitle || e.brief.note || '')}</span></div><div class="dlb"><a class="btn" href="/p/${esc(e.product_token)}/" target="_blank" rel="noopener">Open ↗</a><button class="btn gh" data-xcopy="${esc(e.product_token)}">Copy link</button>${xb.sales ? `<button class="btn gh" data-xsales="${esc(e.id)}">Sales copy</button>` : ''}${(xb.posts || []).length ? `<button class="btn gh" data-xposts="${esc(e.id)}">Launch posts</button>` : ''}</div></div>`
+      : `<div class="xrow rv wait"><div><span class="eyebrow">Extra product · being made</span><b>${esc(e.brief.name)}</b><span>Usually ready within 48 hours. You'll get an email.</span></div></div>`; }).join('');
+  return `<div class="sh" style="margin-top:44px"><div><span class="eyebrow">Extras</span><h2 style="font-size:clamp(28px,3.6vw,40px)">Add another product</h2></div><p>Same brand, its own quick start link, plus sales copy and ten launch posts. ${isMember() ? 'A$49 for members.' : 'A$79, or A$49 for members.'}</p></div>
+   ${list}<div class="bx rv xform"><label>What's the product?<input id="xName" maxlength="120" placeholder="e.g. A wedding day timeline planner"></label>
+   <label>Anything it must include? <small>(optional)</small><textarea id="xNote" rows="3" maxlength="480" placeholder="Screens, topics, who it's for"></textarea></label>
+   <label class="xagree"><input type="checkbox" id="xAgree"> Every extra is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.</label>
+   <button class="btn" id="xGo">Order for ${isMember() ? 'A$49' : 'A$79'}</button></div>`;
+}
+async function mPost(f, body) { return fetch('/api/member?f=' + f, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: T, ...body }) }).then((r) => r.json()).catch(() => ({ error: 'Network' })); }
+function bindMember() {
+  const P = $('#p-member'); if (!P) return;
+  const go = async (btn, f, body) => { btn.disabled = true; const r = await mPost(f, body); if (r.url) location.href = r.url; else { btn.disabled = false; toast(r.error || 'That didn\'t work. Try again.'); } return r; };
+  if ($('#mJoin')) $('#mJoin').onclick = (e) => go(e.target, 'join');
+  if ($('#mCancel')) $('#mCancel').onclick = () => { $('#sheetIn').classList.remove('wide');
+    $('#sheetIn').innerHTML = `<span class="eyebrow">Membership</span><h3>Cancel your membership?</h3><p style="opacity:.8;margin-bottom:16px">It stays on until ${fmtD(MB.until)}, then stops. You won't be charged again, and every month you've received stays on this page.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="mYes">Cancel membership</button><button class="btn gh" id="cls">Keep it</button></div>`;
+    $('#sheet').classList.add('on'); $('#cls').onclick = () => $('#sheet').classList.remove('on');
+    $('#mYes').onclick = async (e) => { e.target.disabled = true; const r = await mPost('cancel'); if (r.status) { Object.assign(MB, { status: r.status, until: r.until, cancelling: r.cancelling }); $('#sheet').classList.remove('on'); repaintMember(); toast('Cancelled. It runs until ' + fmtD(r.until) + '.'); } else { e.target.disabled = false; toast(r.error || 'That didn\'t work.'); } }; };
+  if ($('#mResume')) $('#mResume').onclick = async (e) => { e.target.disabled = true; const r = await mPost('resume'); if (r.status) { Object.assign(MB, { status: r.status, until: r.until, cancelling: r.cancelling }); repaintMember(); toast('Your membership will keep going.'); } else { e.target.disabled = false; toast(r.error || 'That didn\'t work.'); } };
+  $$('.mtabs button', P).forEach((b) => b.onclick = () => { $$('.mtabs button', P).forEach((x) => x.classList.toggle('on', x === b)); const k = +b.dataset.mi; $('#mdrop').innerHTML = dropHtml(DR[k], k); bindDrop(); reveal(); });
+  bindDrop();
+  $('#xGo').onclick = (e) => { const name = $('#xName').value.trim(); if (name.length < 3) return toast('Give the product a name or a few words about it'); if (!$('#xAgree').checked) return toast('Tick the box first');
+    go(e.target, 'extra', { name, note: $('#xNote').value.trim(), agree: true, period: P.dataset.period || '' }); };
+  $$('[data-xcopy]', P).forEach((b) => b.onclick = () => copy(location.origin + '/p/' + b.dataset.xcopy + '/', 'Link copied'));
+  $$('[data-xsales]', P).forEach((b) => b.onclick = () => { const e = EX.find((x) => x.id === b.dataset.xsales), sa = e.build.sales || {}; $('#sheetIn').classList.remove('wide');
+    const txt = [sa.headline, sa.sub, (sa.bullets || []).map((x) => '• ' + x).join('\n'), sa.description].filter(Boolean).join('\n\n');
+    $('#sheetIn').innerHTML = `<span class="eyebrow">Sales copy</span><h3>${esc(sa.headline || '')}</h3><pre>${esc(txt)}</pre><div style="display:flex;gap:10px"><button class="btn" id="xc">Copy</button><button class="btn gh" id="cls">Close</button></div>`;
+    $('#sheet').classList.add('on'); $('#xc').onclick = () => copy(txt, 'Sales copy copied'); $('#cls').onclick = () => $('#sheet').classList.remove('on'); });
+  $$('[data-xposts]', P).forEach((b) => b.onclick = () => { const e = EX.find((x) => x.id === b.dataset.xposts), ps = e.build.posts || []; $('#sheetIn').classList.add('wide');
+    $('#sheetIn').innerHTML = `<span class="eyebrow">Launch posts</span><h3>${esc((e.build.product || {}).title || e.brief.name)}</h3><div class="cal" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${ps.map((c, j) => `<button class="cd" data-xp="${j}"><span class="dn">${esc(c.day || j + 1)}</span><span class="fm f-${esc(c.format)}">${esc(c.format)}</span><b>${esc(c.hook)}</b></button>`).join('')}</div><button class="btn gh" id="cls" style="margin-top:16px">Close</button>`;
+    $('#sheet').classList.add('on'); $('#cls').onclick = () => $('#sheet').classList.remove('on');
+    $$('#sheetIn [data-xp]').forEach((x) => x.onclick = () => { const j = +x.dataset.xp, key = 'x:' + e.id + ':' + j; openPost(ps[j], { get: () => !!S.m[key], set: (v) => { S.m[key] = v; } }); }); });
+}
+function bindDrop() {
+  const P = $('#p-member');
+  $$('[data-dp]', P).forEach((b) => b.onclick = () => { const [k, j] = b.dataset.dp.split(':').map(Number), d = DR[k], c = (d.drop.content_plan || [])[j], key = d.period + ':' + j;
+    openPost(c, { get: () => !!S.m[key], set: (v) => { S.m[key] = v; b.classList.toggle('done', v); } }); });
+  $$('[data-xname]', P).forEach((b) => b.onclick = () => { $('#xName').value = b.dataset.xname; $('#xNote').value = b.dataset.xnote; P.dataset.period = b.dataset.xperiod; $('.xform').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#xName').focus({ preventScroll: true }); });
+}
+function repaintMember() { $('#p-member').innerHTML = memberHtml(); bindMember(); reveal(); }
+bindMember();
+(async () => {
+  const q = new URLSearchParams(location.search), j = q.get('joined'), x = q.get('extra');
+  if (j || x) {
+    history.replaceState(null, '', location.pathname + '#member'); show('member', false);
+    const r = await fetch(`/api/member?f=${j ? 'confirm' : 'extra_confirm'}&t=${T}&s=${encodeURIComponent(j || x)}`).then((r) => r.json()).catch(() => ({}));
+    if (j && r.member) { location.replace(location.pathname + '?welcome=1#member'); return; }
+    if (x && r.paid) { EX.unshift({ id: 'new', status: 'waiting', brief: r.brief }); repaintMember(); confetti(); toast('Ordered. Your extra is being made.'); return; }
+    toast('Still confirming your payment. Refresh in a minute.');
+  }
+  if (q.get('welcome')) { history.replaceState(null, '', location.pathname + '#member'); confetti(); toast('Welcome to the membership'); }
+  if (MB) { const r = await fetch(`/api/member?f=check&t=${T}`).then((r) => r.json()).catch(() => null);
+    if (r && r.status && (r.status !== MB.status || r.cancelling !== MB.cancelling || r.until !== MB.until)) { Object.assign(MB, { status: r.status, until: r.until, cancelling: r.cancelling }); repaintMember(); } }
+})();
 // PDF editions: the server gives print-ready HTML, the renderer turns it into a PDF.
 $$('.pdfb').forEach((b) => b.onclick = async () => {
   const ed = b.dataset.ed, lab = b.textContent; b.disabled = true; b.textContent = 'Making your PDF…';

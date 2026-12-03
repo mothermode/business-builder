@@ -39,6 +39,10 @@
     "api/delivery.py": {
       "maxDuration": 30,
       "includeFiles": "{engine/**,fonts/web/**,pipeline/looks.json,lib/**}"
+    },
+    "api/member.py": {
+      "maxDuration": 30,
+      "includeFiles": "lib/**"
     }
   },
   "rewrites": [
