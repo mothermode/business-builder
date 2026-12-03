@@ -73,6 +73,8 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
 .pill{{display:inline-block;border:2px solid #D9C9A8;border-radius:999px;padding:12px 28px;font-size:26px;letter-spacing:.22em}}
 .pill.s{{background:#F3E6CF;color:#1f3a8a;border-color:#F3E6CF}}
 .h{{display:block;font-family:G,serif;font-size:88px;line-height:1.06;margin-top:30px}}
+.hk{{display:block;font-family:G,serif;font-size:132px;line-height:1;color:#F3E6CF;text-shadow:0 10px 40px rgba(5,12,40,.5)}}
+.hs{{font-size:68px;margin-top:22px;opacity:.92}}
 .sub{{display:block;font-size:36px;opacity:.85;margin-top:22px;line-height:1.3}}
 .stage{{position:absolute;inset:0;perspective:2200px;z-index:3}}
 .phone{{position:absolute;left:250px;top:640px;width:580px;height:1160px;border-radius:72px;background:#08112e;padding:16px;backface-visibility:hidden;
@@ -143,7 +145,7 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
 
     label, hook = HOOKS[sid]
     texts = (
-        block(2.7, 2.7, f'<span class="pill" style="animation:win .6s ease 0s both">{E(label)}</span>' + words(hook, .08, "h", .05))
+        block(2.7, 2.7, words(label.capitalize(), 0, "hk", .06) + words(hook[0].lower() + hook[1:] if label.endswith(" IF") else hook, .25, "h hs", .045), top=130)
         + block(5.35, 5.35, f'<span class="pill" style="animation:win .8s ease 3.25s both">THE USUAL NEXT STEP</span>' + words("A PDF that looks like every other one", 3.35, "h") + words("Easy to make. Hard to sell.", 3.9, "sub", .05))
         + block(10.55, 10.55, f'<span class="pill s" style="animation:win .8s ease 5.9s both">WITH LAUNCHWELL</span>' + words(prod, 6.0, "h") + words(f"A real interactive product for {who}", 6.6, "sub", .04))
         + block(13.35, 13.35, words("Launchwell builds the whole business from your answers", 10.85, "h", .045) + words("The product, brand, sales page, emails and 30 days of posts", 11.5, "sub", .04))
