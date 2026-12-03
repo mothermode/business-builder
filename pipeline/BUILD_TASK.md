@@ -188,3 +188,89 @@ The privacy policy promises these, so do them:
 - Delete quiz leads older than 12 months that never bought:
   `delete from business_builder.reveal_leads l where l.created_at < now() - interval '12 months' and not exists (select 1 from business_builder.orders o where o.lead_id = l.id);`
 - Builds delivered more than 12 months ago: email the buyer a reminder to download their files 30 days before, then clear `build` (keep the order row for tax records) unless `meta.keep` is true.
+
+## 7. Monthly member drops (every run)
+
+Members pay A$27 a month. Each one gets one drop a month: an opportunity report for their niche, one new
+product idea, and 30 new posts. Find who is due:
+
+```sql
+select q.*, (select max(created_at) from business_builder.member_drops d where d.order_id = q.order_id) as last_drop_at
+from business_builder.member_queue q
+where q.status in ('active', 'trialing')
+  and (q.last_period is null or q.last_period < q.this_period)
+  and coalesce((select max(created_at) from business_builder.member_drops d where d.order_id = q.order_id), 'epoch') < now() - interval '25 days'
+limit 3;
+```
+
+For each, first confirm with Stripe through the site (it also refreshes the status):
+`GET https://launchwellco.com/api/member?f=check&t=<access_token>` must return `"member": true` and a `status` of
+`active` or `trialing`. If not, skip it. Skip test memberships (`livemode` false) unless this run was asked to make one.
+
+Then read the order's `build` and every earlier drop (`select period, drop from business_builder.member_drops where order_id = '<order_id>'`).
+Research this month for their niche with web search, the same way as section 3: real https sources only, never an
+invented statistic, rate, date or quote. Write the drop to match `tests/fixtures/drop_example.json` for shape, length and voice:
+
+```
+report: {headline (<=14 words), summary (<=60), checked (today), signals[2-4] {stat, signal, source, url},
+         opportunities[3] {title, why (<=40), move (<=30, one thing to post or do this month)},
+         dates[2-6] {date, what, idea} for the weeks ahead (only dates you've confirmed)}
+idea: {name, who, what (<=40), why_now (<=35), screens[4-8 titles], price_aud}   a product she could add next, not one she has
+content_plan[30]: same post shape and rules as the build (section 3c), days 1 to 30, her pillars, new hooks only
+content_strategy: {mix_note, weeks[4-5] {week, focus}}
+```
+
+The posts follow everything in 3b and 3c (founder truth, her camera answer, how it should sound). Bridging and
+conversion posts point at screens her product actually has. Tie the month to what's happening: seasons, holidays,
+news in her niche, and what the research found.
+
+Check: save the drop and the parent build to files, save earlier drops as a JSON list of their `drop` objects, then run
+`python3 -I scripts/validate_build.py --drop drop.json build.json earlier.json` until it prints OK. Then read it as the
+member: would this be worth A$27 on its own? Rewrite the weakest opportunity and the five weakest hooks.
+
+Save and deliver:
+
+```sql
+insert into business_builder.member_drops (order_id, period, drop, delivered_at)
+values ('<order_id>', '<this_period>', '<json>'::jsonb, now());
+```
+
+Open `https://launchwellco.com/b/<access_token>#member` and confirm the month shows. Email the member from
+`Launchwell <hello@launchwellco.com>`: subject "Your <Month> drop is here", first name, the report headline as one line,
+the product idea name, "plus 30 new posts", and a button to `https://launchwellco.com/b/<access_token>#member`.
+
+## 8. Extras (every run)
+
+An extra is another product for the same business: same name, look and template, its own quick start link,
+sales copy and 10 launch posts. A$79, or A$49 for members.
+
+```sql
+select * from business_builder.extras_queue where status = 'waiting' order by created_at limit 2;
+```
+
+Confirm payment first: `GET https://launchwellco.com/api/member?f=extra_confirm&t=<access_token>&s=<stripe_session_id>`
+must return `"paid": true`. If not, set `status = 'unpaid'` and skip. Skip test extras (`livemode` false) unless asked.
+Set `status = 'building'` before starting.
+
+Read `brief` (what she asked for: `name`, `note`, and `period` if it came from a monthly idea, in which case read that
+drop's `idea` too) and `parent_build`. Research the product the same way as section 3 (who already sells it, price,
+the gap). Write:
+
+```
+product: same shape and rules as the build's product (section 3c), 4 to 8 screens, connected logic, sources on facts
+sales: {headline (<=9 words), sub (<=16), bullets[4-6], description (<=90), price_aud}
+posts[10]: launch posts, same post shape and rules, days 1 to 10, her pillars
+```
+
+If the request is a whole new business, unlawful, or something the engine can't make, set `status = 'declined'`,
+put the reason in `meta.reply`, refund it in Stripe (ask Abbi first), and email her.
+
+Check: `python3 -I scripts/validate_build.py --extra extra.json build.json` until OK, then run the claims check
+(section 4, step 2) and render the product at phone width.
+
+```sql
+update business_builder.extras set build = '<json>'::jsonb, status = 'delivered', delivered_at = now() where id = '<id>';
+```
+
+Open `https://launchwellco.com/p/<product_token>/` and `/b/<access_token>#member` and confirm both load. Email her:
+subject "Your new product is ready", its name, the quick start link, and a button to her build page.

@@ -1,0 +1,985 @@
+{
+ "report": {
+  "headline": "Rates up, first home lending down. Buyers want a plan, not a pep talk.",
+  "summary": "First home lending fell in the September quarter after four rate rises this year, yet one in two first home buyers now uses a government scheme. Your followers are still saving, just more nervously. Posts that turn rate news into their own numbers will land this month.",
+  "checked": "3 December 2026",
+  "signals": [
+   {
+    "stat": "8.6%",
+    "signal": "Drop in first home buyer loans in the September quarter, now 12.3% lower than a year earlier",
+    "source": "ABS, Lending Indicators",
+    "url": "https://www.abs.gov.au/media-centre/media-releases/largest-quarterly-falls-record-led-loans-investors"
+   },
+   {
+    "stat": "102,000",
+    "signal": "First home buyers helped by the 5% Deposit Scheme since it was expanded in October 2025",
+    "source": "Treasury ministers",
+    "url": "https://ministers.treasury.gov.au/ministers/clare-oneil-2025/media-releases/helping-100000-first-home-buyers-home-their-own"
+   },
+   {
+    "stat": "1 in 2",
+    "signal": "First home buyers now using a government scheme to buy",
+    "source": "Treasury ministers",
+    "url": "https://ministers.treasury.gov.au/ministers/clare-oneil-2025/media-releases/helping-100000-first-home-buyers-home-their-own"
+   },
+   {
+    "stat": "4",
+    "signal": "Interest rate rises in 2026, so buyers are rechecking what they can borrow",
+    "source": "NAB",
+    "url": "https://www.nab.com.au/news/housing/big-changes-bigger-opportunities-as-nab-backs-first-home-buyers"
+   }
+  ],
+  "opportunities": [
+   {
+    "title": "Rate rise nerves",
+    "why": "Four rises this year have savers doubting their numbers. They want to see what a rate move means for them, not more headlines.",
+    "move": "Post the quarter per cent carousel (day 7) and answer every comment with their own example."
+   },
+   {
+    "title": "The Christmas savings dip",
+    "why": "December spending knocks savings goals off course. People respond to small, guilt-free swaps more than lectures.",
+    "move": "Run the December swap story poll and share the best replies in week 2."
+   },
+   {
+    "title": "New year, new date",
+    "why": "January is when people reset goals, and a target date is what your planner gives them.",
+    "move": "Push 'set your date' in the last week of December, with the slider reel and the story link."
+   }
+  ],
+  "dates": [
+   {
+    "date": "25 December",
+    "what": "Christmas",
+    "idea": "Story poll on what people are skipping to save, and share the best swaps."
+   },
+   {
+    "date": "1 January",
+    "what": "New year",
+    "idea": "Set your date post linking straight to the deposit goal screen."
+   },
+   {
+    "date": "26 January",
+    "what": "Australia Day long weekend",
+    "idea": "Open home checklist carousel for the first inspections of the year."
+   },
+   {
+    "date": "February",
+    "what": "First RBA decision of 2027",
+    "idea": "Have the quarter per cent post ready to reshare with the result."
+   }
+  ]
+ },
+ "idea": {
+  "name": "The Repayment Stress Test",
+  "who": "First home buyers worried about rates",
+  "what": "Enter a loan amount and see repayments at today's rate, one rise higher and two rises higher, next to your rent and what owners pay on top.",
+  "why_now": "Four rate rises in 2026 mean buyers want to check what they could carry before they bid, not after.",
+  "screens": [
+   "Your loan today",
+   "If rates move",
+   "Rent next to repayments",
+   "The costs owners pay on top",
+   "Questions for your broker"
+  ],
+  "price_aud": 19
+ },
+ "content_plan": [
+  {
+   "day": 1,
+   "format": "Reel",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "Four rate rises this year. Has your number changed?",
+   "on_screen": [
+    "Four rate rises this year. Has your number changed?",
+    "Your deposit target didn't move",
+    "But the loan you can carry might have",
+    "Check repayments at today's rate",
+    "Then check them one rise higher",
+    "Plan for both"
+   ],
+   "show": "Screen record of a bank's repayment calculator: change the rate up a notch and watch the number move. Text sits in the top third.",
+   "caption": "Rates went up four times in 2026. Your deposit target probably didn't change, but what a lender will give you, and what it costs each month, might have.\n\nBefore you fall for a listing, run your repayments at today's rate and at one more rise. If the second number makes you wince, that's useful to know now.\n\nSave this for your next budget night.",
+   "hashtags": [
+    "#firsthomeaus",
+    "#interestrates",
+    "#mortgageaustralia",
+    "#savingforahouse",
+    "#firsthomebuyertips"
+   ],
+   "why": "Ties the news everyone has heard to a check they can do today.",
+   "measure": "Saves",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s",
+    "11-13s"
+   ]
+  },
+  {
+   "day": 2,
+   "format": "Carousel",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "The contract is the thing first home buyers skim. Don't.",
+   "on_screen": [
+    "The contract is the thing first home buyers skim. Don't.",
+    "Ask for it before you offer or bid",
+    "In Victoria the vendor statement comes with it",
+    "Special conditions are where the surprises sit",
+    "Send it to your conveyancer first",
+    "Then decide"
+   ],
+   "show": "Canva carousel in your brand colours. Slide 1 big heading over a photo of a paper contract and a pen.",
+   "caption": "Ten years in a real estate office taught me this: the contract is the document people skim most and should read most.\n\nAsk the agent for it early, before auction day or before you make an offer, and get your conveyancer to read it. Special conditions can change the deposit, the settlement date and what's included.\n\nWhich part of buying confuses you most? Tell me below.",
+   "hashtags": [
+    "#firsthomebuyer",
+    "#realestateaustralia",
+    "#openhome",
+    "#househunting",
+    "#firsthomebuyertips"
+   ],
+   "why": "Uses her real background to teach something buyers skip.",
+   "measure": "Saves and comments",
+   "minutes": 15
+  },
+  {
+   "day": 3,
+   "format": "Story",
+   "objective": "Community",
+   "pillar": "Small saving wins",
+   "hook": "What are you skipping this December to save?",
+   "on_screen": [
+    "What are you skipping this December to save?",
+    "Poll: work drinks or Boxing Day sales",
+    "Reply with your best swap"
+   ],
+   "show": "Poll sticker over a photo of wrapping paper on a table, or your phone showing the savings tracker.",
+   "caption": "Story text only. Pick one thing to skip this month and move that money to the deposit account the same day. Reply with yours and the best swaps go in next week's post.",
+   "hashtags": [
+    "#christmasbudget",
+    "#savingmoneytips",
+    "#savingforahouse",
+    "#firsthomeaus",
+    "#budgetingaustralia"
+   ],
+   "why": "Easy to answer, and the replies become next week's content.",
+   "measure": "Poll votes and replies",
+   "minutes": 5
+  },
+  {
+   "day": 4,
+   "format": "Reel",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "Comparing rent to a repayment? You're missing half the bill.",
+   "on_screen": [
+    "Comparing rent to a repayment? You're missing half the bill.",
+    "Council rates",
+    "Water rates",
+    "Home insurance",
+    "Strata, if it's a unit",
+    "Money set aside for repairs",
+    "Add these, then compare"
+   ],
+   "show": "Overhead shot: hands writing a list on paper, then tapping the numbers into a phone calculator.",
+   "caption": "Comparing your rent to a mortgage repayment is fair, as long as you add what owners pay on top: council and water rates, insurance, strata for units, and something put aside for repairs.\n\nIt changes the maths for a lot of people, in both directions.\n\nSend this to the person you're buying with.",
+   "hashtags": [
+    "#firsthomebuyertips",
+    "#homeloanaustralia",
+    "#budgetingaustralia",
+    "#firsthomeaus",
+    "#australianproperty"
+   ],
+   "why": "Corrects a comparison nearly every renter makes.",
+   "measure": "Shares",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s",
+    "11-13s",
+    "13-15s"
+   ]
+  },
+  {
+   "day": 5,
+   "format": "Pin",
+   "objective": "Discovery",
+   "pillar": "Small saving wins",
+   "hook": "Five ways to save $50 this December",
+   "on_screen": [
+    "Five ways to save $50 this December",
+    "Set a gift limit with family",
+    "Swap one takeaway night for leftovers",
+    "Sell one thing you don't use",
+    "Pause one streaming service until February",
+    "Write the sales list before Boxing Day"
+   ],
+   "show": "Tall pin in your brand colours, one tip per line, a small screenshot of the savings tracker at the bottom.",
+   "caption": "Fifty dollars doesn't sound like much until it goes straight into the deposit account the same day, five weeks in a row.\n\nPin this for the week before Christmas.",
+   "hashtags": [
+    "#savingmoneytips",
+    "#christmasbudget",
+    "#savingforahouse",
+    "#moneytipsaustralia",
+    "#firsthomeaus"
+   ],
+   "why": "December money posts get searched, and pins keep getting found for months.",
+   "measure": "Saves and outbound clicks",
+   "minutes": 10
+  },
+  {
+   "day": 6,
+   "format": "Reel",
+   "objective": "Bridging",
+   "pillar": "Small saving wins",
+   "hook": "Where did December's money go? Log it in ten seconds.",
+   "on_screen": [
+    "Where did December's money go? Log it in ten seconds.",
+    "Open the spending screen",
+    "Add the amount",
+    "Pick the category",
+    "See what could have gone to savings"
+   ],
+   "show": "Screen record logging three amounts in the planner's spending tracker, then the weekly total updating.",
+   "caption": "December is when money quietly disappears. Logging it as you go shows what could have gone to the deposit instead, and it takes less time than finding a receipt.\n\nIt's the spending tracker inside First Home, Sorted. Link in bio.",
+   "hashtags": [
+    "#budgetingaustralia",
+    "#savingforahouse",
+    "#firsthomeaus",
+    "#moneytipsaustralia",
+    "#firsthomebuyertips"
+   ],
+   "why": "Shows the product solving a problem everyone has this month.",
+   "measure": "Link clicks",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s"
+   ]
+  },
+  {
+   "day": 7,
+   "format": "Carousel",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "What a quarter of a per cent does to a $600,000 loan",
+   "on_screen": [
+    "What a quarter of a per cent does to a $600,000 loan",
+    "Example only: 30 years, principal and interest",
+    "At 6.00%: about $3,597 a month",
+    "At 6.25%: about $3,694 a month",
+    "About $97 more, every month",
+    "Ask your broker which rate to plan for"
+   ],
+   "show": "Carousel with one big number per slide in your brand colours. Last slide: a calculator on a desk.",
+   "caption": "These are example rates, not today's rates, so the maths is easy to follow. A quarter of a per cent on a $600,000 loan over 30 years is roughly $97 a month.\n\nWhen you're working out what you can afford, it's worth knowing what one more move would cost you. Your broker or lender can tell you which rate they assess you at.\n\nSave this before your next chat with a broker.",
+   "hashtags": [
+    "#interestrates",
+    "#mortgageaustralia",
+    "#homeloanaustralia",
+    "#firsthomeaus",
+    "#savingforahouse"
+   ],
+   "why": "Turns rate news into a number people can feel.",
+   "measure": "Saves and shares",
+   "minutes": 15
+  },
+  {
+   "day": 8,
+   "format": "Story",
+   "objective": "Community",
+   "pillar": "From the agency side",
+   "hook": "Ask me anything about buying, from the agency side",
+   "on_screen": [
+    "Ask me anything about buying, from the agency side",
+    "Question box below",
+    "Answers this week"
+   ],
+   "show": "Question sticker over a photo of a set of keys or a coffee on your desk.",
+   "caption": "Story text only. Ten years in a real estate office means a lot of questions from the other side of the desk. Ask anything about open homes, contracts, offers or settlement. No loan advice, just how it works.",
+   "hashtags": [
+    "#firsthomebuyer",
+    "#realestateaustralia",
+    "#firsthomeaus",
+    "#househunting",
+    "#firsthomebuyertips"
+   ],
+   "why": "Questions show what people need, and answers become posts.",
+   "measure": "Questions asked",
+   "minutes": 5
+  },
+  {
+   "day": 9,
+   "format": "Reel",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "Three things serious buyers do at an open home",
+   "on_screen": [
+    "Three things serious buyers do at an open home",
+    "Ask for the contract",
+    "Check the water pressure and the windows",
+    "Come back for a second look",
+    "That's who an agent follows up first"
+   ],
+   "show": "Hands turning on a tap, opening a window, then a shot walking out a front door. Your own place is fine.",
+   "caption": "From ten years running a real estate office: the people who ask for the contract, check the boring stuff and come back a second time are the ones an agent takes seriously.\n\nIt also means you find the problems before you're attached to the place.\n\nWhat do you check first at an open home?",
+   "hashtags": [
+    "#openhome",
+    "#househunting",
+    "#firsthomebuyertips",
+    "#realestateaustralia",
+    "#firsthomebuyer"
+   ],
+   "why": "Insider knowledge people can use this weekend.",
+   "measure": "Saves",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s"
+   ]
+  },
+  {
+   "day": 10,
+   "format": "Carousel",
+   "objective": "Bridging",
+   "pillar": "Costs nobody mentions",
+   "hook": "Your deposit target, worked out properly",
+   "on_screen": [
+    "Your deposit target, worked out properly",
+    "The deposit itself",
+    "Plus stamp duty, if your state charges it",
+    "Plus inspections and the conveyancer",
+    "Plus loan fees and moving",
+    "The planner adds it all up"
+   ],
+   "show": "Carousel: slides stack the costs one on top of the other like a growing pile. Last slide shows the deposit goal screen.",
+   "caption": "The deposit is the number everyone quotes. The target is the deposit plus everything else that leaves your account before you get the keys.\n\nThe deposit goal screen in First Home, Sorted adds it up for your price and shows the date you'll get there. Link in bio.",
+   "hashtags": [
+    "#savingforahouse",
+    "#firsthomeaus",
+    "#depositsaving",
+    "#firsthomebuyertips",
+    "#homeloanaustralia"
+   ],
+   "why": "Moves people from a problem they recognise to the screen that solves it.",
+   "measure": "Link clicks",
+   "minutes": 15
+  },
+  {
+   "day": 11,
+   "format": "Pin",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "First home costs checklist for 2027",
+   "on_screen": [
+    "First home costs checklist for 2027",
+    "Deposit",
+    "Stamp duty or your state's concession",
+    "Building and pest inspection",
+    "Conveyancer",
+    "Loan application fees",
+    "Moving and connections"
+   ],
+   "show": "Tall pin in your brand colours, styled like a tick list.",
+   "caption": "Every cost that comes out of your savings before settlement, on one list. Some won't apply to you, depending on your state and your loan.\n\nPin it now so it's there when you start looking.",
+   "hashtags": [
+    "#firsthomebuyertips",
+    "#firsthomeaus",
+    "#australianproperty",
+    "#savingforahouse",
+    "#househunting"
+   ],
+   "why": "Checklists get saved and pinned more than anything else in this niche.",
+   "measure": "Saves",
+   "minutes": 10
+  },
+  {
+   "day": 12,
+   "format": "Reel",
+   "objective": "Discovery",
+   "pillar": "Small saving wins",
+   "hook": "Christmas bonus or tax refund? Split it before it disappears.",
+   "on_screen": [
+    "Christmas bonus or tax refund? Split it before it disappears.",
+    "Half to the deposit account",
+    "A quarter for Christmas",
+    "A quarter for January bills",
+    "Move it the day it lands"
+   ],
+   "show": "Hands moving three coloured envelopes across a table, one at a time.",
+   "caption": "Not everyone gets a bonus, but the same split works for a tax refund, a birthday cheque or a side job payment.\n\nThe trick is moving it the day it arrives, before it blends into everyday spending.\n\nWhat would you do with the half?",
+   "hashtags": [
+    "#savingmoneytips",
+    "#savingforahouse",
+    "#moneytipsaustralia",
+    "#christmasbudget",
+    "#firsthomeaus"
+   ],
+   "why": "A simple rule people can use this month.",
+   "measure": "Saves and comments",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s"
+   ]
+  },
+  {
+   "day": 13,
+   "format": "Carousel",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "Auction or private sale: what changes for you",
+   "on_screen": [
+    "Auction or private sale: what changes for you",
+    "At auction there's no cooling-off period",
+    "So finance and inspections happen before the day",
+    "Private sales can usually have conditions",
+    "Cooling-off rules depend on your state"
+   ],
+   "show": "Carousel split down the middle, auction on one side and private sale on the other, in your two brand colours.",
+   "caption": "The biggest difference for first home buyers is timing. At auction, you need your finance and inspections sorted before you raise your hand, because there's no cooling-off period.\n\nPrivate sales usually let you add conditions, and cooling-off rules vary by state, so check yours.\n\nSave this for your first auction.",
+   "hashtags": [
+    "#auctionday",
+    "#firsthomebuyer",
+    "#realestateaustralia",
+    "#househunting",
+    "#firsthomebuyertips"
+   ],
+   "why": "Clears up a question buyers are embarrassed to ask.",
+   "measure": "Saves",
+   "minutes": 15
+  },
+  {
+   "day": 14,
+   "format": "Story",
+   "objective": "Conversion",
+   "pillar": "Small saving wins",
+   "hook": "Last week of 2026. Set your date for 2027.",
+   "on_screen": [
+    "Last week of 2026. Set your date for 2027.",
+    "The planner shows the month you'll get there",
+    "Tap the link"
+   ],
+   "show": "Screen recording of the deposit goal date changing as you drag the savings slider, with a link sticker.",
+   "caption": "Story text only. If the new year is when you want to get serious, start with a date. First Home, Sorted works out your real target and the month you'll reach it.",
+   "hashtags": [
+    "#newyeargoals",
+    "#savingforahouse",
+    "#firsthomeaus",
+    "#depositsaving",
+    "#firsthomebuyertips"
+   ],
+   "why": "Catches people at the moment they're setting goals.",
+   "measure": "Link taps",
+   "minutes": 5
+  },
+  {
+   "day": 15,
+   "format": "Reel",
+   "objective": "Bridging",
+   "pillar": "Small saving wins",
+   "hook": "Drag one slider and watch your date move",
+   "on_screen": [
+    "Drag one slider and watch your date move",
+    "Save $50 more a week",
+    "Your date comes closer",
+    "That's what keeps you going",
+    "First Home, Sorted. Link in bio."
+   ],
+   "show": "Screen record dragging the weekly savings slider and the target date jumping earlier. Slow, smooth, two takes.",
+   "caption": "Seeing the date move is more motivating than any savings quote. Change what you put away each week and the planner shows the month you'll get there.\n\nTry it with your own numbers. Link in bio.",
+   "hashtags": [
+    "#savingforahouse",
+    "#depositsaving",
+    "#firsthomeaus",
+    "#savingmoneytips",
+    "#firsthomebuyertips"
+   ],
+   "why": "Lets the product's best moment sell it.",
+   "measure": "Link clicks",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s"
+   ]
+  },
+  {
+   "day": 16,
+   "format": "Carousel",
+   "objective": "Community",
+   "pillar": "Small saving wins",
+   "hook": "Your 2027 saving goal, in one sentence",
+   "on_screen": [
+    "Your 2027 saving goal, in one sentence",
+    "By ___ I'll have $___",
+    "Write yours in the comments",
+    "Saying it out loud helps",
+    "Come back in June and check"
+   ],
+   "show": "Text-only carousel on your brand colours, with a blank line people can picture filling in.",
+   "caption": "Write it down, say it out loud, then check it halfway through the year. That's the whole system.\n\nPut yours in the comments and come back to it in June.",
+   "hashtags": [
+    "#newyeargoals",
+    "#savingforahouse",
+    "#firsthomeaus",
+    "#depositsaving",
+    "#moneytipsaustralia"
+   ],
+   "why": "Gets comments and gives people a reason to come back.",
+   "measure": "Comments",
+   "minutes": 10
+  },
+  {
+   "day": 17,
+   "format": "Reel",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "The 5% Deposit Scheme doesn't mean 5% is all you need",
+   "on_screen": [
+    "The 5% Deposit Scheme doesn't mean 5% is all you need",
+    "It lets you buy with 5% down",
+    "Without lenders mortgage insurance",
+    "Stamp duty and fees are still yours",
+    "Unless your state gives a concession",
+    "Check before you set your target"
+   ],
+   "show": "Hands holding a phone showing the Housing Australia scheme page, then scrolling to the costs list in the planner.",
+   "caption": "More than 102,000 first home buyers have used the 5% Deposit Scheme since it was expanded in October 2025. It means you can buy with a 5% deposit and no lenders mortgage insurance.\n\nIt doesn't cover stamp duty, inspections or fees. Some states cut or waive stamp duty for first home buyers, so check yours before you set your target.\n\nSave this so you plan for the full amount.",
+   "hashtags": [
+    "#firsthomeaus",
+    "#5percentdeposit",
+    "#firsthomebuyertips",
+    "#savingforahouse",
+    "#homeloanaustralia"
+   ],
+   "why": "Answers the most common misunderstanding about the scheme.",
+   "measure": "Saves and shares",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s",
+    "11-13s"
+   ]
+  },
+  {
+   "day": 18,
+   "format": "Pin",
+   "objective": "Bridging",
+   "pillar": "Costs nobody mentions",
+   "hook": "Grants and schemes for first home buyers, in one place",
+   "on_screen": [
+    "Grants and schemes for first home buyers, in one place",
+    "The 5% Deposit Scheme",
+    "State first home owner grants",
+    "Stamp duty concessions",
+    "The First Home Super Saver Scheme",
+    "Each one linked in the planner"
+   ],
+   "show": "Tall pin with each scheme as a coloured tag, and a planner screenshot at the bottom.",
+   "caption": "The help on offer depends on where you live and what you buy. The planner's grants screen links every scheme to its official page, so you're reading the real rules.\n\nFirst Home, Sorted. Link in bio.",
+   "hashtags": [
+    "#firsthomeaus",
+    "#firsthomebuyertips",
+    "#australianproperty",
+    "#savingforahouse",
+    "#homeloanaustralia"
+   ],
+   "why": "Pins about grants get searched all year.",
+   "measure": "Outbound clicks",
+   "minutes": 10
+  },
+  {
+   "day": 19,
+   "format": "Reel",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "What happens between 'sold' and getting the keys",
+   "on_screen": [
+    "What happens between 'sold' and getting the keys",
+    "Contract signed, deposit paid",
+    "Finance approval made final",
+    "Inspections done, if they're conditions",
+    "Pre-settlement inspection",
+    "Then the keys"
+   ],
+   "show": "Hands signing a page, a calendar being ticked, then keys dropped into a palm.",
+   "caption": "From the agency side, this is the stretch first home buyers know least about. Settlement usually takes weeks, and there's a lot happening in the background.\n\nYour conveyancer and lender do most of it, but knowing the steps means fewer surprises.\n\nFollow for more from the other side of the desk.",
+   "hashtags": [
+    "#settlementday",
+    "#firsthomebuyer",
+    "#realestateaustralia",
+    "#firsthomebuyertips",
+    "#firsthomeaus"
+   ],
+   "why": "Builds trust by explaining the part nobody explains.",
+   "measure": "Follows",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s",
+    "11-13s"
+   ]
+  },
+  {
+   "day": 20,
+   "format": "Carousel",
+   "objective": "Discovery",
+   "pillar": "Small saving wins",
+   "hook": "New year saving plans fail by February. Make yours boring.",
+   "on_screen": [
+    "New year saving plans fail by February. Make yours boring.",
+    "Pick one amount",
+    "Automate it on payday",
+    "Check it weekly, not daily",
+    "Review it once a month",
+    "Boring is what lasts"
+   ],
+   "show": "Carousel with a calm, plain look: one instruction per slide, lots of space.",
+   "caption": "The plans that last aren't the exciting ones. One amount, moved automatically on payday, checked once a week.\n\nSet it up before January gets busy.\n\nSave this for payday.",
+   "hashtags": [
+    "#newyeargoals",
+    "#savingmoneytips",
+    "#savingforahouse",
+    "#budgetingaustralia",
+    "#firsthomeaus"
+   ],
+   "why": "Pushes back on resolution hype, which gets shared.",
+   "measure": "Shares",
+   "minutes": 15
+  },
+  {
+   "day": 21,
+   "format": "Story",
+   "objective": "Community",
+   "pillar": "Small saving wins",
+   "hook": "Are you buying in 2027?",
+   "on_screen": [
+    "Are you buying in 2027?",
+    "Poll: this year, next year, just started saving"
+   ],
+   "show": "Poll sticker over a photo of a street of houses or your laptop with listings open.",
+   "caption": "Story text only. Quick one: where are you at? It helps me plan what to post next year.",
+   "hashtags": [
+    "#firsthomeaus",
+    "#savingforahouse",
+    "#househunting",
+    "#firsthomebuyer",
+    "#australianproperty"
+   ],
+   "why": "Tells her who's following and gives easy engagement.",
+   "measure": "Poll votes",
+   "minutes": 5
+  },
+  {
+   "day": 22,
+   "format": "Reel",
+   "objective": "Discovery",
+   "pillar": "Costs nobody mentions",
+   "hook": "You might pay for an inspection on a house you don't buy",
+   "on_screen": [
+    "You might pay for an inspection on a house you don't buy",
+    "That's the point of it",
+    "Budget for more than one",
+    "It costs less than buying the problem"
+   ],
+   "show": "Hands holding a torch to a ceiling corner, then a close-up of a crack in plaster.",
+   "caption": "A building and pest inspection is there to tell you when to walk away. If it does its job, you might pay for one on a house you never buy.\n\nPut more than one in your budget so it doesn't feel like money lost.\n\nWho else needs to hear this?",
+   "hashtags": [
+    "#buildingandpest",
+    "#firsthomebuyertips",
+    "#househunting",
+    "#firsthomeaus",
+    "#australianproperty"
+   ],
+   "why": "Reframes a cost people resent, which gets shares.",
+   "measure": "Shares",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s"
+   ]
+  },
+  {
+   "day": 23,
+   "format": "Carousel",
+   "objective": "Authority",
+   "pillar": "From the agency side",
+   "hook": "What to ask an agent at an open home",
+   "on_screen": [
+    "What to ask an agent at an open home",
+    "How long has it been listed?",
+    "Has there been an offer?",
+    "What's included in the sale?",
+    "Can I see the contract?",
+    "Write the answers down straight after"
+   ],
+   "show": "Carousel styled like notes on a phone, one question per slide.",
+   "caption": "Agents expect these questions, and the answers tell you a lot. If they can't share something, that tells you something too.\n\nWrite the answers down in the car, before the next open home blurs into this one.\n\nSave this for Saturday.",
+   "hashtags": [
+    "#openhome",
+    "#househunting",
+    "#firsthomebuyertips",
+    "#realestateaustralia",
+    "#firsthomebuyer"
+   ],
+   "why": "Practical, saveable and in her area of real experience.",
+   "measure": "Saves",
+   "minutes": 15
+  },
+  {
+   "day": 24,
+   "format": "Reel",
+   "objective": "Conversion",
+   "pillar": "Small saving wins",
+   "hook": "Everything in First Home, Sorted, in 20 seconds",
+   "on_screen": [
+    "Everything in First Home, Sorted, in 20 seconds",
+    "Your real deposit target",
+    "Where your money goes",
+    "Your saving plan",
+    "Every grant and scheme",
+    "The month you'll get there"
+   ],
+   "show": "Fast screen record tapping through each screen of the planner, one second each.",
+   "caption": "Your real target with every cost included, a spending tracker, your saving plan, every grant and scheme with official links, and the month you'll get there.\n\nIt works on your phone and saves as you go. Link in bio.",
+   "hashtags": [
+    "#firsthomeaus",
+    "#savingforahouse",
+    "#firsthomebuyertips",
+    "#depositsaving",
+    "#homeloanaustralia"
+   ],
+   "why": "Shows the whole product for people who are ready.",
+   "measure": "Link clicks and sales",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s",
+    "11-13s"
+   ]
+  },
+  {
+   "day": 25,
+   "format": "Pin",
+   "objective": "Discovery",
+   "pillar": "Small saving wins",
+   "hook": "How to set up a house deposit account",
+   "on_screen": [
+    "How to set up a house deposit account",
+    "Keep it separate from everyday spending",
+    "No card attached",
+    "Automatic transfer on payday",
+    "Check the interest rate every few months"
+   ],
+   "show": "Tall pin with four steps and simple icons in your brand colours.",
+   "caption": "The less you see it, the less you spend it. Four settings that make a deposit account do its job.\n\nPin this for your next bank appointment.",
+   "hashtags": [
+    "#savingforahouse",
+    "#depositsaving",
+    "#moneytipsaustralia",
+    "#firsthomeaus",
+    "#savingmoneytips"
+   ],
+   "why": "A simple how-to that gets pinned.",
+   "measure": "Saves",
+   "minutes": 10
+  },
+  {
+   "day": 26,
+   "format": "Carousel",
+   "objective": "Bridging",
+   "pillar": "Costs nobody mentions",
+   "hook": "Stamp duty in four slides",
+   "on_screen": [
+    "Stamp duty in four slides",
+    "It's a state tax on buying property",
+    "Some states cut it for first home buyers",
+    "The limits change, so check the date",
+    "The planner links your state's official page"
+   ],
+   "show": "Four-slide carousel, one big line per slide, with a map of Australia on the cover.",
+   "caption": "Stamp duty can be one of the biggest costs on top of your deposit, or close to nothing, depending on your state, the price and whether you qualify for a concession.\n\nThe grants screen in First Home, Sorted links each state's official page. Link in bio.",
+   "hashtags": [
+    "#stampduty",
+    "#firsthomeaus",
+    "#firsthomebuyertips",
+    "#australianproperty",
+    "#savingforahouse"
+   ],
+   "why": "Explains a confusing cost and points to where the answer lives.",
+   "measure": "Link clicks",
+   "minutes": 15
+  },
+  {
+   "day": 27,
+   "format": "Story",
+   "objective": "Bridging",
+   "pillar": "Small saving wins",
+   "hook": "Sunday check-in: open your tracker",
+   "on_screen": [
+    "Sunday check-in: open your tracker",
+    "How much went to savings this week?",
+    "Tap to log it"
+   ],
+   "show": "Screen recording of the weekly total in the tracker, with a link sticker.",
+   "caption": "Story text only. Two minutes, once a week. Log what went in, see the total, close the app.",
+   "hashtags": [
+    "#savingforahouse",
+    "#budgetingaustralia",
+    "#firsthomeaus",
+    "#depositsaving",
+    "#savingmoneytips"
+   ],
+   "why": "A weekly habit that keeps buyers using the product.",
+   "measure": "Link taps",
+   "minutes": 5
+  },
+  {
+   "day": 28,
+   "format": "Reel",
+   "objective": "Discovery",
+   "pillar": "From the agency side",
+   "hook": "Agents can't say what the owner will take. They can say this.",
+   "on_screen": [
+    "Agents can't say what the owner will take. They can say this.",
+    "Recent sales nearby",
+    "How many people came through",
+    "Whether there's been an offer",
+    "What's included"
+   ],
+   "show": "Walking up a footpath to an open home sign, then hands holding a printed list of recent sales.",
+   "caption": "From ten years in a real estate office: the agent works for the seller, so some things they can't share. But there's plenty they can, and most buyers never ask.\n\nRecent sales, interest levels and what's included help you decide what to offer.\n\nSave this before your next open home.",
+   "hashtags": [
+    "#openhome",
+    "#realestateaustralia",
+    "#househunting",
+    "#firsthomebuyer",
+    "#firsthomebuyertips"
+   ],
+   "why": "Insider angle that challenges what buyers assume.",
+   "measure": "Saves and follows",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s"
+   ]
+  },
+  {
+   "day": 29,
+   "format": "Carousel",
+   "objective": "Conversion",
+   "pillar": "Costs nobody mentions",
+   "hook": "Start 2027 knowing your number",
+   "on_screen": [
+    "Start 2027 knowing your number",
+    "Your deposit target, every cost included",
+    "A date to aim for",
+    "A plan you'll actually check",
+    "First Home, Sorted. Link in bio."
+   ],
+   "show": "Carousel in your brand colours with a planner screenshot on each slide.",
+   "caption": "If buying is on the list for 2027, start with the number and the date. First Home, Sorted works out both, then keeps you on track week by week.\n\nIt's on your phone in two minutes. Link in bio.",
+   "hashtags": [
+    "#newyeargoals",
+    "#firsthomeaus",
+    "#savingforahouse",
+    "#depositsaving",
+    "#firsthomebuyertips"
+   ],
+   "why": "A clear offer timed for new year planning.",
+   "measure": "Sales",
+   "minutes": 15
+  },
+  {
+   "day": 30,
+   "format": "Reel",
+   "objective": "Community",
+   "pillar": "Small saving wins",
+   "hook": "One year from now, where do you want to be?",
+   "on_screen": [
+    "One year from now, where do you want to be?",
+    "Keys in hand",
+    "Halfway there",
+    "Just started",
+    "Tell me in the comments"
+   ],
+   "show": "Slow shot of a front door, then keys on a bench. Calm music.",
+   "caption": "No wrong answer. Halfway there in a year is a big deal.\n\nTell me where you want to be by next December, and come back to this post then.",
+   "hashtags": [
+    "#newyeargoals",
+    "#firsthomeaus",
+    "#savingforahouse",
+    "#firsthomebuyer",
+    "#australianproperty"
+   ],
+   "why": "Ends the month with a conversation, not a sale.",
+   "measure": "Comments",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-11s"
+   ]
+  }
+ ],
+ "content_strategy": {
+  "mix_note": "Rate news and Christmas spending lead the first fortnight, then it turns to new year goals and setting a date.",
+  "weeks": [
+   {
+    "week": 1,
+    "focus": "What the rate rises mean for your number"
+   },
+   {
+    "week": 2,
+    "focus": "Saving through December without the guilt"
+   },
+   {
+    "week": 3,
+    "focus": "From the agency side: auctions, contracts, settlement"
+   },
+   {
+    "week": 4,
+    "focus": "Set your date for 2027"
+   },
+   {
+    "week": 5,
+    "focus": "Start the year with a plan"
+   }
+  ]
+ }
+}

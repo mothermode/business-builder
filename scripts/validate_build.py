@@ -1,6 +1,8 @@
 """Check a Launchwell build JSON before it is saved to orders.build.
 
 Usage: python3 scripts/validate_build.py build.json
+       python3 scripts/validate_build.py --drop drop.json parent_build.json [earlier_drops.json]
+       python3 scripts/validate_build.py --extra extra.json parent_build.json
 Exits 0 and prints OK when the build is ready to deliver, otherwise prints every problem and exits 1.
 """
 import json
@@ -51,6 +53,110 @@ def get(b, dotted):
     for k in dotted.split("."):
         b = (b or {}).get(k) if isinstance(b, dict) else None
     return b
+OBJ = {"Discovery": (10, 14), "Authority": (4, 8), "Bridging": (4, 8), "Conversion": (2, 5), "Community": (2, 5)}
+
+
+def check_posts(cp, pillars, name, n):
+    """Posts for the 30-day plan, a monthly drop (30) or an extra's launch (10)."""
+    errs = []
+    need = lambda cond, msg: errs.append(msg) if not cond else None
+    need(sorted(int(x.get("day", 0)) for x in cp if str(x.get("day", "")).isdigit()) == list(range(1, n + 1)), f"{name} needs days 1 to {n}, one each")
+    for i, x in enumerate(cp):
+        os_ = x.get("on_screen") or []
+        need(2 <= len(os_) <= 8 and all(words(l) <= 14 for l in os_), f"{name}[{i}].on_screen needs 2 to 8 lines of 14 words or fewer")
+        need(os_ and os_[0].strip().lower() == str(x.get("hook", "")).strip().lower(), f"{name}[{i}].on_screen must open with the hook")
+        tags = x.get("hashtags") or []
+        need(len(tags) == 5 and all(re.fullmatch(r"#[a-z0-9]+", t) for t in tags), f"{name}[{i}].hashtags needs exactly 5 lowercase niche hashtags")
+        for k in ("format", "pillar", "hook", "show", "caption"):
+            need(x.get(k), f"{name}[{i}].{k} missing")
+        need(x.get("format") in ("Reel", "Carousel", "Story", "Pin"), f"{name}[{i}].format must be Reel, Carousel, Story or Pin")
+        need(x.get("pillar") in pillars, f"{name}[{i}].pillar must be one of the blueprint pillar titles")
+        need(words(x.get("hook")) <= 14, f"{name}[{i}].hook is over 14 words")
+        need(words(x.get("show")) <= 28, f"{name}[{i}].show is over 28 words")
+        need(words(x.get("caption")) <= 120, f"{name}[{i}].caption is over 120 words")
+        need(x.get("objective") in OBJ, f"{name}[{i}].objective must be one of {', '.join(OBJ)}")
+        need(x.get("why") and x.get("measure") and isinstance(x.get("minutes"), int), f"{name}[{i}] needs why, measure and minutes")
+        if x.get("format") == "Reel":
+            need(len(x.get("timings") or []) == len(x.get("on_screen") or []), f"{name}[{i}] reel needs a timing for every on_screen line")
+    if n == 30:
+        for o, (lo, hi) in OBJ.items():
+            k = sum(1 for x in cp if x.get("objective") == o)
+            need(lo <= k <= hi, f"{name} has {k} {o} posts; aim for {lo} to {hi}")
+    ends = [str(x.get("caption", "")).strip().split("\n")[-1].strip().lower() for x in cp]
+    for e in set(ends):
+        need(ends.count(e) <= 3, f"the same closing line is used {ends.count(e)} times in {name}: vary the call to action ({e[:50]!r})")
+    return errs
+
+
+def scan(x, root):
+    """Banned phrases and walls of text in any part of a build, drop or extra."""
+    errs = []
+    for path, t in texts(x, root):
+        if words(t) > 60 and not any(k in path for k in (".caption", "emails.", ".description")):
+            errs.append(f"wall of text at {path} ({words(t)} words)")
+        for rx, why in BANNED:
+            if why.startswith("we/us") and any(k in path for k in (".caption", ".say", "content_plan", "posts", "emails.", ".options", ".questions")):
+                continue
+            m = re.search(rx, t, re.I | re.M)
+            if m:
+                errs.append(f"{why} at {path}: {m.group(0)!r}")
+    return errs
+
+
+def check_drop(d, parent):
+    """A member's monthly drop: opportunity report, product idea and 30 posts."""
+    errs = []
+    need = lambda cond, msg: errs.append(msg) if not cond else None
+    r = d.get("report") or {}
+    need(r.get("headline") and words(r.get("headline")) <= 14, "report.headline missing or over 14 words")
+    need(r.get("summary") and words(r.get("summary")) <= 60, "report.summary missing or over 60 words")
+    need(r.get("checked"), "report.checked (today's date) missing")
+    need(2 <= len(r.get("signals") or []) <= 4 and all(str(x.get("url", "")).startswith("https://") and x.get("stat") and x.get("source") for x in r.get("signals") or []),
+         "report.signals needs 2 to 4 {stat, signal, source, url} with real https sources")
+    need(len(r.get("opportunities") or []) == 3 and all(o.get("title") and o.get("why") and o.get("move") for o in r.get("opportunities") or []), "report.opportunities needs exactly 3 {title, why, move}")
+    for i, o in enumerate(r.get("opportunities") or []):
+        need(words(o.get("why")) <= 40 and words(o.get("move")) <= 30, f"report.opportunities[{i}] why <=40 words, move <=30")
+    need(2 <= len(r.get("dates") or []) <= 6, "report.dates needs 2 to 6 {date, what, idea} for the month ahead")
+    i_ = d.get("idea") or {}
+    need(all(i_.get(k) for k in ("name", "what", "why_now", "screens")), "idea needs name, what, why_now and screens")
+    need(4 <= len(i_.get("screens") or []) <= 8, "idea.screens needs 4 to 8 screen titles")
+    need(words(i_.get("what")) <= 40 and words(i_.get("why_now")) <= 35, "idea.what <=40 words, idea.why_now <=35")
+    need(isinstance(i_.get("price_aud"), (int, float)), "idea.price_aud must be a number")
+    names = {str(x.get("idea", {}).get("name", "")).lower() for x in parent.get("_drops", [])}
+    need(str(i_.get("name", "")).lower() not in names, "idea repeats an earlier month's idea")
+    pillars = {p.get("title") for p in (parent.get("blueprint") or {}).get("pillars") or [] if isinstance(p, dict)}
+    errs += check_posts(d.get("content_plan") or [], pillars, "content_plan", 30)
+    old = {str(x.get("hook", "")).strip().lower() for x in parent.get("content_plan") or []}
+    for dd in parent.get("_drops", []):
+        old |= {str(x.get("hook", "")).strip().lower() for x in dd.get("content_plan") or []}
+    rep = [x.get("hook") for x in d.get("content_plan") or [] if str(x.get("hook", "")).strip().lower() in old]
+    need(not rep, f"{len(rep)} hooks repeat earlier posts: write new ones ({rep[:2]})")
+    st = d.get("content_strategy") or {}
+    need(len(st.get("weeks") or []) >= 4 and st.get("mix_note"), "content_strategy needs weeks (4+) and mix_note")
+    return errs + scan(d, "drop")
+
+
+def check_extra(x, parent):
+    """An extra product: same brand, its own product, sales copy and 10 launch posts."""
+    errs = []
+    need = lambda cond, msg: errs.append(msg) if not cond else None
+    p = x.get("product") or {}
+    need(p.get("title") and len(p.get("screens") or []) >= 4, "product needs a title and at least 4 screens")
+    s = x.get("sales") or {}
+    need(all(s.get(k) for k in ("headline", "sub", "bullets", "description", "price_aud")), "sales needs headline, sub, bullets, description and price_aud")
+    need(words(s.get("headline")) <= 9 and words(s.get("sub")) <= 16 and words(s.get("description")) <= 90, "sales: headline <=9, sub <=16, description <=90 words")
+    need(4 <= len(s.get("bullets") or []) <= 6, "sales.bullets needs 4 to 6")
+    pillars = {q.get("title") for q in (parent.get("blueprint") or {}).get("pillars") or [] if isinstance(q, dict)}
+    errs += check_posts(x.get("posts") or [], pillars, "posts", 10)
+    if p.get("screens"):
+        try:
+            files = build_interactive({**p, "look": parent.get("look"), "template": parent.get("template"), "brand": parent.get("name", "")})
+            errs += [f"product: {w}" for w in WARNINGS]
+            if len(files["index.html"]) > 2_500_000:
+                errs.append("product index.html is over 2.5 MB")
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"product failed to build: {e}")
+    return errs + scan(x, "extra")
 
 
 def check(b):
@@ -86,34 +192,8 @@ def check(b):
     br = b.get("brand") or {}
     for k in ("words", "say", "avoid", "bio"):
         need(br.get(k), f"brand.{k} missing")
-    cp = b.get("content_plan") or []
-    need(sorted(int(x.get("day", 0)) for x in cp if str(x.get("day", "")).isdigit()) == list(range(1, 31)), "content_plan needs days 1 to 30, one each")
     pillars = {p.get("title") for p in (b.get("blueprint") or {}).get("pillars") or [] if isinstance(p, dict)}
-    for i, x in enumerate(cp):
-        os_ = x.get("on_screen") or []
-        need(2 <= len(os_) <= 8 and all(words(l) <= 14 for l in os_), f"content_plan[{i}].on_screen needs 2 to 8 lines of 14 words or fewer")
-        need(os_ and os_[0].strip().lower() == str(x.get("hook", "")).strip().lower(), f"content_plan[{i}].on_screen must open with the hook")
-        tags = x.get("hashtags") or []
-        need(len(tags) == 5 and all(re.fullmatch(r"#[a-z0-9]+", t) for t in tags), f"content_plan[{i}].hashtags needs exactly 5 lowercase niche hashtags")
-        for k in ("format", "pillar", "hook", "show", "caption"):
-            need(x.get(k), f"content_plan[{i}].{k} missing")
-        need(x.get("format") in ("Reel", "Carousel", "Story", "Pin"), f"content_plan[{i}].format must be Reel, Carousel, Story or Pin")
-        need(x.get("pillar") in pillars, f"content_plan[{i}].pillar must be one of the blueprint pillar titles")
-        need(words(x.get("hook")) <= 14, f"content_plan[{i}].hook is over 14 words")
-        need(words(x.get("show")) <= 28, f"content_plan[{i}].show is over 28 words")
-        need(words(x.get("caption")) <= 120, f"content_plan[{i}].caption is over 120 words")
-    OBJ = {"Discovery": (10, 14), "Authority": (4, 8), "Bridging": (4, 8), "Conversion": (2, 5), "Community": (2, 5)}
-    for o, (lo, hi) in OBJ.items():
-        n = sum(1 for x in cp if x.get("objective") == o)
-        need(lo <= n <= hi, f"content_plan has {n} {o} posts; aim for {lo} to {hi}")
-    for i, x in enumerate(cp):
-        need(x.get("objective") in OBJ, f"content_plan[{i}].objective must be one of {', '.join(OBJ)}")
-        need(x.get("why") and x.get("measure") and isinstance(x.get("minutes"), int), f"content_plan[{i}] needs why, measure and minutes")
-        if x.get("format") in ("Reel", "Story") and x.get("format") == "Reel":
-            need(len(x.get("timings") or []) == len(x.get("on_screen") or []), f"content_plan[{i}] reel needs a timing for every on_screen line")
-    ends = [str(x.get("caption", "")).strip().split("\n")[-1].strip().lower() for x in cp]
-    for e in set(ends):
-        need(ends.count(e) <= 3, f"the same closing line is used {ends.count(e)} times: vary the call to action ({e[:50]!r})")
+    errs += check_posts(b.get("content_plan") or [], pillars, "content_plan", 30)
     st = b.get("content_strategy") or {}
     need(len(st.get("weeks") or []) >= 4, "content_strategy.weeks needs a focus for each week")
     need(len(st.get("filming") or []) >= 4 and all(w.get("clips") for w in st.get("filming") or []), "content_strategy.filming needs a batch filming guide for each week")
@@ -172,8 +252,15 @@ def check(b):
 
 
 if __name__ == "__main__":
-    build = json.loads(Path(sys.argv[1]).read_text())
-    problems = check(build)
+    args = sys.argv[1:]
+    if args and args[0] in ("--drop", "--extra"):
+        # --drop drop.json parent_build.json [earlier_drops.json]   /   --extra extra.json parent_build.json
+        item, parent = json.loads(Path(args[1]).read_text()), json.loads(Path(args[2]).read_text())
+        if len(args) > 3:
+            parent["_drops"] = json.loads(Path(args[3]).read_text())
+        problems = (check_drop if args[0] == "--drop" else check_extra)(item, parent)
+    else:
+        problems = check(json.loads(Path(args[0]).read_text()))
     if problems:
         print("\n".join(problems))
         sys.exit(1)

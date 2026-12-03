@@ -187,7 +187,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .xform{display:grid;gap:14px;max-width:720px}.xform label{display:grid;gap:6px;font-weight:600}.xform small{font-weight:400;opacity:.6}
 .xform input:not([type]),.xform textarea{font:inherit;font-weight:400;border:1px solid color-mix(in srgb,var(--t) 20%,transparent);border-radius:14px;padding:12px 14px;background:var(--bg)}
 .xform .xagree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;opacity:.85}.xform .xagree input{margin-top:3px;width:18px;height:18px;accent-color:var(--p)}.xform .btn{justify-self:start}
-@media(max-width:900px){.mhero{grid-template-columns:1fr;padding:26px}.midea{grid-template-columns:1fr}.mperks{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){#p-member .rs-stats{grid-template-columns:1fr 1fr!important}.mhero{grid-template-columns:1fr;padding:26px}.midea{grid-template-columns:1fr}.mperks{grid-template-columns:1fr 1fr}}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
 .sheet .in{background:var(--bg);width:min(560px,100%);border-radius:28px 28px 0 0;padding:26px 24px 30px;animation:up .35s both;max-height:85vh;overflow:auto}
 .sheet h3{font-size:28px;color:var(--p);margin:6px 0 14px}.sheet pre{white-space:pre-wrap;font:15px/1.6 var(--fb);background:#fff;border-radius:16px;padding:16px;margin:0 0 14px}
@@ -507,7 +507,7 @@ function dropHtml(d, k) {
   const D = d.drop || {}, R = D.report || {}, I = D.idea || {}, PS = D.content_plan || [];
   return `<div class="bento" style="margin-top:18px">
    <div class="bx dark c6 rv"><span class="eyebrow" style="color:inherit;opacity:.75">${esc(monthName(d.period))} · opportunity report</span><h3 style="font-size:clamp(26px,3.4vw,38px)">${esc(R.headline)}</h3><p style="max-width:720px;opacity:.9">${esc(R.summary)}</p></div>
-   ${(R.signals || []).length ? `<div class="c6 rv"><div class="rs-stats">${R.signals.map((x) => `<a class="rs-stat" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.stat)}</b><span>${esc(x.signal)}</span><small>${esc(x.source)} ↗</small></a>`).join('')}</div></div>` : ''}
+   ${(R.signals || []).length ? `<div class="c6 rv"><div class="rs-stats" style="grid-template-columns:repeat(${Math.min(R.signals.length, 4)},1fr)">${R.signals.map((x) => `<a class="rs-stat" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.stat)}</b><span>${esc(x.signal)}</span><small>${esc(x.source)} ↗</small></a>`).join('')}</div></div>` : ''}
    ${(R.opportunities || []).map((o, j) => `<div class="bx ${j % 3 === 1 ? 'acc' : j % 3 === 2 ? 'soft' : ''} c2 rv"><span class="eyebrow">Opportunity ${j + 1}</span><h3 style="font-size:22px">${esc(o.title)}</h3><p style="font-size:15px;opacity:.85">${esc(o.why)}</p><p class="move"><b>This month:</b> ${esc(o.move)}</p></div>`).join('')}
    ${(R.dates || []).length ? `<div class="bx c6 rv"><h3>Dates worth planning around</h3><div class="mdates">${R.dates.map((x) => `<div><em>${esc(x.date)}</em><b>${esc(x.what)}</b><span>${esc(x.idea)}</span></div>`).join('')}</div></div>` : ''}
    <div class="bx c6 rv midea"><div><span class="eyebrow">Your next product</span><h3 style="font-size:clamp(26px,3.4vw,36px)">${esc(I.name)}</h3><p>${esc(I.what)}</p><p style="opacity:.75;font-size:15px;margin-top:8px"><b>Why now:</b> ${esc(I.why_now)}</p>
@@ -521,6 +521,7 @@ function extrasHtml() {
   const list = EX.map((e) => { const xb = e.build || {}, xp = xb.product || {};
     return e.status === 'delivered'
       ? `<div class="xrow rv"><div><span class="eyebrow">Extra product</span><b>${esc(xp.title || e.brief.name)}</b><span>${esc(xp.subtitle || e.brief.note || '')}</span></div><div class="dlb"><a class="btn" href="/p/${esc(e.product_token)}/" target="_blank" rel="noopener">Open ↗</a><button class="btn gh" data-xcopy="${esc(e.product_token)}">Copy link</button>${xb.sales ? `<button class="btn gh" data-xsales="${esc(e.id)}">Sales copy</button>` : ''}${(xb.posts || []).length ? `<button class="btn gh" data-xposts="${esc(e.id)}">Launch posts</button>` : ''}</div></div>`
+      : e.status === 'unpaid' ? '' : e.status === 'declined' ? `<div class="xrow rv wait"><div><span class="eyebrow">Extra product</span><b>${esc(e.brief.name)}</b><span>This one couldn't be made. Check your email for why.</span></div></div>`
       : `<div class="xrow rv wait"><div><span class="eyebrow">Extra product · being made</span><b>${esc(e.brief.name)}</b><span>Usually ready within 48 hours. You'll get an email.</span></div></div>`; }).join('');
   return `<div class="sh" style="margin-top:44px"><div><span class="eyebrow">Extras</span><h2 style="font-size:clamp(28px,3.6vw,40px)">Add another product</h2></div><p>Same brand, its own quick start link, plus sales copy and ten launch posts. ${isMember() ? 'A$49 for members.' : 'A$79, or A$49 for members.'}</p></div>
    ${list}<div class="bx rv xform"><label>What's the product?<input id="xName" maxlength="120" placeholder="e.g. A wedding day timeline planner"></label>
