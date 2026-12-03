@@ -6,6 +6,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { email } from "./emails.ts";
 
 const SITE = "https://launchwellco.com";
+// Waitlist mode: until the LW_BUILDS_OPEN secret is "1", only the reveal email (step 0) goes out, without a buy button.
+// Later steps wait and send once builds open.
+const BUILDS_OPEN = Deno.env.get("LW_BUILDS_OPEN") === "1";
 const FROM = "Launchwell <hello@launchwellco.com>";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,10 +29,11 @@ async function sendDue() {
   if (error) throw error;
   let sent = 0;
   for (const lead of data || []) {
+    if (!BUILDS_OPEN && lead.step > 0) continue;
     const kind = `followup${lead.step}`;
     const { data: fresh } = await db.rpc("bb_email_sent", { p_lead: lead.id, p_kind: kind });
     if (!fresh) continue;
-    const m = email(lead.step, lead);
+    const m = email(lead.step, lead, BUILDS_OPEN);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${resend_key}`, "Content-Type": "application/json", "Idempotency-Key": `lw-${kind}-${lead.id}` },

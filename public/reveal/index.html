@@ -46,6 +46,9 @@
 <p style="text-align:center;font-size:13px;opacity:.65;margin:0 0 28px"><a href="/terms" style="color:inherit">Terms</a> &nbsp;·&nbsp; <a href="/privacy" style="color:inherit">Privacy</a></p>
 
 <script>
+let OPEN = true, CONSENT = false;
+fetch("/assets/status.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { OPEN = !!j.builds_open; }).catch(() => {});
+
 const ICON = {
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   spark: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
@@ -101,7 +104,7 @@ function stepHtml(q) {
   } else {
     body = `<input type="text" id="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
       <input type="email" id="email" autocomplete="email" placeholder="Email address" maxlength="200">
-      <label class="consent"><input type="checkbox" id="consent"><span>Send me my reveal and Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></span></label>`;
+      <label class="consent"><input type="checkbox" id="consent"><span>Send me my reveal, first access when builds open, and Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></span></label>`;
   }
   return `<div class="step" data-id="${q.id}"><h1 class="q-title">${esc(q.title)}</h1><p class="q-hint">${esc(q.hint)}</p>${body}</div>`;
 }
@@ -167,7 +170,7 @@ function answers() {
   });
   out.first_name = $("first_name").value.trim();
   out.email = $("email").value.trim();
-  out.consent = $("consent").checked;
+  out.consent = $("consent").checked; CONSENT = out.consent;
   return out;
 }
 
@@ -267,7 +270,7 @@ function render(r, name) {
       <p class="eyebrow">The Complete Business Launch System</p>
       <h2 style="font-size:clamp(30px,4vw,42px)">Build ${esc(d.business?.name_idea || "this business")}</h2>
       <p class="lead">In your build studio you choose your name, your look, your template style, your product and the topics it covers, from options made for you. Then everything is built and checked, ready to launch.</p>
-      <a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$149 <span class="arr">&rarr;</span></a>
+      ${OPEN ? `<a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$149 <span class="arr">&rarr;</span></a>` : `<div class="waitnote"><strong>Builds open soon.</strong> ${CONSENT ? "You're on the first-access list, so you'll hear the day they open, before anyone else." : `Want first access? <a href="#" id="joinList">Add me to the list</a> and you'll hear the day builds open.`}</div>`}
       <p class="fine" style="margin-top:16px">Blueprint, brand kit, your first product, sales copy, setup steps, a 14-day launch plan, a 30-day content plan and welcome emails.</p>
     </div>
     <p class="fine" style="margin-top:24px">Prices are as listed on each site when your reveal was made, converted to Australian dollars where needed. Launchwell makes no promise of income or results.</p>`;
@@ -276,6 +279,17 @@ function render(r, name) {
     document.querySelector(".dirs").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   try { sessionStorage.setItem("lw_direction", String(PICK)); } catch (_) {}
+  const jl = $("joinList");
+  if (jl) jl.onclick = async (e) => {
+    e.preventDefault();
+    let id = ""; try { id = sessionStorage.getItem("lw_lead") || ""; } catch (_) {}
+    const ok = id && await fetch(`${SB_URL}/rest/v1/rpc/bb_join_waitlist`, { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+      body: JSON.stringify({ p_lead: id }) }).then((r) => r.ok).catch(() => false);
+    jl.parentElement.innerHTML = ok ? "<strong>You're on the list.</strong> You'll hear the day builds open, before anyone else."
+      : "That didn't save. Refresh the page and tick the email box when you do your reveal again.";
+    if (ok) CONSENT = true;
+  };
   animate();
 }
 

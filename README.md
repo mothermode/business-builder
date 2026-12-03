@@ -22,3 +22,11 @@ Secrets live in Vercel environment variables only (`OPENAI_API_KEY`, `STRIPE_SEC
 - Apply `supabase/001_reveal_leads.sql` so reveal leads are saved.
 - Apply `supabase/002_orders.sql` (orders). Checkout: `/checkout` page, `/api/checkout` (Stripe Checkout, A$149, price set on the server), `/welcome` confirms with `/api/order`, which re-checks the session with Stripe before recording it. Needs `STRIPE_SECRET_KEY` in Vercel; previews use `STRIPE_SECRET_KEY_TEST` (Stripe sandbox key) when it is set.
 - Have the terms (ownership, no refunds, income disclaimer) checked by a lawyer or a template terms service.
+
+## Waitlist mode (Dec 2026)
+
+The live site runs the free reveal with paid builds closed. To open builds:
+1. `pipeline/config.json` → `"builds_open": true` (the checkout API refuses payment while false).
+2. `public/assets/status.json` → `{"builds_open": true}` (the reveal, checkout and homepage switch from the waitlist note to the buy button).
+3. Supabase secret `LW_BUILDS_OPEN=1` for the `lw-emails` function (until then only the reveal email sends, without a buy button; follow-ups 1 to 3 wait).
+4. Remove the "Builds open soon" notes on the homepage, then email the first-access list (reveal leads with consent).

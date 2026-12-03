@@ -36,7 +36,7 @@ function card(d: Dir) {
   </div>`;
 }
 
-export function email(step: number, lead: { id: string; first_name: string; reveal: any }) {
+export function email(step: number, lead: { id: string; first_name: string; reveal: any }, buildsOpen = true) {
   const r = lead.reveal || {};
   const dirs: Dir[] = Array.isArray(r.directions) && r.directions.length ? r.directions.slice(0, 3) : [r];
   const top = dirs[0] || {};
@@ -58,7 +58,8 @@ export function email(step: number, lead: { id: string; first_name: string; reve
         r.summary ? p(open(esc(r.summary).replace(/^Your/, "your"))) : p(open("here is your reveal.")),
         dirs.map(card).join(""),
         p("Pick the one that feels most like you. In your build studio you choose your name, your look, your product and the topics it covers, from options made for your answers. Then the whole business is built and checked, ready to launch."),
-        btn(buy, "Build it for A$149"),
+        buildsOpen ? btn(buy, "Build it for A$149")
+          : p("<strong>Builds open soon.</strong> You're on the first-access list, so you'll get an email the day they open, before anyone else. Keep this email: your reveal is all here when you're ready."),
       ].join(""),
     };
   } else if (step === 1) {
@@ -110,7 +111,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
     };
   }
   const html = shell({ pre: m.pre, kick: m.kick, title: m.title, body: m.body, unsub });
-  const text = `${m.body.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()}\n\nBuild it: ${buy}\n\nUnsubscribe: ${unsub}`;
+  const text = `${m.body.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()}${buildsOpen ? `\n\nBuild it: ${buy}` : ""}\n\nUnsubscribe: ${unsub}`;
   return { subject: m.subject, html, text, unsub };
 }
 

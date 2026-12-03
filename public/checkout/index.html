@@ -50,6 +50,13 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
+fetch("/assets/status.json", { cache: "no-store" }).then((r) => r.json()).then((j) => {
+  if (j.builds_open) return;
+  document.querySelector(".pay .narrow").innerHTML = `<p class="eyebrow">The Complete Business Launch System</p>
+    <h1 style="font-size:clamp(36px,5.4vw,58px)">Builds open soon</h1>
+    <p class="lead">Do your free reveal now and tick the email box. You'll get first access the day builds open, before anyone else.</p>
+    <a class="btn btn-xl" href="/reveal" style="margin-top:22px">Start my free reveal <span class="arr">&rarr;</span></a>`;
+}).catch(() => {});
 let lead = new URLSearchParams(location.search).get("lead") || "", email = "", direction = "";
 try { lead = lead || sessionStorage.getItem("lw_lead") || ""; email = sessionStorage.getItem("lw_email") || ""; direction = sessionStorage.getItem("lw_direction") || ""; } catch (_) {}
 $("pay").addEventListener("click", async () => {

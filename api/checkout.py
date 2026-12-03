@@ -8,11 +8,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lib.stripe_util import BUILD_NAME, BUILD_PRICE_CENTS, NO_REFUND_LINE, base_url, stripe  # noqa: E402
+import os  # noqa: E402
+
+_CFG = json.loads((Path(__file__).resolve().parent.parent / "pipeline" / "config.json").read_text())
+# Waitlist mode: on the live site no build can be bought until "builds_open" is true. Previews stay testable.
+BUILDS_OPEN = bool(_CFG.get("builds_open", True)) or os.environ.get("VERCEL_ENV") == "preview"
 
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 def run(body, host):
+    if not BUILDS_OPEN:
+        return 403, {"error": "Builds open soon. Do your free reveal to get first access."}
     if body.get("agree") is not True:
         return 400, {"error": "Please tick the box to confirm you understand there are no change-of-mind refunds."}
     lead = str(body.get("lead") or "").lower()
