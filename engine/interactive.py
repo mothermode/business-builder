@@ -193,7 +193,7 @@ def font_css(look=None):
 
 CSS = """
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body.has-tip .app{padding-bottom:140px}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--fb);min-height:100vh}
+body.has-tip .app{padding-bottom:140px}html,body{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--fb);min-height:100vh}
 .app{max-width:640px;margin:0 auto;padding:0 20px 64px}
 header.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 header.bar .t{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
