@@ -8,8 +8,25 @@
 <meta name="description" content="Everything you need to launch your own online business, personalised to you. Answer a few questions and see the business that suits you, free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=Gilda+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/launchwell.css">
+<style>
+/* Sample product on the hero phone: styled as the puppy product itself, not Launchwell */
+.phone .screen.pp{background:#FFF8EF;color:#3B2416;font-family:'Nunito',system-ui,sans-serif;padding:26px 14px 14px;display:flex;flex-direction:column}
+.pp-hero{background:linear-gradient(160deg,#FCE3C8,#F6C9A8);border-radius:22px;padding:14px 10px 0 16px;display:flex;align-items:flex-end;gap:4px;overflow:hidden}
+.pp-hero-tx{flex:1;padding-bottom:16px}
+.pp-k{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#B5643A}
+.pp-t{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:21px;line-height:1.08;margin-top:5px;color:#3B2416}
+.pp-pup{width:92px;flex:none;margin-bottom:-4px}
+.pp-prog{display:flex;align-items:center;gap:10px;margin:14px 4px 10px;font-size:11px;font-weight:800;color:#8C6A55}
+.pp-bar{flex:1;height:7px;border-radius:9px;background:#F1E3D3;overflow:hidden}.pp-bar i{display:block;width:34%;height:100%;background:#E3874F;border-radius:9px}
+.pp-item{display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 0 #F1E3D3}
+.pp-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.pp-ic.c1{background:#FDE1CF;color:#C1592A}.pp-ic.c2{background:#DDEFE3;color:#3E8A5C}.pp-ic.c3{background:#FFF0C7;color:#A87A10}.pp-ic.c4{background:#E3E7FB;color:#4C5BB8}
+.pp-tx{flex:1;font-size:13.5px;font-weight:700;line-height:1.25}.pp-tx small{display:block;font-size:11px;font-weight:600;color:#9C7E6A;margin-top:1px}
+.pp-go{color:#C9AE98;font-size:20px;line-height:1}
+.pp-tabs{margin-top:auto;display:flex;justify-content:space-around;background:#fff;border-radius:16px;padding:9px 6px;font-size:11px;font-weight:800;color:#B49A86}.pp-tabs .on{color:#E3874F}
+</style>
 </head>
 <body>
 
@@ -39,17 +56,32 @@
     </div>
     <div style="position:relative">
       <div class="phone" aria-label="Example of an interactive product on a phone">
-        <div class="screen">
+        <div class="screen pp">
           <div class="notch"></div>
-          <div class="ps-kicker">Example product</div>
-          <div class="ps-title">The First Week Puppy Planner</div>
-          <div class="ps-bar"><i></i></div>
-          <div class="ps-item"><span class="ps-num done">&#10003;</span><span>Before they come home<small>Checklist</small></span></div>
-          <div class="ps-item"><span class="ps-num done">&#10003;</span><span>What's your puppy's style?<small>Quiz</small></span></div>
-          <div class="ps-item"><span class="ps-num">3</span><span>Day-by-day routine<small>Planner</small></span></div>
-          <div class="ps-item"><span class="ps-num">4</span><span>Sleep and toilet tracker<small>Tracker</small></span></div>
-          <div class="ps-item"><span class="ps-num">5</span><span>First-month costs<small>Calculator</small></span></div>
-          <div class="ps-item"><span class="ps-num">6</span><span>Quick reference<small>Reference</small></span></div>
+          <div class="pp-hero">
+            <div class="pp-hero-tx"><div class="pp-k">Week one with your pup</div><div class="pp-t">The First Week Puppy Planner</div></div>
+            <svg class="pp-pup" viewBox="0 0 120 110" aria-hidden="true">
+  <ellipse cx="60" cy="104" rx="34" ry="5" fill="#E9CFB4"/>
+  <path d="M22 30c-10 4-14 26-8 40 3 7 12 6 15-2l6-26c2-8-5-15-13-12z" fill="#9A6440"/>
+  <path d="M98 30c10 4 14 26 8 40-3 7-12 6-15-2l-6-26c-2-8 5-15 13-12z" fill="#9A6440"/>
+  <ellipse cx="60" cy="58" rx="36" ry="38" fill="#E3A86B"/>
+  <ellipse cx="60" cy="76" rx="22" ry="17" fill="#F7DDBE"/>
+  <ellipse cx="44" cy="54" rx="5" ry="6" fill="#3B2416"/><ellipse cx="76" cy="54" rx="5" ry="6" fill="#3B2416"/>
+  <circle cx="45.6" cy="52" r="1.7" fill="#fff"/><circle cx="77.6" cy="52" r="1.7" fill="#fff"/>
+  <ellipse cx="60" cy="69" rx="7" ry="5" fill="#3B2416"/>
+  <path d="M60 74v5M60 79c-3 3-8 3-10 0M60 79c3 3 8 3 10 0" stroke="#3B2416" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M55 84c0 7 10 7 10 0z" fill="#E87A7A"/>
+  <circle cx="34" cy="68" r="5" fill="#F0A58E" opacity=".55"/><circle cx="86" cy="68" r="5" fill="#F0A58E" opacity=".55"/>
+  <path d="M51 22c3-6 15-6 18 0" stroke="#C88850" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
+          </div>
+          <div class="pp-prog"><span>2 of 6 done</span><div class="pp-bar"><i></i></div></div>
+          <div class="pp-item"><span class="pp-ic c1">&#10003;</span><span class="pp-tx">Before they come home<small>Checklist</small></span><span class="pp-go">&rsaquo;</span></div>
+          <div class="pp-item"><span class="pp-ic c2">&#10003;</span><span class="pp-tx">What's your puppy's style?<small>Quiz</small></span><span class="pp-go">&rsaquo;</span></div>
+          <div class="pp-item"><span class="pp-ic c3">3</span><span class="pp-tx">Day-by-day routine<small>Planner</small></span><span class="pp-go">&rsaquo;</span></div>
+          <div class="pp-item"><span class="pp-ic c4">4</span><span class="pp-tx">Sleep and toilet tracker<small>Tracker</small></span><span class="pp-go">&rsaquo;</span></div>
+          <div class="pp-item"><span class="pp-ic c1">5</span><span class="pp-tx">First-month costs<small>Calculator</small></span><span class="pp-go">&rsaquo;</span></div>
+          <div class="pp-tabs"><span class="on">Home</span><span>Routine</span><span>Tracker</span></div>
         </div>
       </div>
       <div class="float-tag ft-1">Saves to the home screen<b>Works like an app</b></div>
