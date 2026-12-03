@@ -23,7 +23,7 @@ SAMPLES = {
 
 HOOKS = {
  "firsthome": ("Stop scrolling if", "Your business idea is still sitting in your Notes app"),
- "dinner": ("POV", "You've been sitting on the same idea for two years"),
+ "dinner": ("POV", "You've had the same idea for two years"),
  "wedding": ("Real talk", "Your best idea is buried in your Notes app"),
  "teacher": ("Teachers", "You already have a product idea. It's in your Notes app."),
  "plants": ("Unpopular opinion", "The Notes app is where good ideas go to die"),
