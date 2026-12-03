@@ -11,7 +11,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 
 E = html.escape
-FPS, TOTAL = 30, 15.6
+FPS, TOTAL = 30, 16.6
 SAMPLES = {
  "firsthome": ("The First Home Deposit Planner", "first home buyers", ["Works out the real target", "Tracks four weeks of spending", "Shows the month they'll get there"]),
  "dinner": ("The Dinner Decider", "busy families", ["Plans the week in ten minutes", "Works out the grocery bill", "Saves as they go"]),
@@ -19,6 +19,15 @@ SAMPLES = {
  "teacher": ("The Term Planner for Teachers", "teachers", ["The term on one screen", "Works out the marking load", "Relief plans ready to go"]),
  "plants": ("The Happy Houseplant Kit", "plant lovers", ["Finds the right light", "Tracks the watering", "Pet-safe plant list"]),
  "market": ("The Market Stall Money Tracker", "market stallholders", ["Real profit per market", "Prices handmade items properly", "A log of every market"]),
+}
+
+HOOKS = {
+ "firsthome": ("STOP SCROLLING IF", "Your business idea is still sitting in your Notes app"),
+ "dinner": ("POV", "You've had the same side hustle idea for two years"),
+ "wedding": ("REAL TALK", "Your best idea is buried in your Notes app"),
+ "teacher": ("TEACHERS", "You already have a product idea. It's in your Notes app."),
+ "plants": ("UNPOPULAR OPINION", "The Notes app is where good business ideas go to die"),
+ "market": ("POV", "You finally do something with the idea in your Notes app"),
 }
 
 
@@ -105,8 +114,8 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
         (8.6, "transform:translate3d(0,-24px,0) rotateX(2deg) rotateY(-7deg) scale(1.05)"),
         (10.6, "transform:translate3d(0,-30px,0) rotateX(1deg) rotateY(6deg) scale(1.05)"),
         (11.6, "transform:translate3d(-245px,40px,0) rotateX(4deg) rotateY(10deg) scale(.76)"),
-        (12.8, "transform:translate3d(-250px,30px,0) rotateX(4deg) rotateY(8deg) scale(.76)"),
-        (13.9, "transform:translate3d(-215px,300px,0) rotateX(12deg) rotateY(8deg) scale(.66)"),
+        (13.4, "transform:translate3d(-250px,30px,0) rotateX(4deg) rotateY(8deg) scale(.76)"),
+        (14.6, "transform:translate3d(-215px,300px,0) rotateX(12deg) rotateY(8deg) scale(.66)"),
         (TOTAL, "transform:translate3d(-210px,315px,0) rotateX(12deg) rotateY(7deg) scale(.65)"),
     ])
     css += kf("p2", [
@@ -114,8 +123,8 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
         (10.75, "transform:translate3d(900px,60px,0) rotateY(-40deg) scale(.88);opacity:0"),
         (10.9, "opacity:1"),
         (11.8, "transform:translate3d(245px,20px,0) rotateX(4deg) rotateY(-10deg) scale(.76);opacity:1"),
-        (12.8, "transform:translate3d(250px,10px,0) rotateX(4deg) rotateY(-8deg) scale(.76);opacity:1"),
-        (13.9, "transform:translate3d(215px,280px,0) rotateX(12deg) rotateY(-8deg) scale(.66);opacity:1"),
+        (13.4, "transform:translate3d(250px,10px,0) rotateX(4deg) rotateY(-8deg) scale(.76);opacity:1"),
+        (14.6, "transform:translate3d(215px,280px,0) rotateX(12deg) rotateY(-8deg) scale(.66);opacity:1"),
         (TOTAL, "transform:translate3d(210px,295px,0) rotateX(12deg) rotateY(-7deg) scale(.65);opacity:1"),
     ])
     # Screen layers: Notes, swapped to the PDF while the phone is edge-on, then the sweep reveals the product.
@@ -132,13 +141,14 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
     css += kf("b1", [(0, "transform:translate(0,0)"), (8, "transform:translate(260px,-420px)"), (TOTAL, "transform:translate(520px,-200px)")], "ease-in-out")
     css += kf("b2", [(0, "transform:translate(0,0)"), (8, "transform:translate(-200px,260px)"), (TOTAL, "transform:translate(-420px,120px)")], "ease-in-out")
 
+    label, hook = HOOKS[sid]
     texts = (
-        block(2.7, 2.7, f'<span class="pill" style="animation:win .8s ease .15s both">BEFORE</span>' + words("Your business idea, living in the Notes app", .3, "h"))
-        + block(5.35, 5.35, f'<span class="pill" style="animation:win .8s ease 3.25s both">STILL BEFORE</span>' + words("Then it becomes a PDF like this", 3.35, "h") + words("Fine. Forgettable. Hard to charge for.", 3.9, "sub", .04))
-        + block(10.55, 10.55, f'<span class="pill s" style="animation:win .8s ease 5.9s both">AFTER</span>' + words(prod, 6.0, "h") + words(f"An interactive product for {who}", 6.6, "sub", .04))
-        + block(12.75, 12.75, words("On their phone, saving as they go, in its own brand", 10.85, "h", .045))
-        + f'<div class="tb" style="top:240px">' + f'<span class="pill" style="animation:win .8s ease 13.0s both">SAMPLE BUILD</span>'
-        + words("Yours is made from your answers", 13.1, "h") + words("Find the business that fits you, free at launchwellco.com", 13.6, "sub", .035) + "</div>"
+        block(2.7, 2.7, f'<span class="pill" style="animation:win .6s ease 0s both">{E(label)}</span>' + words(hook, .08, "h", .05))
+        + block(5.35, 5.35, f'<span class="pill" style="animation:win .8s ease 3.25s both">THE USUAL NEXT STEP</span>' + words("A PDF that looks like every other one", 3.35, "h") + words("Easy to make. Hard to sell.", 3.9, "sub", .05))
+        + block(10.55, 10.55, f'<span class="pill s" style="animation:win .8s ease 5.9s both">WITH LAUNCHWELL</span>' + words(prod, 6.0, "h") + words(f"A real interactive product for {who}", 6.6, "sub", .04))
+        + block(13.35, 13.35, words("Launchwell builds the whole business from your answers", 10.85, "h", .045) + words("The product, brand, sales page, emails and 30 days of posts", 11.5, "sub", .04))
+        + f'<div class="tb" style="top:200px">' + f'<span class="pill" style="animation:win .8s ease 13.6s both">SAMPLE BUILD</span>'
+        + words("Take the free quiz at launchwellco.com", 13.7, "h") + words("It finds the product that fits you, then builds it for A$149", 14.3, "sub", .035) + "</div>"
     )
     chip_pos = [(60, 900, "-3deg"), (430, 1120, "2deg"), (90, 1420, "-2deg")]
     chips = "".join(
@@ -152,7 +162,7 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
    <div class="l-prod" style="position:absolute;inset:0;background:#fff"><img src="file:///tmp/bf/{sid}_homefull.png"></div>
    <div class=sweep></div></div></div>
  <div class="phone p2"><div class=scr><img src="file:///tmp/bf/{sid}_key.png"></div></div>
-</div>{chips}<div class=word style="animation:win 1s ease .6s both">Launchwell</div>"""
+</div>{chips}<div class=word style="animation:win 1s ease .6s both,chipout .6s ease 14.1s forwards">Launchwell</div>"""
     return f"<!doctype html><html><head><meta charset=utf-8><style>{css}</style></head><body>{body}</body></html>"
 
 
