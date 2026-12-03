@@ -139,6 +139,9 @@ def run(body):
         "store": False,
         "reasoning": {"effort": "low"},
         "tools": [{"type": "web_search"}],
+        # Return the pages each search actually consulted, so comparables can be checked against them
+        # (a JSON-only answer rarely carries inline url_citation annotations).
+        "include": ["web_search_call.action.sources"],
     }
     t0 = time.time()
     try:
@@ -149,6 +152,11 @@ def run(body):
         return 502, {"error": f"{type(e).__name__}"}
 
     text, sources, searches = extract(resp)
+    for item in resp.get("output", []) or []:
+        if item.get("type") == "web_search_call":
+            for src in ((item.get("action") or {}).get("sources") or []):
+                if isinstance(src, dict) and src.get("url"):
+                    sources.append({"title": src.get("title"), "url": src["url"]})
     try:
         result = parse_json(text)
     except Exception:
