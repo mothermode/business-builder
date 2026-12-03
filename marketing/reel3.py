@@ -119,8 +119,8 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
         (10.6, "transform:translate3d(0,-30px,0) rotateX(1deg) rotateY(6deg) scale(1.05)"),
         (11.6, "transform:translate3d(-245px,40px,0) rotateX(4deg) rotateY(10deg) scale(.76)"),
         (13.4, "transform:translate3d(-250px,30px,0) rotateX(4deg) rotateY(8deg) scale(.76)"),
-        (14.6, "transform:translate3d(-215px,300px,0) rotateX(12deg) rotateY(8deg) scale(.66)"),
-        (TOTAL, "transform:translate3d(-210px,315px,0) rotateX(12deg) rotateY(7deg) scale(.65)"),
+        (14.6, "transform:translate3d(-215px,130px,0) rotateX(12deg) rotateY(8deg) scale(.66)"),
+        (TOTAL, "transform:translate3d(-210px,140px,0) rotateX(12deg) rotateY(7deg) scale(.65)"),
     ])
     css += kf("p2", [
         (0.0, "transform:translate3d(900px,60px,0) rotateY(-40deg) scale(.88);opacity:0"),
@@ -128,8 +128,8 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
         (10.9, "opacity:1"),
         (11.8, "transform:translate3d(245px,20px,0) rotateX(4deg) rotateY(-10deg) scale(.76);opacity:1"),
         (13.4, "transform:translate3d(250px,10px,0) rotateX(4deg) rotateY(-8deg) scale(.76);opacity:1"),
-        (14.6, "transform:translate3d(215px,280px,0) rotateX(12deg) rotateY(-8deg) scale(.66);opacity:1"),
-        (TOTAL, "transform:translate3d(210px,295px,0) rotateX(12deg) rotateY(-7deg) scale(.65);opacity:1"),
+        (14.6, "transform:translate3d(215px,110px,0) rotateX(12deg) rotateY(-8deg) scale(.66);opacity:1"),
+        (TOTAL, "transform:translate3d(210px,120px,0) rotateX(12deg) rotateY(-7deg) scale(.65);opacity:1"),
     ])
     # Screen layers: Notes, swapped to the PDF while the phone is edge-on, then the sweep reveals the product.
     css += kf("lnotes", [(0, "opacity:1"), (3.12, "opacity:1"), (3.121, "opacity:0"), (TOTAL, "opacity:0")], "linear")
@@ -151,7 +151,7 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
         + block(5.35, 5.35, f'<span class="pill" style="animation:win .8s ease 3.25s both">THE USUAL NEXT STEP</span>' + words("A PDF that looks like every other one", 3.35, "h") + words("Easy to make. Hard to sell.", 3.9, "sub", .05))
         + block(10.55, 10.55, f'<span class="pill s" style="animation:win .8s ease 5.9s both">WITH LAUNCHWELL</span>' + words(prod, 6.0, "h") + words(f"A real interactive product for {who}", 6.6, "sub", .04))
         + block(13.35, 13.35, words("Launchwell builds the whole business from your answers", 10.85, "h", .045) + words("The product, brand, sales page, emails and 30 days of posts", 11.5, "sub", .04))
-        + f'<div class="tb" style="top:200px">' + f'<span class="pill" style="animation:win .8s ease 13.6s both">SAMPLE BUILD</span>'
+        + f'<div class="tb" style="top:490px">' + f'<span class="pill" style="animation:win .8s ease 13.6s both">SAMPLE BUILD</span>'
         + words("Take the free quiz at launchwellco.com", 13.7, "h") + words("It finds the product that fits you, then builds it for A$149", 14.3, "sub", .035) + "</div>"
     )
     chip_pos = [(60, 900, "-3deg"), (430, 1120, "2deg"), (90, 1420, "-2deg")]
