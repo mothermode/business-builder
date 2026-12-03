@@ -44,7 +44,7 @@ def words(text, start, cls="", step=0.055):
     out = []
     for i, w in enumerate(text.split(" ")):
         d = start + i * step
-        out.append(f'<span class="w" style="animation:win .9s cubic-bezier(.2,.8,.2,1) {d:.3f}s both">{E(w)}</span>')
+        out.append(f'<span class="w" style="animation:win .5s cubic-bezier(.3,.7,.4,1) {d:.3f}s both">{E(w)}</span>')
     return f'<span class="{cls}">' + " ".join(out) + "</span>"
 
 
@@ -61,6 +61,8 @@ def build(sid):
 
     css = f"""
 @font-face{{font-family:G;src:url(file:///tmp/bf/gilda-display-latin-400-normal.woff2)}}
+@font-face{{font-family:M;font-weight:800;src:url(file:///tmp/bf/montserrat-latin-800-normal.woff2)}}
+@font-face{{font-family:M;font-weight:600;src:url(file:///tmp/bf/montserrat-latin-600-normal.woff2)}}
 @font-face{{font-family:D;src:url(file:///tmp/bf/DMSans-Variable.ttf);font-weight:100 900}}
 *{{box-sizing:border-box}}
 body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-serif;color:#F3E6CF;background:#0f1d47}}
@@ -70,12 +72,12 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
 .b2{{width:680px;height:680px;right:-240px;top:-120px;background:radial-gradient(circle,#D9C9A8,transparent 62%);opacity:.32;animation:b2 {TOTAL}s ease-in-out both}}
 .tb{{position:absolute;left:70px;right:70px;text-align:center;z-index:5}}
 .w{{display:inline-block;will-change:transform,filter,opacity}}
-.pill{{display:inline-block;border:2px solid #D9C9A8;border-radius:999px;padding:12px 28px;font-size:26px;letter-spacing:.22em}}
+.pill{{display:inline-block;border:3px solid #F3E6CF;border-radius:999px;padding:12px 30px;font-family:M;font-weight:800;font-size:28px;letter-spacing:.14em}}
 .pill.s{{background:#F3E6CF;color:#1f3a8a;border-color:#F3E6CF}}
-.h{{display:block;font-family:G,serif;font-size:88px;line-height:1.06;margin-top:30px}}
-.hk{{display:block;font-family:G,serif;font-size:132px;line-height:1;color:#F3E6CF;text-shadow:0 10px 40px rgba(5,12,40,.5)}}
-.hs{{font-size:68px;margin-top:22px;opacity:.92}}
-.sub{{display:block;font-size:36px;opacity:.85;margin-top:22px;line-height:1.3}}
+.h{{display:block;font-family:M;font-weight:800;font-size:74px;line-height:1.12;letter-spacing:-.01em;margin-top:30px}}
+.hk{{display:inline;font-family:M;font-weight:800;font-size:100px;line-height:1.45;letter-spacing:-.01em;background:#F3E6CF;color:#1f3a8a;padding:4px 24px;border-radius:24px;box-decoration-break:clone;-webkit-box-decoration-break:clone}}
+.hs{{font-size:72px;margin-top:36px}}
+.sub{{display:block;font-family:M;font-weight:600;font-size:38px;opacity:.9;margin-top:24px;line-height:1.3}}
 .stage{{position:absolute;inset:0;perspective:2200px;z-index:3}}
 .phone{{position:absolute;left:250px;top:640px;width:580px;height:1160px;border-radius:72px;background:#08112e;padding:16px;backface-visibility:hidden;
   box-shadow:0 80px 160px rgba(0,0,0,.55),0 0 0 2px rgba(243,230,207,.12)}}
@@ -91,12 +93,12 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
   background:linear-gradient(100deg,transparent 0%,rgba(255,248,230,.0) 20%,rgba(255,248,230,.85) 50%,rgba(255,248,230,0) 80%,transparent 100%);
   filter:blur(6px);transform:skewX(-12deg);animation:sweep {TOTAL}s both}}
 .halo{{position:absolute;inset:-40px;border-radius:110px;z-index:-1;background:radial-gradient(ellipse at center,rgba(243,230,207,.45),transparent 70%);opacity:0;animation:halo {TOTAL}s both}}
-.chip{{position:absolute;z-index:6;background:#F3E6CF;color:#1f3a8a;border-radius:26px;padding:20px 28px;font-size:30px;font-weight:600;
+.chip{{position:absolute;z-index:6;background:#F3E6CF;color:#1f3a8a;border-radius:26px;padding:20px 28px;font-family:M;font-size:30px;font-weight:800;
   box-shadow:0 30px 60px rgba(5,12,40,.45);white-space:nowrap}}
 .chip i{{display:inline-block;width:14px;height:14px;border-radius:50%;background:#1f3a8a;margin-right:14px;vertical-align:middle}}
 .word{{position:absolute;left:0;right:0;bottom:64px;text-align:center;font-family:G,serif;font-size:46px;z-index:6}}
 .tag{{position:absolute;right:70px;bottom:72px;font-size:22px;letter-spacing:.2em;opacity:.7;z-index:6}}
-@keyframes win{{from{{opacity:0;transform:translateY(46px);filter:blur(14px)}}to{{opacity:1;transform:none;filter:blur(0)}}}}
+@keyframes win{{0%{{opacity:0;transform:translateY(30px) scale(.55)}}55%{{opacity:1;transform:translateY(-6px) scale(1.08)}}100%{{opacity:1;transform:none}}}}
 @keyframes tout{{from{{opacity:1;transform:none;filter:blur(0)}}to{{opacity:0;transform:translateY(-40px) scale(.98);filter:blur(16px)}}}}
 @keyframes chipin{{0%{{opacity:0;transform:translateY(40px) scale(.7) rotate(var(--r))}}60%{{opacity:1;transform:translateY(-6px) scale(1.04) rotate(var(--r))}}100%{{opacity:1;transform:translateY(0) scale(1) rotate(var(--r))}}}}
 @keyframes chipfloat{{0%,100%{{translate:0 0}}50%{{translate:0 -14px}}}}
