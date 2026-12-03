@@ -13,11 +13,11 @@
 <style>
 /* Sample product on the hero phone: styled as the puppy product itself, not Launchwell */
 .phone .screen.pp{background:#FFF8EF;color:#3B2416;font-family:'Nunito',system-ui,sans-serif;padding:26px 14px 14px;display:flex;flex-direction:column}
-.pp-hero{background:linear-gradient(160deg,#FCE3C8,#F6C9A8);border-radius:22px;padding:14px 10px 0 16px;display:flex;align-items:flex-end;gap:4px;overflow:hidden}
-.pp-hero-tx{flex:1;padding-bottom:16px}
-.pp-k{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#B5643A}
-.pp-t{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:19px;line-height:1.08;margin-top:5px;color:#3B2416}
-.pp-pup{width:104px;flex:none;margin-bottom:-4px}
+.pp-hero{position:relative;border-radius:22px;overflow:hidden;height:190px;background:#E9D3B8}
+.pp-hero img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
+.pp-hero-tx{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,rgba(59,36,22,0),rgba(59,36,22,.78))}
+.pp-k{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#FCE3C8}
+.pp-t{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:20px;line-height:1.08;margin-top:4px;color:#fff}
 .pp-prog{display:flex;align-items:center;gap:10px;margin:14px 4px 10px;font-size:11px;font-weight:800;color:#8C6A55}
 .pp-bar{flex:1;height:7px;border-radius:9px;background:#F1E3D3;overflow:hidden}.pp-bar i{display:block;width:34%;height:100%;background:#E3874F;border-radius:9px}
 .pp-item{display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 0 #F1E3D3}
@@ -60,21 +60,8 @@
         <div class="screen pp">
           <div class="notch"></div>
           <div class="pp-hero">
+            <img src="https://images.pexels.com/photos/12475794/pexels-photo-12475794.jpeg?auto=compress&cs=tinysrgb&w=640&h=420&fit=crop" alt="Golden retriever puppy lying on the grass" loading="eager">
             <div class="pp-hero-tx"><div class="pp-k">Week one with your pup</div><div class="pp-t">The First Week Puppy Planner</div></div>
-            <svg class="pp-pup" viewBox="0 0 120 110" aria-hidden="true">
-  <ellipse cx="60" cy="104" rx="34" ry="5" fill="#E9CFB4"/>
-  <path d="M22 30c-10 4-14 26-8 40 3 7 12 6 15-2l6-26c2-8-5-15-13-12z" fill="#9A6440"/>
-  <path d="M98 30c10 4 14 26 8 40-3 7-12 6-15-2l-6-26c-2-8 5-15 13-12z" fill="#9A6440"/>
-  <ellipse cx="60" cy="58" rx="36" ry="38" fill="#E3A86B"/>
-  <ellipse cx="60" cy="76" rx="22" ry="17" fill="#F7DDBE"/>
-  <ellipse cx="44" cy="54" rx="5" ry="6" fill="#3B2416"/><ellipse cx="76" cy="54" rx="5" ry="6" fill="#3B2416"/>
-  <circle cx="45.6" cy="52" r="1.7" fill="#fff"/><circle cx="77.6" cy="52" r="1.7" fill="#fff"/>
-  <ellipse cx="60" cy="69" rx="7" ry="5" fill="#3B2416"/>
-  <path d="M60 74v5M60 79c-3 3-8 3-10 0M60 79c3 3 8 3 10 0" stroke="#3B2416" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <path d="M55 84c0 7 10 7 10 0z" fill="#E87A7A"/>
-  <circle cx="34" cy="68" r="5" fill="#F0A58E" opacity=".55"/><circle cx="86" cy="68" r="5" fill="#F0A58E" opacity=".55"/>
-  <path d="M51 22c3-6 15-6 18 0" stroke="#C88850" stroke-width="3" fill="none" stroke-linecap="round"/>
-</svg>
           </div>
           <div class="pp-prog"><span>2 of 6 done</span><div class="pp-bar"><i></i></div></div>
           <div class="pp-item"><span class="pp-ic c1">&#10003;</span><span class="pp-tx">Before they come home<small>Checklist</small></span><span class="pp-go">&rsaquo;</span></div>
