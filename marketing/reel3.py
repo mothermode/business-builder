@@ -22,11 +22,11 @@ SAMPLES = {
 }
 
 HOOKS = {
- "firsthome": ("STOP SCROLLING IF", "Your business idea is still sitting in your Notes app"),
- "dinner": ("POV", "You've had the same side hustle idea for two years"),
- "wedding": ("REAL TALK", "Your best idea is buried in your Notes app"),
- "teacher": ("TEACHERS", "You already have a product idea. It's in your Notes app."),
- "plants": ("UNPOPULAR OPINION", "The Notes app is where good business ideas go to die"),
+ "firsthome": ("Stop scrolling if", "Your business idea is still sitting in your Notes app"),
+ "dinner": ("POV", "You've been sitting on the same idea for two years"),
+ "wedding": ("Real talk", "Your best idea is buried in your Notes app"),
+ "teacher": ("Teachers", "You already have a product idea. It's in your Notes app."),
+ "plants": ("Unpopular opinion", "The Notes app is where good ideas go to die"),
  "market": ("POV", "You finally do something with the idea in your Notes app"),
 }
 
@@ -76,6 +76,7 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
 .pill.s{{background:#F3E6CF;color:#1f3a8a;border-color:#F3E6CF}}
 .h{{display:block;font-family:M;font-weight:800;font-size:74px;line-height:1.12;letter-spacing:-.01em;margin-top:30px}}
 .hk{{display:inline;font-family:M;font-weight:800;font-size:100px;line-height:1.45;letter-spacing:-.01em;background:#F3E6CF;color:#1f3a8a;padding:4px 24px;border-radius:24px;box-decoration-break:clone;-webkit-box-decoration-break:clone}}
+.hk2{{font-size:80px}}
 .hs{{font-size:72px;margin-top:36px}}
 .big{{font-size:90px;line-height:1.08}}
 .bs{{font-size:44px}}
@@ -149,7 +150,7 @@ body{{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:D,sans-ser
 
     label, hook = HOOKS[sid]
     texts = (
-        block(2.7, 2.7, words(label.capitalize(), 0, "hk", .06) + words(hook[0].lower() + hook[1:] if label.endswith(" IF") else hook, .25, "h hs", .045), top=130)
+        block(2.7, 2.7, words(label, 0, "hk" + (" hk2" if len(label) > 14 else ""), .06) + words(hook[0].lower() + hook[1:] if label.endswith(" if") else hook, .25, "h hs", .045), top=130)
         + block(5.35, 5.35, f'<span class="pill" style="animation:win .8s ease 3.25s both">THE USUAL NEXT STEP</span>' + words("A PDF that looks like every other one", 3.35, "h") + words("Easy to make. Hard to sell.", 3.9, "sub", .05))
         + block(10.55, 10.55, f'<span class="pill s" style="animation:win .8s ease 5.9s both">WITH LAUNCHWELL</span>' + words(prod, 6.0, "h") + words(f"A real interactive product for {who}", 6.6, "sub", .04))
         + block(13.35, 13.35, words("Launchwell builds the whole business from your answers", 10.85, "h", .045) + words("The product, brand, sales page, emails and 30 days of posts", 11.5, "sub", .04))
