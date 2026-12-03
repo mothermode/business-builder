@@ -1,4 +1,4 @@
-"""Starts a Stripe Checkout for the A$147 build. The price lives here on the server, never in the browser."""
+"""Starts a Stripe Checkout for the A$149 build. The price lives here on the server, never in the browser."""
 import json
 import re
 import sys

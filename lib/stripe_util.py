@@ -4,7 +4,7 @@ import os
 import urllib.parse
 import urllib.request
 
-BUILD_PRICE_CENTS = 14700  # A$147, the one-off build
+BUILD_PRICE_CENTS = 14900  # A$149, the one-off build
 BUILD_NAME = "Launchwell: The Complete Business Launch System"
 NO_REFUND_LINE = "Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."
 

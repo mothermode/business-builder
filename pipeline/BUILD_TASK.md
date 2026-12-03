@@ -157,3 +157,10 @@ name, one line about what's inside, a big button to `https://launchwellco.com/b/
 
 If anything fails, set `status = 'studio_done'` back so the next run retries, and note the error in
 `meta.build_error` and count tries in `meta.build_tries`. If an order has failed three times, email hello@launchwellco.com with the order id.
+
+## 6. Housekeeping (first run after midnight Melbourne time each day)
+
+The privacy policy promises these, so do them:
+- Delete quiz leads older than 12 months that never bought:
+  `delete from business_builder.reveal_leads l where l.created_at < now() - interval '12 months' and not exists (select 1 from business_builder.orders o where o.lead_id = l.id);`
+- Builds delivered more than 12 months ago: email the buyer a reminder to download their files 30 days before, then clear `build` (keep the order row for tax records) unless `meta.keep` is true.

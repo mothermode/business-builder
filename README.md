@@ -20,5 +20,5 @@ Secrets live in Vercel environment variables only (`OPENAI_API_KEY`, `STRIPE_SEC
 ## Before taking payments
 - Vercel Pro: the Hobby plan is for personal, non-commercial use only.
 - Apply `supabase/001_reveal_leads.sql` so reveal leads are saved.
-- Apply `supabase/002_orders.sql` (orders). Checkout: `/checkout` page, `/api/checkout` (Stripe Checkout, A$147, price set on the server), `/welcome` confirms with `/api/order`, which re-checks the session with Stripe before recording it. Needs `STRIPE_SECRET_KEY` in Vercel; previews use `STRIPE_SECRET_KEY_TEST` (Stripe sandbox key) when it is set.
+- Apply `supabase/002_orders.sql` (orders). Checkout: `/checkout` page, `/api/checkout` (Stripe Checkout, A$149, price set on the server), `/welcome` confirms with `/api/order`, which re-checks the session with Stripe before recording it. Needs `STRIPE_SECRET_KEY` in Vercel; previews use `STRIPE_SECRET_KEY_TEST` (Stripe sandbox key) when it is set.
 - Have the terms (ownership, no refunds, income disclaimer) checked by a lawyer or a template terms service.
