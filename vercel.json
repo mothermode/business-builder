@@ -59,6 +59,34 @@
       "destination": "/api/delivery?t=:t&f=download"
     },
     {
+      "source": "/b/:t/edition/:e",
+      "destination": "/api/delivery?t=:t&f=:e"
+    },
+    {
+      "source": "/p/:p/free",
+      "destination": "/api/delivery?p=:p&f=free"
+    },
+    {
+      "source": "/p/:p/free/",
+      "destination": "/api/delivery?p=:p&f=free"
+    },
+    {
+      "source": "/p/:p/free/:f",
+      "destination": "/api/delivery?p=:p&f=free_:f"
+    },
+    {
+      "source": "/p/:p",
+      "destination": "/api/delivery?p=:p&f=app"
+    },
+    {
+      "source": "/p/:p/",
+      "destination": "/api/delivery?p=:p&f=app"
+    },
+    {
+      "source": "/p/:p/:f",
+      "destination": "/api/delivery?p=:p&f=:f"
+    },
+    {
       "source": "/b/:t",
       "destination": "/api/delivery?t=:t"
     }

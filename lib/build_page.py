@@ -230,6 +230,15 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .prompt{background:color-mix(in srgb,var(--a) 22%,#fff);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:10px}
 .osl i.tm{width:auto;min-width:44px}
 @media(max-width:900px){.film{grid-template-columns:1fr}}
+.qs{background:#fff;border-radius:22px;padding:20px 22px;margin-top:14px}.qs b{display:block;font-size:18px;margin-bottom:4px}.qs p{opacity:.8;font-size:15px;margin-bottom:12px}
+.qsrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qsrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,var(--s) 22%,#fff);padding:12px 14px;border-radius:12px;font-size:13px}
+.chg{position:fixed;right:18px;bottom:18px;z-index:30;border:0;border-radius:999px;background:var(--t);color:var(--bg);padding:13px 18px;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.sheet select,.sheet textarea{width:100%;font:inherit;border:1px solid color-mix(in srgb,var(--t) 20%,transparent);border-radius:14px;padding:12px 14px;background:#fff;margin-bottom:12px}
+.chlist{display:grid;gap:8px;margin-top:16px}.chlist div{background:#fff;border-radius:12px;padding:10px 12px;font-size:14px}.chlist small{display:block;opacity:.6}
+.funnel{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 2px 10px}.funnel>div{flex:1;min-width:120px;background:#fff;border-radius:18px;padding:14px}.funnel>div:nth-child(9),.funnel>div:nth-child(11){background:var(--p);color:var(--on)}
+.funnel span{font-family:var(--fh);font-size:24px;color:var(--a);display:block}.funnel b{display:block}.funnel small{opacity:.7;font-size:13px}.funnel i{align-self:center;font-style:normal;opacity:.4;font-size:20px}
+.mail .when{flex:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--a) 18%,#fff)}.trig{font-size:13px;opacity:.65;margin-bottom:8px}
+.dl{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border-radius:24px;padding:20px 22px;margin-top:16px}.dl b{display:block;font-size:19px}.dl span{opacity:.75;font-size:15px}.dlb{display:flex;gap:8px;flex-wrap:wrap}.dlb .btn{padding:11px 16px;font-size:14px}
 footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity:.6}
 
 @media(max-width:900px){
@@ -251,6 +260,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity
  </div></section>
 <nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
 <main id="main"></main>
+<button class="chg" id="chg">Change something</button>
 <footer>Built with Launchwell. The business, brand and product are yours to use, change and sell. Questions: hello@launchwellco.com</footer>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -268,7 +278,7 @@ const ring = (pc) => { const r = 30, C = 2 * Math.PI * r; return `<div class="ri
 function confetti() { const box = document.createElement('div'); box.className = 'confetti'; const cs = getComputedStyle(document.body); const cols = ['--p', '--a', '--s'].map((v) => cs.getPropertyValue(v));
   for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 3]; p.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px'); p.style.animationDelay = Math.random() * .5 + 's'; box.appendChild(p); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 2800); }
-const P = B.product || {}, BP = B.blueprint || {}, BR = B.brand || {}, SA = B.sales || {}, CP = B.content_plan || [], app = '/b/' + T + '/app/';
+const M = B._meta || {}, P = B.product || {}, BP = B.blueprint || {}, BR = B.brand || {}, SA = B.sales || {}, CP = B.content_plan || [], app = '/b/' + T + '/app/';
 const PIL = (BP.pillars || []).map((p) => p.title), pcol = (t) => ['var(--p)', 'var(--a)', 'var(--s)'][Math.max(0, PIL.indexOf(t)) % 3];
 const POSTS = CP.length ? CP : (BR.post_ideas || []);
 const OBC = { Discovery: '#2f6f5e', Authority: '#7a4fa0', Bridging: '#b26a1f', Conversion: '#b3263a', Community: '#2f5fa0' };
@@ -286,7 +296,7 @@ $('#floaters').innerHTML = `<div class="chip-f cf1">Your product<b>${esc(P.title
 // sections
 const SEC = [
  ['plan', 'Your plan', planHtml], ['product', 'Your product', productHtml], ['brand', 'Brand kit', brandHtml],
- ['sales', 'Sales page', salesHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml]];
+ ['sales', 'Sales page', salesHtml], ['emails', 'Emails', emailsHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml]];
 $('#tabs').innerHTML = SEC.map(([id, t]) => `<button data-t="${id}">${t}</button>`).join('');
 $('#main').innerHTML = SEC.map(([id, t, f]) => `<section class="panel" id="p-${id}">${f()}</section>`).join('');
 function show(id, scroll) { if (!SEC.some((s) => s[0] === id)) id = 'plan'; $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === id)); $$('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + id));
@@ -325,6 +335,8 @@ function productHtml() {
    <div><p style="font-size:18px">It's live on the left. Tap around, fill it in, break it. Everything saves on the phone it's used on.</p>
     <div class="scr">${(P.screens || []).map((s) => `<div class="rv"><span class="ic">${icon[s.type] || '•'}</span><span><b>${esc(s.title)}</b><small>${esc(s.type)}</small></span></div>`).join('')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${app}" target="_blank" rel="noopener">Open full screen ↗</a><a class="btn gh" href="/b/${T}/download">Download the files</a></div>
+    ${M.product_token ? `<div class="qs rv"><span class="eyebrow">Quick start link</span><b>Give this link to your customers</b><p>It opens just your product, nothing else from this page. Use it in your shop's delivery email, or host the files yourself any time and swap the link.</p><div class="qsrow"><code>${esc(location.origin + '/p/' + M.product_token + '/')}</code><button class="btn" data-copy="${esc(location.origin + '/p/' + M.product_token + '/')}">Copy</button></div></div>` : ''}
+    <div class="qs rv"><span class="eyebrow">PDF editions</span><b>Print and phone versions</b><p>The same product as fill-in PDFs, for buyers who like paper or want it saved in their files. Sell them as a bonus or a cheaper option.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gh pdfb" data-ed="print">Print PDF (A4)</button><button class="btn gh pdfb" data-ed="phone">Phone PDF</button></div></div>
     <div class="note"><b>On your phone:</b> open it, then Share → Add to Home Screen. It sits there like an app and works offline.</div></div></div>`;
 }
 function brandHtml() {
@@ -332,6 +344,8 @@ function brandHtml() {
   const light = (h) => { const n = parseInt(String(h).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
   return `<div class="sh"><div><span class="eyebrow">Brand kit</span><h2>How ${esc(B.name)} looks and sounds</h2></div><p>Tap a colour to copy it. Tap a post for the caption.</p></div>
   <div class="logos"><div class="lg a rv"><b>${esc(B.name)}</b><span>${esc(B.tagline)}</span></div><div class="lg b rv"><b>${esc(B.name)}</b><span>${esc(B.tagline)}</span></div></div>
+  <div class="dl rv"><div><b>Download your brand files</b><span>Logos as PNGs with see-through backgrounds, a profile picture, a story background and a one-page brand guide. Ready for Canva, your shop and your socials.</span></div>
+   <div class="dlb"><button class="btn" data-asset="logo-dark">Logo (main colour)</button><button class="btn gh" data-asset="logo-light">Logo (for dark backgrounds)</button><button class="btn gh" data-asset="avatar">Profile picture</button><button class="btn gh" data-asset="story">Story background</button><button class="btn gh" id="guide">Brand guide PDF</button></div></div>
   <div class="sws" style="margin:16px 0">${Object.entries(cols).map(([k, v]) => `<button class="sw rv" data-hex="${esc(v)}" style="background:${esc(v)};color:${light(v) ? '#1d1d1d' : '#fff'}"><b>${names[k] || esc(k)}</b><code>${esc(v)}</code></button>`).join('')}</div>
   <div class="bento">
    <div class="bx c3 rv"><div class="spec"><span class="aa">Aa</span><div><b style="font-family:var(--fh);font-size:24px">${esc(X.fh)}</b><p style="opacity:.7;margin-bottom:12px">Headings</p><b>${esc(X.fb)}</b><p style="opacity:.7">Everything else. Both free in Canva and Google Fonts.</p></div></div></div>
@@ -352,8 +366,22 @@ function salesHtml() {
      <div class="sp-card cb"><button class="cpy" data-copy="${esc((SA.bullets || []).join('\n'))}">Copy</button><h4>What's inside</h4><ul class="ticks">${(SA.bullets || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
      <div class="sp-card cb"><button class="cpy" data-copy="${esc((SA.who_for || []).join('\n'))}">Copy</button><h4>Made for you if</h4><ul class="ticks">${(SA.who_for || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
      <div class="sp-card faq" style="grid-column:1/-1"><h4>Questions</h4>${(SA.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></div></div>
-  ${(B.emails || []).length ? `<div class="sh" style="margin-top:56px"><div><span class="eyebrow">After they buy</span><h2>Three welcome emails</h2></div><p>Set these to send on day 0, day 2 and day 5. Tap one to open it.</p></div>
-  ${B.emails.map((e, i) => `<details class="mail rv" ${i ? '' : 'open'}><summary><span class="av2">${esc(initials(B.name))}</span><span class="ms"><b>${esc(e.subject)}</b><span>${esc(e.preview)}</span></span><span class="chip-d" style="font-size:12px;opacity:.6">Day ${[0, 2, 5][i] ?? i}</span></summary><div class="mb"><pre>${esc(e.body)}</pre><button class="btn" data-copy="${esc('Subject: ' + e.subject + '\n\n' + e.body)}">Copy email</button></div></details>`).join('')}` : ''}`;
+`;
+}
+function mailList(xs) {
+  return xs.map((e, i) => `<details class="mail rv"><summary><span class="av2">${esc(initials(B.name))}</span><span class="ms"><b>${esc(e.subject)}</b><span>${esc(e.preview)}</span></span><span class="when">${esc(e.when)}</span></summary><div class="mb"><p class="trig">Sends: ${esc(e.trigger)}</p><pre>${esc(e.body)}</pre><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" data-copy="${esc('Subject: ' + e.subject + '\n\n' + e.body)}">Copy email</button><span style="font-size:13px;opacity:.7">Button: ${esc(e.cta)}</span></div></div></details>`).join('');
+}
+function emailsHtml() {
+  const E = Array.isArray(B.emails) ? { post: B.emails.map((e, i) => ({ ...e, when: 'Day ' + [0, 2, 5][i], trigger: 'After purchase', cta: 'Open' })) } : (B.emails || {});
+  const LM = B.lead_magnet, free = M.product_token ? '/p/' + M.product_token + '/free/' : '';
+  const steps = [['Post', 'A Bridging post gives a reason to click'], ['Free tool', LM ? LM.title : 'Your free taster'], ['Sign up', 'Name and email'], [(E.pre || []).length + ' emails', 'Trust, then the offer'], ['Buy', P.title || 'Your product'], [(E.post || []).length + ' emails', 'Use it, then feedback']];
+  return `<div class="sh"><div><span class="eyebrow">Emails</span><h2>From follower to buyer</h2></div><p>A free tool brings people onto your list. The emails do the selling while you get on with your day.</p></div>
+  <div class="funnel rv">${steps.map((x, i) => `<div><span>${i + 1}</span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join('<i>→</i>')}</div>
+  ${LM ? `<div class="prod" style="margin:30px 0"><div class="phone rv" style="height:560px"><iframe data-src="${free}" title="Your free tool"></iframe></div><div><span class="eyebrow">Your free tool</span><h3 style="font-size:32px;color:var(--p);margin-bottom:10px">${esc(LM.title)}</h3><p style="font-size:18px;margin-bottom:10px">${esc(LM.promise)}</p><p style="opacity:.75;margin-bottom:16px">${esc(LM.why)}</p>
+   ${free ? `<div class="qsrow"><code>${esc(location.origin + free)}</code><button class="btn" data-copy="${esc(location.origin + free)}">Copy link</button></div>` : ''}</div></div>` : ''}
+  ${(E.setup || []).length ? `<h3 style="font-size:26px;color:var(--p);margin:10px 0 12px">Set it up once</h3><div class="steps" style="margin-bottom:30px">${E.setup.map((x, i) => `<div class="step" style="cursor:default"><span class="n">${i + 1}</span><span><b>${esc(x.title)}</b><span>${inl(x.body)}</span></span></div>`).join('')}</div>` : ''}
+  ${(E.pre || []).length ? `<h3 style="font-size:26px;color:var(--p);margin:0 0 12px">Before they buy</h3>${mailList(E.pre)}` : ''}
+  ${(E.post || []).length ? `<h3 style="font-size:26px;color:var(--p);margin:30px 0 12px">After they buy</h3>${mailList(E.post)}` : ''}`;
 }
 function postsHtml() {
   if (!CP.length) return '<p>Your content plan is on its way.</p>';
@@ -430,8 +458,93 @@ $$('.cd').forEach((b) => b.onclick = () => { const i = +b.dataset.cp, c = CP[i],
 $$('.filt button').forEach((b) => b.onclick = () => { $$('.filt button').forEach((x) => x.classList.toggle('on', x === b)); const [k, v] = (b.dataset.fl || ':').split(/:(.*)/s);
   $$('.cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : k === 'o' ? c.dataset.o !== v : c.dataset.p !== v))); $$('.cal .wkf').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
 paintSteps(); paintDays(); paintPosts();
+// PDF editions: the server gives print-ready HTML, the renderer turns it into a PDF.
+$$('.pdfb').forEach((b) => b.onclick = async () => {
+  const ed = b.dataset.ed, lab = b.textContent; b.disabled = true; b.textContent = 'Making your PDF…';
+  try {
+    const html = await (await fetch(`/b/${T}/edition/${ed}`)).text();
+    const r = await (await fetch('/api/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) })).json();
+    if (!r.pdf) throw new Error(r.error || 'no pdf');
+    const bin = Uint8Array.from(atob(r.pdf), (c) => c.charCodeAt(0)), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bin], { type: 'application/pdf' })); a.download = (P.title || 'product').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + ed + '.pdf'; a.click(); toast('PDF downloaded');
+  } catch (e) { toast('That didn\'t work. Try again in a minute.'); }
+  b.disabled = false; b.textContent = lab;
+});
+const lightC = (h) => { const n = parseInt(String(h).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
+// Brand files, drawn in the browser with her own fonts so nothing needs a server.
+const CV = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const saveImg = (c, name) => c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); toast('Downloaded'); });
+const fitText = (ctx, text, font, max, start) => { let s = start; do { ctx.font = `600 ${s}px ${font}`; s -= 4; } while (ctx.measureText(text).width > max && s > 20); return s + 4; };
+const slugN = (B.name || 'brand').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+async function asset(kind) {
+  const css = getComputedStyle(document.body), col = (v) => css.getPropertyValue(v).trim(), FH = `'${X.fh}', Georgia, serif`, FB = `'${X.fb}', system-ui, sans-serif`;
+  await Promise.all([document.fonts.load(`600 80px '${X.fh}'`), document.fonts.load(`400 30px '${X.fb}'`)]).catch(() => {});
+  if (kind === 'logo-dark' || kind === 'logo-light') {
+    const [c, x] = CV(2400, 700), fg = kind === 'logo-dark' ? col('--p') : '#ffffff';
+    const s = fitText(x, B.name, FH, 2200, 300); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(B.name, 1200, B.tagline ? 300 : 350);
+    if (B.tagline) { x.font = `400 ${Math.round(s * .26)}px ${FB}`; x.globalAlpha = .8; x.fillText(B.tagline, 1200, 300 + s * .62); }
+    return saveImg(c, `${slugN}-logo-${kind === 'logo-dark' ? 'main' : 'light'}.png`);
+  }
+  if (kind === 'avatar') {
+    const [c, x] = CV(1080, 1080); x.fillStyle = col('--p'); x.fillRect(0, 0, 1080, 1080);
+    const g = x.createRadialGradient(820, 240, 0, 820, 240, 520); g.addColorStop(0, col('--a') + 'aa'); g.addColorStop(1, col('--p') + '00'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+    x.fillStyle = col('--on'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 420px ${FH}`; x.fillText(initials(B.name), 540, 560);
+    return saveImg(c, `${slugN}-profile-picture.png`);
+  }
+  if (kind === 'story') {
+    const [c, x] = CV(1080, 1920), g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, col('--p')); g.addColorStop(1, col('--t')); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+    const r = x.createRadialGradient(880, 300, 0, 880, 300, 700); r.addColorStop(0, col('--a') + '99'); r.addColorStop(1, col('--a') + '00'); x.fillStyle = r; x.fillRect(0, 0, 1080, 1920);
+    x.fillStyle = col('--on'); x.globalAlpha = .9; x.textAlign = 'center'; x.font = `600 54px ${FH}`; x.fillText(B.name, 540, 1800);
+    return saveImg(c, `${slugN}-story-background.png`);
+  }
+}
+$$('[data-asset]').forEach((b) => b.onclick = () => asset(b.dataset.asset));
+$('#guide') && ($('#guide').onclick = async () => {
+  const b = $('#guide'), lab = b.textContent; b.disabled = true; b.textContent = 'Making your guide…';
+  const cols = X.colors || {}, names = { primary: 'Main', secondary: 'Soft', accent: 'Pop', background: 'Base', text: 'Ink' };
+  const gf = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(X.fh) + ':wght@400;600&family=' + encodeURIComponent(X.fb) + ':wght@400;600&display=swap';
+  const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${gf}"><style>@page{size:A4;margin:0}body{margin:0;font-family:'${X.fb}',sans-serif;color:${cols.text};background:${cols.background};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg{padding:18mm;height:297mm;box-sizing:border-box;break-after:page}.hero{background:${cols.primary};color:#fff;border-radius:6mm;padding:16mm;margin-bottom:10mm}.hero h1{font-family:'${X.fh}',serif;font-size:40pt;margin:0}h2{font-family:'${X.fh}',serif;color:${cols.primary};font-size:18pt;margin:8mm 0 3mm}
+  .sw{display:flex;gap:4mm}.sw div{flex:1;height:30mm;border-radius:4mm;padding:3mm;display:flex;flex-direction:column;justify-content:flex-end;font-size:9pt;border:1px solid rgba(0,0,0,.08)}.f1{font-family:'${X.fh}',serif;font-size:28pt}.f2{font-size:12pt}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.box{background:#fff;border-radius:4mm;padding:5mm;font-size:10.5pt}.box p{margin:0 0 2mm}</style></head><body>
+  <div class="pg"><div class="hero"><div style="font-size:9pt;letter-spacing:2pt;opacity:.8">BRAND GUIDE</div><h1>${esc(B.name)}</h1><p style="margin:3mm 0 0;opacity:.9">${esc(B.tagline)}</p></div>
+  <h2>Colours</h2><div class="sw">${Object.entries(cols).map(([k, v]) => `<div style="background:${v};color:${lightC(v) ? '#1d1d1d' : '#fff'}"><b>${names[k] || k}</b>${v}</div>`).join('')}</div>
+  <p style="font-size:9.5pt;opacity:.8">Use Main for headings and buttons, Base for backgrounds, Ink for text, Soft for panels, and Pop sparingly for highlights.</p>
+  <h2>Fonts</h2><div class="two"><div class="box"><div class="f1">${esc(X.fh)}</div><p>Headings and hooks. Keep them short.</p></div><div class="box"><div class="f2"><b>${esc(X.fb)}</b></div><p>Everything else: captions, body text, buttons. Both are free in Canva and Google Fonts.</p></div></div>
+  <h2>Voice</h2><div class="two"><div class="box"><b>${(BR.words || []).map(esc).join(' · ')}</b>${(BR.say || []).map((x) => `<p>“${esc(x)}”</p>`).join('')}</div><div class="box"><b>Never</b>${(BR.avoid || []).map((x) => `<p>${esc(x)}</p>`).join('')}</div></div>
+  <h2>Bio</h2><div class="box"><p>${esc(BR.bio)}</p></div>
+  <h2>On social posts</h2><div class="box"><p>Hook in the heading font, big, in the top third. One idea per slide. Main or Base backgrounds, Pop for one highlight. Keep your logo small, bottom centre.</p></div></div></body></html>`;
+  try {
+    const r = await (await fetch('/api/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) })).json();
+    const bin = Uint8Array.from(atob(r.pdf), (ch) => ch.charCodeAt(0)), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bin], { type: 'application/pdf' })); a.download = slugN + '-brand-guide.pdf'; a.click(); toast('Brand guide downloaded');
+  } catch (e) { toast("That didn't work. Try again in a minute."); }
+  b.disabled = false; b.textContent = lab;
+});
+// Change requests: three in the first 30 days, applied by the build task with everything connected updated.
+const PARTS = { name: 'Business name', price: 'Price', look: 'Colours and fonts', product: 'Something in the product', audience: 'Who it\'s for', content: 'Posts or emails', other: 'Something else' };
+$('#chg').onclick = () => {
+  const until = M.changes_until ? new Date(M.changes_until) : null, open = until && until > new Date() && (M.changes_left ?? 0) > 0;
+  $('#sheetIn').classList.remove('wide');
+  $('#sheetIn').innerHTML = `<span class="eyebrow">Change something</span><h3>${open ? 'What would you like changed?' : 'Changes'}</h3>
+    ${open ? `<p style="opacity:.8;margin-bottom:14px">You have ${M.changes_left} change${M.changes_left === 1 ? '' : 's'} left until ${until.toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Anything connected gets updated too, so a new price also changes your sales page and posts. Usually ready within a day.</p>
+    <select id="cpart">${Object.entries(PARTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+    <textarea id="cnote" rows="4" placeholder="Describe the change you'd like"></textarea>
+    <div style="display:flex;gap:10px"><button class="btn" id="csend">Send</button><button class="btn gh" id="cls">Close</button></div>`
+    : `<p style="opacity:.8">${until && until <= new Date() ? 'The free change window has closed.' : 'You\'ve used your three free changes.'} Email hello@launchwellco.com if something isn't right.</p><button class="btn gh" id="cls">Close</button>`}
+    ${(M.changes || []).length ? `<div class="chlist">${M.changes.map((c) => `<div><b>${esc(PARTS[c.part] || c.part)}</b> · ${esc(c.status === 'done' ? 'Done' : 'In progress')}<small>${esc(c.note)}</small></div>`).join('')}</div>` : ''}`;
+  $('#sheet').classList.add('on'); $('#cls').onclick = () => $('#sheet').classList.remove('on');
+  const send = $('#csend');
+  if (send) send.onclick = async () => {
+    const note = $('#cnote').value.trim(); if (note.length < 3) return toast('Add a few words about the change');
+    send.disabled = true;
+    const r = await fetch(`/api/delivery?t=${T}&f=change`, { method: 'POST', body: JSON.stringify({ part: $('#cpart').value, note }) }).then((x) => x.json()).catch(() => ({}));
+    if (r.ok) { M.changes = [...(M.changes || []), { part: $('#cpart').value, note, status: 'waiting' }]; M.changes_left = r.left; $('#sheet').classList.remove('on'); toast('Got it. You\'ll get an email when it\'s done.'); }
+    else { send.disabled = false; toast(r.error === 'used' ? 'No free changes left' : r.error === 'expired' ? 'The change window has closed' : 'That didn\'t send. Try again.'); }
+  };
+};
 // load the second phone only when the product tab opens
-$$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if (b.dataset.t === 'product' && !f.src) f.src = f.dataset.src; })));
+$$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if ((b.dataset.t === 'product' || b.dataset.t === 'emails') && !f.src && f.closest('.panel').id === 'p-' + b.dataset.t) f.src = f.dataset.src; })));
 show(location.hash.slice(1), false);
-if (location.hash === '#product') $$('iframe[data-src]').forEach((f) => f.src = f.dataset.src);
+if (['#product', '#emails'].includes(location.hash)) $$('.panel.on iframe[data-src]').forEach((f) => f.src = f.dataset.src);
 </script></body></html>"""

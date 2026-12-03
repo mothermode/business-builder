@@ -83,7 +83,13 @@ content_plan[30]: {day 1..30, objective Discovery|Authority|Bridging|Conversion|
   show (<=28: what to film or show, faceless unless the quiz says she's happy on camera), caption (<=120, ends with a CTA that fits the objective: save, comment, share, visit the profile or buy; never the same closing line more than 3 times),
   hashtags[5] (lowercase, niche to her audience, no generic tags like #love or #instagood)}
   Mix: roughly 12 reels, 10 carousels, 5 stories, 3 pins. Rotate the three pillars. Numbers in posts must match the product.
-emails[3]: {subject, preview, body}   welcome emails for her buyers, sent day 0, 2 and 5, signed with her first name
+lead_magnet: {title, promise, why, product}   a free 1 to 3 screen taster built with the same engine (usually a light
+  version of the product's most useful calculator or checklist). It must be genuinely useful alone and make the paid
+  product the obvious next step. It is served at /p/<product_token>/free/.
+emails: {setup[3-6]: {title, body}, pre[4-6], post[3-5]}, each email {when, trigger, subject, preview, body (<=150 words), cta}.
+  pre: 1 delivers the free tool with {free link}, then introduce her (true background only), the problem, the paid
+  product with {planner link} (or {product link}), then objections and the honest refund line. post: delivery and first
+  use, progress, the step people drop off at, then a feedback request. Signed with her first name.
 sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud}
 setup[4 to 6]: {title, body (<=40)}
 launch_plan[14]: {day, title, body (<=22)}
@@ -150,13 +156,31 @@ update business_builder.orders set build = '<json>'::jsonb, status = 'delivered'
 where id = '<id>';
 ```
 
-Open `https://launchwellco.com/b/<access_token>` and `/b/<access_token>/app/` and confirm both load.
+Open `https://launchwellco.com/b/<access_token>`, `/p/<product_token>/` and `/p/<product_token>/free/` and confirm they load.
 Email the buyer from `Launchwell <hello@launchwellco.com>`: subject "Your build is ready", their first
 name, one line about what's inside, a big button to `https://launchwellco.com/b/<access_token>`, and
 "Bookmark that page: it's yours to keep." Reply-to hello@launchwellco.com.
 
 If anything fails, set `status = 'studio_done'` back so the next run retries, and note the error in
 `meta.build_error` and count tries in `meta.build_tries`. If an order has failed three times, email hello@launchwellco.com with the order id.
+
+## 5b. Change requests (every run)
+
+```sql
+select id, access_token, meta->'change_requests' as reqs, build from business_builder.orders
+where delivered_at is not null and meta->'change_requests' @> '[{"status":"waiting"}]';
+```
+
+For each waiting request: make the change, then update everything connected so the build stays consistent.
+- name: brand, bio, logos (they redraw from `name`), sales copy, emails, content plan captions and on-screen text, product `brand`.
+- price: `sales.price_aud`, blueprint ladder, research price reasoning, every caption, email and on-screen line that mentions it.
+- look: `look` (one of the looks) and nothing else unless she asks.
+- product: the screens she named, plus any sales bullets, posts and emails that describe them.
+- audience: blueprint, research, sales, content plan and emails. This is big; if it's really a new business, reply instead.
+- content / other: do what she asked, within the build.
+Run the validator and the claims check again, save `build`, set that request's `status` to `done` with `done_at`, and email her
+from hello@launchwellco.com: what changed and the link to her build page. If a request can't be done (it's a whole new
+business, or unlawful), set `status` to `declined` with a `reply`, and email her the reason.
 
 ## 6. Housekeeping (first run after midnight Melbourne time each day)
 

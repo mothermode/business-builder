@@ -4,6 +4,9 @@
 /b/<token>/app/       her interactive product, hosted (installable, works offline)
 /b/<token>/app/<f>    the product's manifest, service worker and icons
 /b/<token>/download   the product as a zip she can host anywhere (index.html works on its own)
+/b/<token>/edition/print|phone   print-ready HTML for the PDF editions (the page sends it to /api/render)
+/p/<product_token>/   the quick start link: just the product, nothing else, safe to give customers
+POST /api/delivery?t=<token>&f=change   a change request {part, note}
 
 The build JSON is written to the order by the build task; this endpoint only reads it.
 """
@@ -22,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 from engine.interactive import build_interactive, LOOKS, LOOK_BY_ID, palette  # noqa: E402
 from lib.stripe_util import rpc  # noqa: E402
 from lib.build_page import render  # noqa: E402
+from engine.pdf import pdf_html  # noqa: E402
 
 TOKEN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 GF = {"Fraunces": "Fraunces:wght@600", "Cormorant Garamond": "Cormorant+Garamond:wght@600", "Bricolage Grotesque": "Bricolage+Grotesque:wght@700",
@@ -75,10 +79,31 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def serve_product(self, b, f):
+        files = build_interactive(product_doc(b))
+        name = "index.html" if f in ("app", "index.html", "") else f
+        types = {"index.html": "text/html; charset=utf-8", "manifest.webmanifest": "application/manifest+json", "sw.js": "text/javascript", "icon-192.png": "image/png", "icon-512.png": "image/png"}
+        if name not in files:
+            return self.send(404, b"Not found", "text/plain")
+        self.send(200, files[name], types[name])
+
     def do_GET(self):
         try:
             q = parse_qs(urlparse(self.path).query)
             token, f = (q.get("t") or [""])[0].lower(), (q.get("f") or [""])[0]
+            ptok = (q.get("p") or [""])[0].lower()
+            if ptok:
+                if not TOKEN.match(ptok):
+                    return self.send(404, b"Not found", "text/plain")
+                b = rpc("bb_product", {"p_token": ptok})
+                if not b:
+                    return self.send(404, b"Not found", "text/plain")
+                if f == "free" or f.startswith("free_"):
+                    lm = b.get("lead_magnet") or {}
+                    if not lm.get("product"):
+                        return self.send(404, b"Not found", "text/plain")
+                    return self.serve_product({**b, "product": lm["product"]}, f[5:] or "app")
+                return self.serve_product(b, f)
             if not TOKEN.match(token):
                 return self.send(404, b"Not found", "text/plain")
             b = rpc("bb_delivery", {"p_token": token})
@@ -86,18 +111,29 @@ class handler(BaseHTTPRequestHandler):
                 return self.send(404, "This build isn't ready yet, or the link is wrong. Email hello@launchwellco.com.".encode(), "text/plain; charset=utf-8")
             if f == "":
                 return self.send(200, page(token, b).encode(), "text/html; charset=utf-8")
-            files = build_interactive(product_doc(b))
+            if f in ("print", "phone"):
+                return self.send(200, pdf_html(product_doc(b), f).encode(), "text/html; charset=utf-8")
             if f == "download":
+                files = build_interactive(product_doc(b))
                 buf = io.BytesIO()
                 with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
                     for n, d in files.items():
                         z.writestr(n, d)
                 slug = re.sub(r"[^a-z0-9]+", "-", (b.get("product") or {}).get("title", "product").lower()).strip("-")[:40] or "product"
                 return self.send(200, buf.getvalue(), "application/zip", {"Content-Disposition": f'attachment; filename="{slug}.zip"'})
-            name = "index.html" if f in ("app", "index.html") else f
-            types = {"index.html": "text/html; charset=utf-8", "manifest.webmanifest": "application/manifest+json", "sw.js": "text/javascript", "icon-192.png": "image/png", "icon-512.png": "image/png"}
-            if name not in files:
-                return self.send(404, b"Not found", "text/plain")
-            self.send(200, files[name], types[name])
+            return self.serve_product(b, f)
         except Exception as e:
             self.send(500, f"Error: {type(e).__name__}".encode(), "text/plain")
+
+    def do_POST(self):
+        try:
+            q = parse_qs(urlparse(self.path).query)
+            token, f = (q.get("t") or [""])[0].lower(), (q.get("f") or [""])[0]
+            if f != "change" or not TOKEN.match(token):
+                return self.send(404, b'{"ok":false}', "application/json")
+            n = min(int(self.headers.get("Content-Length") or 0), 8000)
+            body = json.loads(self.rfile.read(n) or b"{}")
+            out = rpc("bb_request_change", {"p_token": token, "p_part": str(body.get("part", ""))[:20], "p_note": str(body.get("note", ""))[:1500]})
+            self.send(200, json.dumps(out).encode(), "application/json")
+        except Exception as e:
+            self.send(500, json.dumps({"ok": False, "error": type(e).__name__}).encode(), "application/json")

@@ -117,8 +117,25 @@ def check(b):
     st = b.get("content_strategy") or {}
     need(len(st.get("weeks") or []) >= 4, "content_strategy.weeks needs a focus for each week")
     need(len(st.get("filming") or []) >= 4 and all(w.get("clips") for w in st.get("filming") or []), "content_strategy.filming needs a batch filming guide for each week")
-    em = b.get("emails") or []
-    need(len(em) == 3 and all(e.get("subject") and e.get("preview") and e.get("body") for e in em), "emails needs 3 {subject, preview, body}")
+    em = b.get("emails") or {}
+    need(isinstance(em, dict), "emails must be {setup, pre, post}")
+    if isinstance(em, dict):
+        need(len(em.get("setup") or []) >= 3, "emails.setup needs 3+ steps")
+        need(4 <= len(em.get("pre") or []) <= 6, "emails.pre needs 4 to 6 emails (lead magnet delivery to offer)")
+        need(3 <= len(em.get("post") or []) <= 5, "emails.post needs 3 to 5 emails")
+        for k in ("pre", "post"):
+            for i, e in enumerate(em.get(k) or []):
+                need(all(e.get(x) for x in ("when", "trigger", "subject", "preview", "body", "cta")), f"emails.{k}[{i}] needs when, trigger, subject, preview, body and cta")
+                need(words(e.get("body")) <= 150, f"emails.{k}[{i}].body is over 150 words")
+        need("{free link}" in str((em.get("pre") or [{}])[0].get("body", "")), "emails.pre[0] must deliver the free lead magnet with {free link}")
+    lm = b.get("lead_magnet") or {}
+    need(lm.get("title") and lm.get("promise") and lm.get("why") and (lm.get("product") or {}).get("screens"), "lead_magnet needs title, promise, why and a product with 1 to 3 screens")
+    if (lm.get("product") or {}).get("screens"):
+        need(1 <= len(lm["product"]["screens"]) <= 3, "lead_magnet product should be 1 to 3 screens")
+        try:
+            build_interactive({**lm["product"], "look": b.get("look"), "template": b.get("template"), "brand": b.get("name", "")})
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"lead magnet failed to build: {e}")
     s = b.get("sales") or {}
     for k in ("headline", "subheadline", "intro", "cta", "price_aud"):
         need(s.get(k), f"sales.{k} missing")
@@ -135,10 +152,10 @@ def check(b):
     for k, n in LIMITS.items():
         need(words(get(b, k)) <= n, f"{k} is over {n} words")
     for path, t in texts(b):
-        if words(t) > 60 and not any(k in path for k in (".caption", "emails[")):
+        if words(t) > 60 and not any(k in path for k in (".caption", "emails.")):
             errs.append(f"wall of text at {path} ({words(t)} words)")
         for rx, why in BANNED:
-            if why.startswith("we/us") and any(k in path for k in (".caption", ".say", "content_plan", "emails[", ".options", ".questions")):
+            if why.startswith("we/us") and any(k in path for k in (".caption", ".say", "content_plan", "emails.", ".options", ".questions")):
                 continue
             m = re.search(rx, t, re.I | re.M)
             if m:

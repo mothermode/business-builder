@@ -127,29 +127,34 @@
       "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved) / max(1, weekly + found)",
       "format": "date_weeks",
       "hero": true,
-      "key": "target_weeks"
+      "key": "target_weeks",
+      "explain": "Still to save, divided by what you save each week"
      },
      {
       "label": "Your savings target",
       "formula": "price * pct / 100 + duty + costs + buffer",
       "format": "currency",
-      "key": "target"
+      "key": "target",
+      "explain": "Deposit, plus stamp duty, fees and moving, plus your buffer"
      },
      {
       "label": "Still to save",
       "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved)",
-      "format": "currency"
+      "format": "currency",
+      "explain": "Your savings target minus what you've saved"
      },
      {
       "label": "Saving each week",
       "formula": "weekly + found",
       "format": "currency",
-      "key": "weekly_total"
+      "key": "weekly_total",
+      "explain": "What you save now plus what the tracker found"
      },
      {
       "label": "Weeks to go",
       "formula": "max(0, price * pct / 100 + duty + costs + buffer - saved) / max(1, weekly + found)",
-      "format": "weeks"
+      "format": "weeks",
+      "explain": "Still to save, divided by what you save each week"
      }
     ],
     "progress": {
@@ -1618,23 +1623,106 @@
    "clip": "A"
   }
  ],
- "emails": [
-  {
-   "subject": "Your planner's inside",
-   "preview": "Start with the deposit goal. It takes two minutes.",
-   "body": "Hi {first name},\n\nThanks for grabbing the First Home Deposit Planner. Your link is below.\n\nStart with Your deposit goal. Put in a price, drag the sliders, and you'll see a month. That's your date.\n\nThen add it to your home screen so it's there when you need it.\n\n[Open your planner]\n\nJo"
-  },
-  {
-   "subject": "The cost that catches everyone",
-   "preview": "It's not the deposit.",
-   "body": "Hi {first name},\n\nAfter ten years running a real estate office, the thing I'd tell every first home buyer is this: the deposit is rarely what catches people out. Stamp duty, inspections and loan fees are.\n\nIf you haven't checked your state's first home stamp duty concession yet, do it today. It can change your number by thousands.\n\nThen pop the figure into your planner and watch your target date move.\n\nJo"
-  },
-  {
-   "subject": "Week four is the one that counts",
-   "preview": "Why the tracker asks for a month.",
-   "body": "Hi {first name},\n\nThe spending tracker in your planner runs for four weeks. Week one can feel like nothing's happening, so it's easy to stop.\n\nStick with it. The monthly bills usually show up later in the month, and that's when your averages start to mean something.\n\nReply and tell me what you find.\n\nJo"
-  }
- ],
+ "emails": {
+  "setup": [
+   {
+    "title": "Open a free email account",
+    "body": "MailerLite's free plan covers up to 1,000 subscribers. Stan Store's email tool works too if you're on it."
+   },
+   {
+    "title": "Make a sign-up form",
+    "body": "One field for first name, one for email, and a tick box agreeing to emails. Headline: the free calculator's promise."
+   },
+   {
+    "title": "Add the free calculator",
+    "body": "Paste your free calculator's quick start link into email 1 of the sequence before they buy."
+   },
+   {
+    "title": "Set up two automations",
+    "body": "Before they buy: starts when someone signs up. After they buy: starts when someone purchases (connect your shop). Use the timings shown on each email."
+   },
+   {
+    "title": "Put the form everywhere",
+    "body": "Link in bio, the pinned post, and the call to action on Bridging posts in your content plan."
+   }
+  ],
+  "pre": [
+   {
+    "when": "Straight away",
+    "trigger": "Signs up for the free calculator",
+    "subject": "Your Real Number Calculator",
+    "preview": "Two minutes, and you'll know what you're really aiming for.",
+    "cta": "Open the calculator",
+    "body": "Hi {first name},\n\nHere's your free Real Number Calculator: {free link}\n\nPut in the price you're aiming for and it adds up everything you need saved, not just the deposit. Most people are surprised by the gap.\n\nJo"
+   },
+   {
+    "when": "Day 1",
+    "trigger": "After email 1",
+    "subject": "Why I made this",
+    "preview": "Ten years running a real estate office.",
+    "cta": "Reply and say hi",
+    "body": "Hi {first name},\n\nI managed a real estate office for ten years, so I saw how buying works from the agency side: the contracts, the inspections, settlement week.\n\nI'm not a broker or financial adviser, so you won't get loan advice from me. What you will get is how the process actually runs and how to plan for it.\n\nWhere are you up to? Hit reply and tell me. Just starting, halfway, or nearly there.\n\nJo"
+   },
+   {
+    "when": "Day 3",
+    "trigger": "After email 2",
+    "subject": "The costs that turn up late",
+    "preview": "They're not in the listing.",
+    "cta": "Check your real number",
+    "body": "Hi {first name},\n\nThe deposit gets all the attention. Stamp duty, inspections, the conveyancer, loan fees and moving day come out of your savings too, and they usually turn up once you're already in the process.\n\nIf you haven't put your numbers into the calculator yet, it takes two minutes: {free link}\n\nJo"
+   },
+   {
+    "when": "Day 5",
+    "trigger": "After email 3",
+    "subject": "From a number to a date",
+    "preview": "The part the calculator can't do.",
+    "cta": "See the planner",
+    "body": "Hi {first name},\n\nKnowing your real number is step one. Step two is knowing when you'll get there.\n\nThat's what the First Home Deposit Planner does. You log four weeks of spending, it shows how much more you could save each week, and your target date updates every time you check in. It also has every government scheme in plain English with the official links.\n\nIt's A$27 and works on your phone: {planner link}\n\nJo"
+   },
+   {
+    "when": "Day 7",
+    "trigger": "After email 4, only if they haven't bought",
+    "subject": "A few questions people ask",
+    "preview": "Before you decide.",
+    "cta": "Get the planner",
+    "body": "Hi {first name},\n\nIs it financial advice? No. It's a planning tool with general information.\n\nDo I need an app? No. It opens in your browser and you can add it to your home screen.\n\nCan my partner use it? Yes, fill it in together on one phone.\n\nRefunds? It's digital and you get it straight away, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply. If you're unsure, reply and ask me first.\n\nHere it is: {planner link}\n\nJo"
+   }
+  ],
+  "post": [
+   {
+    "subject": "Your planner's inside",
+    "preview": "Start with the deposit goal. It takes two minutes.",
+    "body": "Hi {first name},\n\nThanks for grabbing the First Home Deposit Planner. Here's your link: {planner link}\n\nStart with Your deposit goal. Put in a price, drag the sliders, and you'll see a month. That's your date.\n\nThen add it to your home screen so it's there when you need it.\n\nJo",
+    "when": "Straight away",
+    "trigger": "Buys the planner",
+    "cta": "Open your planner"
+   },
+   {
+    "subject": "The cost that catches everyone",
+    "preview": "It's not the deposit.",
+    "body": "Hi {first name},\n\nAfter ten years running a real estate office, the thing I'd tell every first home buyer is this: the deposit is rarely what catches people out. Stamp duty, inspections and loan fees are.\n\nIf you haven't checked your state's first home stamp duty concession yet, do it today. It can change your number by thousands.\n\nThen pop the figure into your planner and watch your target date move.\n\nJo",
+    "when": "Day 2",
+    "trigger": "After purchase email 1",
+    "cta": "Update your number"
+   },
+   {
+    "subject": "Week four is the one that counts",
+    "preview": "Why the tracker asks for a month.",
+    "body": "Hi {first name},\n\nThe spending tracker in your planner runs for four weeks. Week one can feel like nothing's happening, so it's easy to stop.\n\nStick with it. The monthly bills usually show up later in the month, and that's when your averages start to mean something.\n\nReply and tell me what you find.\n\nJo",
+    "when": "Day 5",
+    "trigger": "After purchase email 2",
+    "cta": "Open the tracker"
+   },
+   {
+    "when": "Day 21",
+    "trigger": "After purchase email 3",
+    "subject": "Quick question",
+    "preview": "One sentence is plenty.",
+    "cta": "Reply",
+    "body": "Hi {first name},\n\nYou've had the planner for three weeks now. What's been most useful, and what's missing?\n\nOne sentence is plenty. I read every reply and it shapes what I make next.\n\nJo"
+   }
+  ]
+ },
  "research": {
   "checked": "2 December 2026",
   "demand": [
@@ -1853,5 +1941,118 @@
     ]
    }
   ]
+ },
+ "lead_magnet": {
+  "title": "The Real Number Calculator",
+  "promise": "Your full first home savings target in two minutes, including the costs on top of the deposit.",
+  "why": "It solves one small piece of the problem for free, so people see the planner's style and want the rest: the tracker, the date and the schemes.",
+  "product": {
+   "title": "The Real Number Calculator",
+   "subtitle": "Your full savings target in two minutes.",
+   "welcome": "A free tool from First Home, Sorted. Put in a price and see everything you need to save, not just the deposit.",
+   "footer": "General information only, not financial advice.",
+   "screens": [
+    {
+     "type": "calculator",
+     "title": "Your real number",
+     "summary": "Deposit plus everything on top",
+     "inputs": [
+      {
+       "id": "price",
+       "label": "Price you're aiming for",
+       "unit": "A$",
+       "default": 650000,
+       "min": 300000,
+       "max": 1500000,
+       "step": 10000
+      },
+      {
+       "id": "pct",
+       "label": "Deposit",
+       "unit": "%",
+       "default": 5,
+       "min": 2,
+       "max": 20,
+       "step": 1
+      },
+      {
+       "id": "duty",
+       "label": "Stamp duty",
+       "unit": "A$",
+       "default": 0,
+       "hint": "Check your state revenue office's calculator before you leave this at zero."
+      },
+      {
+       "id": "costs",
+       "label": "Fees, inspections and moving",
+       "unit": "A$",
+       "default": 7000,
+       "min": 0,
+       "max": 20000,
+       "step": 500
+      },
+      {
+       "id": "buffer",
+       "label": "Safety buffer",
+       "unit": "A$",
+       "default": 5000,
+       "min": 0,
+       "max": 20000,
+       "step": 500
+      }
+     ],
+     "outputs": [
+      {
+       "label": "Your real number",
+       "formula": "price * pct / 100 + duty + costs + buffer",
+       "format": "currency",
+       "hero": true,
+       "explain": "Deposit, plus stamp duty, fees and moving, plus your buffer"
+      },
+      {
+       "label": "Deposit only",
+       "formula": "price * pct / 100",
+       "format": "currency"
+      },
+      {
+       "label": "On top of the deposit",
+       "formula": "duty + costs + buffer",
+       "format": "currency"
+      }
+     ],
+     "callouts": [
+      {
+       "title": "Want your date too?",
+       "body": "The First Home Deposit Planner tracks your spending for four weeks, finds your weekly amount and shows the month you'll get there."
+      }
+     ]
+    },
+    {
+     "type": "checklist",
+     "title": "Costs to get quotes for",
+     "summary": "So your number is real",
+     "groups": [
+      {
+       "title": "Before you buy",
+       "items": [
+        "Building and pest inspection",
+        "Conveyancer or solicitor",
+        "Loan application fees",
+        "Stamp duty (check your state)"
+       ]
+      },
+      {
+       "title": "Moving in",
+       "items": [
+        "Removalist",
+        "Connection fees for power, gas and internet",
+        "Home and contents insurance",
+        "A few thousand for surprises"
+       ]
+      }
+     ]
+    }
+   ]
+  }
  }
 }
