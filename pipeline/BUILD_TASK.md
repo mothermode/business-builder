@@ -139,6 +139,16 @@ Every screen gets a `summary` (one short line). Content must be specific to this
 - Australian spelling. No en or em dashes. No income promises. Speak to the buyer as "you"; brand and sales
   copy is in the buyer's own voice.
 
+**Every build should feel written for her alone.** Buyers compare builds and Launchwell posts them side by side as
+before and afters, so stock phrasing shows. Don't open the blueprint summary with "A phone planner that", don't use
+"Quick intro for anyone new" (or close variants) as a post, and don't end the price reasoning with the same "if it's
+slow after 30 days, test A$X" line. Say each of those things in a way that comes from her niche and her answers.
+No hook may be a question (that includes "Doing your own wedding flowers?"); turn it into a statement.
+
+**Figures that change by date** (tax rates, thresholds, fees, grant amounts): label them with the period they apply to
+("2026 to 27 rates") in the screen's `summary` or the input `hint`, add `verified` and a `source` from the official site,
+and say in the screen what changes next if a change is already legislated (for example the 1 July 2027 tax rate cut).
+
 ## 4. Check (do not skip)
 
 1. Run `python3 -I scripts/validate_build.py build.json` until it prints OK.
