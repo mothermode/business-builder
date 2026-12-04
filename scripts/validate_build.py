@@ -159,6 +159,91 @@ def check_extra(x, parent):
     return errs + scan(x, "extra")
 
 
+
+# ---------- logic checks for interactive screens ----------
+import itertools
+import math
+
+_FN = {"min": min, "max": max, "round": round, "ceil": math.ceil, "floor": math.floor, "abs": abs}
+
+
+def _ev(expr, vals):
+    py = re.sub(r"[A-Za-z_]\w*", lambda m: m.group(0) if m.group(0) in _FN else f"({float(vals.get(m.group(0), 0))!r})", str(expr))
+    try:
+        return float(eval(py, {"__builtins__": {}}, _FN))  # noqa: S307 (tokens already limited by check_formula)
+    except ZeroDivisionError:
+        return math.inf
+    except Exception:  # noqa: BLE001
+        return math.nan
+
+
+def check_quiz(sc, where):
+    """Simulates every way through the quiz, the same way the product scores it."""
+    errs, qs, res = [], sc.get("questions") or [], list((sc.get("results") or {}).keys())
+    if not qs or not res:
+        return errs
+    combos = 1
+    for q in qs:
+        combos *= max(1, len(q.get("options") or []))
+    if combos > 20000:
+        return errs
+    hit = set()
+    for pick in itertools.product(*[range(len(q.get("options") or [])) for q in qs]):
+        tally, out = {}, set()
+        for q, oi in zip(qs, pick):
+            o = (q.get("options") or [])[oi]
+            for k, n in (o.get("scores") or {}).items():
+                tally[k] = tally.get(k, 0) + n
+            out.update(o.get("rule_out") or [])
+        ok = [k for k in res if k not in out]
+        if not ok:
+            labels = " / ".join((q.get("options") or [])[oi].get("label", "") for q, oi in zip(qs, pick))
+            errs.append(f"{where}: every result is ruled out for answers {labels!r}; leave at least the first (most cautious) result possible")
+            break
+        hit.add(sorted(ok, key=lambda k: (-tally.get(k, 0), res.index(k)))[0])
+    for k in res:
+        if k not in hit:
+            errs.append(f"{where}: result {k!r} can never be reached")
+    for q in qs:
+        for o in q.get("options") or []:
+            for k in list((o.get("scores") or {}).keys()) + list(o.get("rule_out") or []):
+                if k not in res:
+                    errs.append(f"{where}: option {o.get('label')!r} points to unknown result {k!r}")
+    return errs
+
+
+def check_calc(sc, where):
+    """Runs every output at the defaults, at zero, at each input's limits and at a very large number."""
+    errs, ins, outs = [], sc.get("inputs") or [], sc.get("outputs") or []
+    if not ins or not outs:
+        return errs
+    base = {i["id"]: float(i.get("default") or 0) for i in ins if i.get("id")}
+
+    def lo(i):
+        return float(i["min"]) if i.get("min") is not None else (-1e6 if i.get("allow_negative") else 0.0)
+
+    cases = [("the example numbers", base), ("every input at zero", {k: 0.0 for k in base}),
+             ("every input at its lowest", {i["id"]: lo(i) for i in ins if i.get("id")})]
+    for i in ins:
+        if i.get("id"):
+            cases.append((f"{i.get('label')!r} at zero or its lowest", {**base, i["id"]: lo(i)}))
+            hi = float(i["max"]) * 10 if i.get("max") is not None else 1e9
+            cases.append((f"{i.get('label')!r} very large", {**base, i["id"]: hi}))
+    seen = set()
+    for o in outs:
+        for name, vals in cases:
+            n = _ev(o.get("formula"), vals)
+            fmt = o.get("format")
+            bad = None
+            if math.isnan(n) or (math.isinf(n) and fmt not in ("weeks", "date_weeks")):
+                bad = "gives no answer (divides by zero or breaks)"
+            elif fmt in ("currency", "weeks", "date_weeks") and n < -0.005 and not o.get("allow_negative"):
+                bad = f"goes negative ({round(n, 2)})"
+            if bad and (o.get("label"), bad) not in seen:
+                seen.add((o.get("label"), bad))
+                errs.append(f"{where}: output {o.get('label')!r} {bad} with {name}. Guard it with max(0, ...) or max(1, ...)")
+    return errs
+
 def check(b):
     errs = []
     need = lambda cond, msg: errs.append(msg) if not cond else None
@@ -169,6 +254,10 @@ def check(b):
     need(p.get("title"), "product.title missing")
     need(len(p.get("screens") or []) >= 6, "product needs at least 6 screens")
     for i, sc in enumerate(p.get("screens") or []):
+        if sc.get("type") == "quiz":
+            errs += check_quiz(sc, f"product.screens[{i}]")
+        if sc.get("type") == "calculator":
+            errs += check_calc(sc, f"product.screens[{i}]")
         if sc.get("type") == "lesson":
             need(sc.get("cards") or sc.get("steps"), f"product.screens[{i}] lesson needs cards or steps, not just a body")
             need(words(sc.get("body")) <= 80, f"product.screens[{i}].body is over 80 words: use cards")
@@ -212,6 +301,11 @@ def check(b):
     need(lm.get("title") and lm.get("promise") and lm.get("why") and (lm.get("product") or {}).get("screens"), "lead_magnet needs title, promise, why and a product with 1 to 3 screens")
     if (lm.get("product") or {}).get("screens"):
         need(1 <= len(lm["product"]["screens"]) <= 3, "lead_magnet product should be 1 to 3 screens")
+        for i, sc in enumerate(lm["product"]["screens"]):
+            if sc.get("type") == "quiz":
+                errs += check_quiz(sc, f"lead_magnet.product.screens[{i}]")
+            if sc.get("type") == "calculator":
+                errs += check_calc(sc, f"lead_magnet.product.screens[{i}]")
         try:
             build_interactive({**lm["product"], "look": b.get("look"), "template": b.get("template"), "brand": b.get("name", "")})
         except Exception as e:  # noqa: BLE001

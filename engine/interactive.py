@@ -401,7 +401,7 @@ const st = (id) => (S[id] = S[id] || {});
 S._v = S._v || {};
 const pub = (k, val) => { if (!k || !isFinite(val)) return; const o = S._v[k]; if (!o || o.val !== val) { S._v[k] = { val, t: Date.now() }; save(); } };
 const getv = (k) => (S._v[k] || {}).val;
-const FMT = (n, f) => !isFinite(n) ? '–' : f === 'currency' ? '$' + Math.round(n).toLocaleString('en-AU') : f === 'percent' ? (Math.round(n * 10) / 10) + '%' : f === 'date_weeks' ? (n <= 0 ? 'Now' : (() => { const d = new Date(); d.setDate(d.getDate() + Math.ceil(n) * 7); return d.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' }); })()) : f === 'weeks' ? Math.ceil(n) + ' weeks' : (Math.round(n * 100) / 100).toLocaleString('en-AU');
+const FMT = (n, f) => !isFinite(n) ? '–' : f === 'currency' ? '$' + Math.round(n).toLocaleString('en-AU') : f === 'percent' ? (Math.round(n * 10) / 10) + '%' : f === 'date_weeks' ? (n <= 0 ? 'Now' : n > 2600 ? 'Over 50 years' : (() => { const d = new Date(); d.setDate(d.getDate() + Math.ceil(n) * 7); return d.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' }); })()) : f === 'weeks' ? Math.ceil(n) + ' weeks' : (Math.round(n * 100) / 100).toLocaleString('en-AU');
 const ring = (pct, cls = '') => { const r = 28, C = 2 * Math.PI * r; return `<div class="ring ${cls}"><svg viewBox="0 0 66 66"><circle class="bg" cx="33" cy="33" r="${r}"/><circle class="fg" cx="33" cy="33" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - pct / 100)}"/></svg><b>${Math.round(pct)}%</b></div>`; };
 const animRings = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.ring .fg').forEach((c) => c.style.strokeDashoffset = c.dataset.off)));
 function confetti() {
@@ -502,7 +502,8 @@ function quiz(s, el) {
       const tally = {}, out = new Set();
       s.questions.forEach((QQ, qi) => { const o = QQ.options[v.a[qi]]; for (const [k, n] of Object.entries((o && o.scores) || {})) tally[k] = (tally[k] || 0) + n; ((o && o.rule_out) || []).forEach((k) => out.add(k)); });
       const keys = Object.keys(s.results), ok = keys.filter((k) => !out.has(k));
-      v.result = (ok.length ? ok : keys).sort((a, b) => (tally[b] || 0) - (tally[a] || 0))[0];
+      // Ties go to the result listed first (results are listed most cautious first). If every result is ruled out, the first (most cautious) one is shown.
+      v.result = ok.length ? ok.slice().sort((a, b) => ((tally[b] || 0) - (tally[a] || 0)) || (keys.indexOf(a) - keys.indexOf(b)))[0] : keys[0];
       save(); showResult(); confetti();
     };
   };
@@ -540,7 +541,7 @@ function tracker(s, el) {
 function calculator(s, el) {
   const v = st(s.id); v.i = v.i || {};
   const mon = (w) => { const d = new Date(); d.setDate(d.getDate() + Math.ceil(w) * 7); return d.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }); };
-  const fmt = (n, f) => !isFinite(n) ? '–' : f === 'currency' ? '$' + Math.round(n).toLocaleString('en-AU') : f === 'percent' ? (Math.round(n * 10) / 10) + '%' : f === 'date_weeks' ? (n <= 0 ? 'Now' : mon(n)) : f === 'weeks' ? Math.ceil(n) + ' weeks' : (Math.round(n * 100) / 100).toLocaleString('en-AU');
+  const fmt = (n, f) => !isFinite(n) ? '–' : f === 'currency' ? '$' + Math.round(n).toLocaleString('en-AU') : f === 'percent' ? (Math.round(n * 10) / 10) + '%' : f === 'date_weeks' ? (n <= 0 ? 'Now' : n > 2600 ? 'Over 50 years' : mon(n)) : f === 'weeks' ? Math.ceil(n) + ' weeks' : (Math.round(n * 100) / 100).toLocaleString('en-AU');
   const ev = (expr, vals) => {
     const js = expr.replace(/[A-Za-z_]\w*/g, (t) => ['min', 'max', 'round', 'ceil', 'floor', 'abs'].includes(t) ? 'Math.' + t : '(' + (Number(vals[t]) || 0) + ')');
     try { return Function('"use strict";return (' + js + ')')(); } catch (e) { return NaN; }
@@ -553,7 +554,9 @@ function calculator(s, el) {
   el.innerHTML = (hero ? `<div class="hero-out" aria-live="polite"><span>${esc(hero.label)}</span><b id="hv">–</b>${s.progress ? '<div id="pg"></div>' : ''}</div>` : (s.progress ? '<div id="pg"></div>' : '')) + (s.inputs || []).map((i) => { const val = esc(v.i[i.id] ?? i.default ?? ''); const lab = `<label class="f" for="c_${i.id}">${esc(i.label)}${i.unit ? ` (${esc(i.unit)})` : ''}</label>${i.hint ? `<div class="hint">${esc(i.hint)}</div>` : ''}`;
       return lab + (linkedNote[i.id] ? `<div class="linked">↻ ${esc(i.from_label || 'Filled in from another step')}</div>` : '') + (i.max != null ? `<div class="slider"><input type="range" min="${i.min ?? 0}" max="${i.max}" step="${i.step ?? 1}" value="${val}" data-r="${i.id}" aria-label="${esc(i.label)}"><input type="number" inputmode="decimal" id="c_${i.id}" value="${val}"></div>` : `<input type="number" inputmode="decimal" id="c_${i.id}" value="${val}">`); }).join('') +
     `<div class="tiles" id="outs" style="margin-top:22px"></div>` + (s.note ? `<p class="muted" style="font-size:14px">${esc(s.note)}</p>` : '') + callouts(s.callouts);
-  const vals = () => { const o = {}; (s.inputs || []).forEach((i) => o[i.id] = el.querySelector('#c_' + i.id).value); return o; };
+  // Typed values are kept inside the input's range (and never below zero unless the input allows it), so a stray minus or an extra zero can't break the maths.
+  const clampV = (i, raw) => { let n = Number(raw); if (!isFinite(n)) n = 0; const lo = i.min != null ? Number(i.min) : (i.allow_negative ? -Infinity : 0); if (n < lo) n = lo; if (i.max != null && i.cap !== false && n > Number(i.max) * 10) n = Number(i.max) * 10; return n; };
+  const vals = () => { const o = {}; (s.inputs || []).forEach((i) => o[i.id] = clampV(i, el.querySelector('#c_' + i.id).value)); return o; };
   let last = null;
   const paint = () => {
     const x = vals();

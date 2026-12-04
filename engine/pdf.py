@@ -117,25 +117,32 @@ def screen_html(s, edition):
             h += "</tbody></table>"
     elif t == "planner":
         copies = 3 if s.get("repeatable") else 1
+        if copies > 1:
+            h += f"<p class='note'>Reusable: print this section again whenever you need more {E((s.get('entry_label') or 'entry').lower())} pages.</p>"
         for k in range(copies):
+            h += "<div class='keep'>"
             if copies > 1:
                 h += f"<h3>{E(s.get('entry_label') or 'Entry')} {k + 1}</h3>"
             for f in s.get("fields") or []:
                 lines = 3 if f.get("type") == "textarea" else 1
                 opts = f' <small>({" / ".join(E(o) for o in f.get("options") or [])})</small>' if f.get("options") else ""
                 h += f'<div class="field"><b>{E(f["label"])}</b>{opts}{f"<small>{E(f.get("hint"))}</small>" if f.get("hint") else ""}' + "<i></i>" * lines + "</div>"
+            h += "</div>"
     elif t == "checklist":
         for g in s.get("groups") or []:
             h += f"<h3>{E(g.get('title'))}</h3><ul class='chk'>" + "".join(f"<li>{E(i)}</li>" for i in g.get("items") or []) + "</ul>"
     elif t == "quiz":
         for qi, q in enumerate(s.get("questions") or []):
             h += f"<div class='q'><b>{qi + 1}. {E(q['q'])}</b><ul class='chk'>" + "".join(f"<li>{E(o['label'])}</li>" for o in q.get("options") or []) + "</ul></div>"
-        h += "<h3>Scoring</h3><p class='note'>Give each answer the points shown, then read the result with the most points.</p><table class='ws'><tbody>"
+        first = E((list((s.get("results") or {}).values()) or [{}])[0].get("title", ""))
+        has_out = any(o.get("rule_out") for q in s.get("questions") or [] for o in q.get("options") or [])
+        h += "<div class='keep'><h3>Scoring</h3><p class='note'>Give each answer the points shown." + (" If an answer says <b>not yet</b> for a result, cross that result out, whatever its points." if has_out else "") + f" Your result is the one left with the most points. If two are level, take the one listed first ({first}).</p><table class='ws'><tbody>"
         for qi, q in enumerate(s.get("questions") or []):
             for o in q.get("options") or []:
                 sc = ", ".join(f"{E(s['results'].get(k, {}).get('title', k))} +{v}" for k, v in (o.get("scores") or {}).items())
-                h += f"<tr><td>Q{qi + 1}: {E(o['label'])}</td><td>{sc}</td></tr>"
-        h += "</tbody></table>"
+                no = ", ".join(E(s['results'].get(k, {}).get('title', k)) for k in (o.get("rule_out") or []))
+                h += f"<tr><td>Q{qi + 1}: {E(o['label'])}</td><td>{sc}{'<br><b>Not yet:</b> ' + no if no else ''}</td></tr>"
+        h += "</tbody></table></div>"
         for k, r in (s.get("results") or {}).items():
             h += f"<div class='card'><h3>{E(r.get('title'))}</h3>{md(r.get('body'))}{md('**Next:** ' + r['next']) if r.get('next') else ''}</div>"
     elif t == "reference":
@@ -159,14 +166,14 @@ def pdf_html(doc, edition="print"):
     pad = "9mm 8mm" if phone else "18mm 18mm"
     base = 11.5 if phone else 11
     css = f"""{font_css(look if look.get('heading') else None)}
-@page{{size:{size};margin:0}}
+@page{{size:{size};margin:{pad}}}@page cover{{margin:0}}
 *{{box-sizing:border-box}}body{{margin:0;font-family:var(--fb);font-size:{base}pt;line-height:1.5;color:{c['text']};background:{c['background']};-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 h1,h2,h3,h4{{font-family:var(--fh);color:{c['heading']};line-height:1.15;margin:0 0 6pt}}h2{{font-size:{20 if phone else 24}pt}}h3{{font-size:{13 if phone else 14}pt;margin-top:10pt}}
 p{{margin:0 0 7pt}}ul,ol{{margin:0 0 8pt;padding-left:16pt}}small{{display:block;font-size:8.5pt;opacity:.75;font-weight:400}}
-.cover{{background:{c['primary']};color:{c['on_primary']};padding:{pad};min-height:{'180mm' if phone else '297mm'};display:flex;flex-direction:column;justify-content:center;break-after:page}}
+.cover{{page:cover;background:{c['primary']};color:{c['on_primary']};padding:{pad};min-height:{'180mm' if phone else '297mm'};display:flex;flex-direction:column;justify-content:center;break-after:page}}
 .cover h1{{color:{c['on_primary']};font-size:{30 if phone else 44}pt}}.cover .by{{opacity:.85;margin-top:6pt}}
-.toc{{padding:{pad};break-after:page}}.toc li{{margin-bottom:4pt}}
-.scr{{padding:{pad};break-before:page}}
+.toc{{break-after:page}}.toc li{{margin-bottom:4pt}}
+.scr{{break-before:page}}.keep{{break-inside:avoid}}h2,h3,.kick{{break-after:avoid}}
 .kick{{display:block;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:{c['accent']};margin-bottom:4pt}}
 .card{{background:#fff;border-radius:10pt;padding:10pt 12pt;margin:0 0 8pt;break-inside:avoid;border:1px solid rgba(0,0,0,.06)}}.card.dark{{background:{c['primary']};color:{c['on_primary']}}}.card.dark h3{{color:{c['on_primary']}}}
 .big{{display:block;font-family:var(--fh);font-size:26pt;color:{c['primary']};line-height:1}}
@@ -177,7 +184,7 @@ table{{width:100%;border-collapse:collapse;margin:0 0 10pt;font-size:{9 if phone
 .chk{{list-style:none;padding:0}}.chk li{{padding-left:18pt;position:relative;margin-bottom:5pt}}.chk li::before{{content:"";position:absolute;left:0;top:2pt;width:10pt;height:10pt;border:1.3px solid {c['primary']};border-radius:2.5pt;background:#fff}}
 .q{{margin:0 0 8pt;break-inside:avoid}}.ref{{margin:0 0 8pt;padding-bottom:6pt;border-bottom:1px solid rgba(0,0,0,.1);break-inside:avoid}}
 .callout{{background:{c['secondary']}40;border-left:3pt solid {c['accent']};padding:8pt 10pt;margin:8pt 0;break-inside:avoid;border-radius:4pt}}
-.note{{font-size:9pt;opacity:.8}}.foot{{padding:{pad};font-size:8.5pt;opacity:.75}}"""
+.note{{font-size:9pt;opacity:.8}}.foot{{font-size:8.5pt;opacity:.75}}"""
     logo = (f"<img src='{p['logo']}' alt='' style='max-height:{18 if phone else 26}mm;max-width:60%;object-fit:contain;"
             "align-self:flex-start;margin-bottom:10mm'>") if p.get("logo") else ""
     body = (f"<div class='cover'>{logo}<span class='kick' style='color:inherit;opacity:.8'>{E(p.get('brand'))}</span><h1>{E(p['title'])}</h1>"
