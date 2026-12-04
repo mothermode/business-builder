@@ -15,10 +15,11 @@ GF = {"Fraunces": "Fraunces:opsz,wght@9..144,400;9..144,600", "Cormorant Garamon
 
 def render(token, b):
     look = LOOK_BY_ID.get(b.get("look")) or LOOKS["looks"][0]
-    c = palette({"look": look["id"]})
+    own = (b.get("product") or {}).get("colors") or {}
+    c = palette({"look": look["id"], "colors": own})
     fh, fb = LOOKS["fonts"][look["heading"]]["family"], LOOKS["fonts"][look["body"]]["family"]
     fams = "&".join("family=" + GF[f] for f in dict.fromkeys([fh, fb]) if f in GF)
-    data = json.dumps({"token": token, "b": b, "colors": look.get("colors") or {}, "fh": fh, "fb": fb},
+    data = json.dumps({"token": token, "b": b, "colors": {**(look.get("colors") or {}), **own}, "fh": fh, "fb": fb},
                       ensure_ascii=False).replace("</", "<\\/")
     name = html.escape(b.get("name") or "Your business")
     css_vars = (f":root{{--p:{c['primary']};--bg:{c['background']};--t:{c['text']};--a:{c['accent']};--s:{c['secondary']};"
@@ -276,7 +277,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity
 <section class="hero"><div class="glow g1"></div><div class="glow g2"></div>
  <div class="hin">
   <div><span class="kick">Your Launchwell build</span><h1 id="hName"></h1><p class="tag" id="hTag"></p>
-   <div class="cta"><a class="b1" id="openApp" target="_blank" rel="noopener">Open your product <span aria-hidden="true">↗</span></a><a class="b2" id="dl">Download the files</a></div>
+   <div class="cta"><a class="b1" id="openApp" target="_blank" rel="noopener">Open your product <span aria-hidden="true">↗</span></a><a class="b2" id="edit">Edit your build</a><a class="b2" id="dl">Download the files</a></div>
    <div class="facts" id="facts"></div></div>
   <div class="stage"><div class="phone"><iframe id="ph" title="Your product" loading="lazy"></iframe></div><div id="floaters"></div></div>
  </div></section>
@@ -314,7 +315,7 @@ const initials = (n) => String(n || '').split(/[\s,]+/).filter(Boolean).slice(0,
 const icon = { lesson: '📖', checklist: '✅', quiz: '✨', planner: '🗓️', tracker: '📈', calculator: '🧮', reference: '🔎' };
 
 // hero
-$('#hName').textContent = B.name; $('#hTag').textContent = B.tagline || ''; $('#openApp').href = app; $('#dl').href = '/b/' + T + '/download';
+$('#hName').textContent = B.name; $('#hTag').textContent = B.tagline || ''; $('#openApp').href = app; $('#dl').href = '/b/' + T + '/download'; $('#edit').href = '/b/' + T + '/edit';
 $('#ph').src = app;
 const nScr = (P.screens || []).length;
 $('#facts').innerHTML = [nScr + ' screens', 'Works on any phone', SA.price_aud ? 'Sells for A$' + SA.price_aud : ''].filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join('');
@@ -643,6 +644,7 @@ $('#chg').onclick = () => {
   const until = M.changes_until ? new Date(M.changes_until) : null, open = until && until > new Date() && (M.changes_left ?? 0) > 0;
   $('#sheetIn').classList.remove('wide');
   $('#sheetIn').innerHTML = `<span class="eyebrow">Change something</span><h3>${open ? 'What would you like changed?' : 'Changes'}</h3>
+    <p style="margin-bottom:14px">Words, sections, colours, logo or price? <a href="/b/${T}/edit" style="color:var(--p);font-weight:700">Edit it yourself</a> and it updates straight away. Use a change request below for bigger jobs, like a new business name across everything.</p>
     ${open ? `<p style="opacity:.8;margin-bottom:14px">You have ${M.changes_left} change${M.changes_left === 1 ? '' : 's'} left until ${until.toLocaleDateString('en-AU', { day: 'numeric', month: 'long' })}. Anything connected gets updated too, so a new price also changes your sales page and posts. Usually ready within a day.</p>
     <select id="cpart">${Object.entries(PARTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
     <textarea id="cnote" rows="4" placeholder="Describe the change you'd like"></textarea>

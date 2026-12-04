@@ -178,7 +178,9 @@ table{{width:100%;border-collapse:collapse;margin:0 0 10pt;font-size:{9 if phone
 .q{{margin:0 0 8pt;break-inside:avoid}}.ref{{margin:0 0 8pt;padding-bottom:6pt;border-bottom:1px solid rgba(0,0,0,.1);break-inside:avoid}}
 .callout{{background:{c['secondary']}40;border-left:3pt solid {c['accent']};padding:8pt 10pt;margin:8pt 0;break-inside:avoid;border-radius:4pt}}
 .note{{font-size:9pt;opacity:.8}}.foot{{padding:{pad};font-size:8.5pt;opacity:.75}}"""
-    body = (f"<div class='cover'><span class='kick' style='color:inherit;opacity:.8'>{E(p.get('brand'))}</span><h1>{E(p['title'])}</h1>"
+    logo = (f"<img src='{p['logo']}' alt='' style='max-height:{18 if phone else 26}mm;max-width:60%;object-fit:contain;"
+            "align-self:flex-start;margin-bottom:10mm'>") if p.get("logo") else ""
+    body = (f"<div class='cover'>{logo}<span class='kick' style='color:inherit;opacity:.8'>{E(p.get('brand'))}</span><h1>{E(p['title'])}</h1>"
             f"<p class='by'>{E(p.get('subtitle'))}</p></div>")
     body += "<div class='toc'><h2>Inside</h2><ol>" + "".join(f"<li>{E(s['title'])}</li>" for s in p["screens"]) + "</ol>" + md(p.get("welcome")) + "</div>"
     body += "".join(screen_html(s, edition) for s in p["screens"])

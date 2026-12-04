@@ -59,6 +59,10 @@
       "destination": "/api/delivery?t=:t&f=:f"
     },
     {
+      "source": "/b/:t/edit",
+      "destination": "/api/delivery?t=:t&f=edit"
+    },
+    {
       "source": "/b/:t/download",
       "destination": "/api/delivery?t=:t&f=download"
     },

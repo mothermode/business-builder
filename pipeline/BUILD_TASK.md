@@ -172,6 +172,10 @@ where delivered_at is not null and meta->'change_requests' @> '[{"status":"waiti
 ```
 
 For each waiting request: make the change, then update everything connected so the build stays consistent.
+She may have edited her build herself in the editor (`meta.edited_at`). Always start from the current `build`, keep her own
+wording, hidden sections (`hidden: true`), her own sections (`custom: true`), colours and logo (`product.colors`, `product.logo`,
+`product.icon_192`, `product.icon_512`) unless the request is about them. Save through `bb_save_build` so the old version is kept
+and she can undo it.
 - name: brand, bio, logos (they redraw from `name`), sales copy, emails, content plan captions and on-screen text, product `brand`.
 - price: `sales.price_aud`, blueprint ladder, research price reasoning, every caption, email and on-screen line that mentions it.
 - look: `look` (one of the looks) and nothing else unless she asks.

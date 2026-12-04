@@ -30,3 +30,11 @@ The live site runs the free reveal with paid builds closed. To open builds:
 2. `public/assets/status.json` → `{"builds_open": true}` (the reveal, checkout and homepage switch from the waitlist note to the buy button).
 3. Supabase secret `LW_BUILDS_OPEN=1` for the `lw-emails` function (until then only the reveal email sends, without a buy button; follow-ups 1 to 3 wait).
 4. Remove the "Builds open soon" notes on the homepage, then email the first-access list (reveal leads with consent).
+
+## Buyer editor (Dec 2026)
+
+`/b/<token>/edit` lets a buyer change her build herself: every piece of wording in the product, free tool, sales copy, 30 days of posts
+and emails; hide, reorder and add sections; look, layout, her own colours and a logo (also used for the home screen icon); name,
+tagline and price. `lib/editor.py` reshapes every edit onto the stored build, so ids, formulas, sources and structure can't be broken,
+and the product must still render before it saves. Saves go through `bb_save_build` (`supabase/009_editor.sql`), which keeps the last
+ten versions for Undo. The hosted product, quick start link, zip and PDF editions all render from the build JSON, so one save updates all of them.
