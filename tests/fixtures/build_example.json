@@ -27,7 +27,7 @@
      {
       "big": "3",
       "title": "A date",
-      "body": "Circle it. Log a month's savings and it moves closer."
+      "body": "Your estimated month. It updates each time you log your savings."
      },
      {
       "title": "Doing this with a partner?",
@@ -275,7 +275,7 @@
      },
      {
       "term": "Pre-approval",
-      "detail": "A lender's conditional yes. Tells you your real budget. Usually lasts three to six months."
+      "detail": "A lender's conditional indication of what they may lend, subject to their checks. Usually lasts three to six months."
      },
      {
       "term": "Lenders mortgage insurance",
@@ -488,8 +488,8 @@
       "body": "It expires. Make sure yours is current and still matches your plan."
      },
      {
-      "title": "Line up a conveyancer",
-      "body": "You'll need one the day an offer's accepted. Get a quote now."
+      "title": "Get contract advice early",
+      "body": "Have a conveyancer or solicitor look at a contract before you sign or make an offer you can't take back."
      },
      {
       "title": "Write your walk-away number",
@@ -540,7 +540,7 @@
   "privacy": "Everything you type stays in this browser on this phone. Nothing is sent anywhere, so it's private, but clearing your browser data or changing phones wipes it. Tap Back up every month or so."
  },
  "blueprint": {
-  "summary": "A planner that turns a vague savings goal into a number and a date, sold to people saving for their first place.",
+  "summary": "A planner for first home savers: a real number, a weekly amount and an estimated month, from ten years inside a real estate office.",
   "who": {
    "line": "Couples and singles in their late 20s and 30s, renting, saving for a first home and quietly overwhelmed by the number.",
    "details": [
@@ -606,12 +606,12 @@
    "Pinterest budget boards"
   ],
   "month_one": [
-   "Shop live by day 3",
-   "Three posts a week",
+   "Product tested by two or three real savers",
+   "Shop, emails and free tool live by day 5",
+   "Launch on day 7, then post daily from the plan",
    "Answer questions in two Facebook groups",
-   "Five friends try it and give feedback",
-   "First review on your listing",
-   "Pin your best post"
+   "First honest feedback from testers",
+   "Check where people stop on day 13"
   ],
   "watch": [
    {
@@ -626,7 +626,26 @@
     "metric": "Sales per 100 clicks",
     "why": "If it's under two, tweak the sales page headline."
    }
-  ]
+  ],
+  "positioning": "A phone-first deposit planner for Australian first home buyers who want their real number and a realistic date, without spreadsheets.",
+  "why_pay": "Free calculators give one number. This one tracks real spending, plans the weekly amount and updates the estimated month as they save.",
+  "first_goal": {
+   "steps": [
+    {
+     "sales": 5,
+     "label": "Your first five buyers, mostly from your own audience"
+    },
+    {
+     "sales": 25,
+     "label": "Proof the posts and emails are working"
+    },
+    {
+     "sales": 50,
+     "label": "Time to plan the next product"
+    }
+   ],
+   "note": "Goals to aim for, not a forecast. Before platform fees, card fees and tax."
+  }
  },
  "brand": {
   "words": [
@@ -648,14 +667,14 @@
  },
  "sales": {
   "headline": "How far away is your first home, really?",
-  "subheadline": "Your real savings target, the money hiding in your spending, and the month you'll get there.",
+  "subheadline": "Your real savings target, the money hiding in your spending, and your estimated month.",
   "intro": "You've been putting money aside, but towards what? Most people only know the deposit figure, and the costs on top turn up late. This planner adds them all, tracks your actual spending for four weeks to find your weekly amount, and shows your target month. Made by someone who ran a real estate office for ten years.",
   "cta": "Find my number",
   "bullets": [
    "A savings target that includes stamp duty, fees, moving and a buffer",
    "A four-week spending tracker that finds how much more you could save",
    "A target date that updates every time you check in",
-   "Every government scheme, with links to the official sites",
+   "Selected major government schemes, with links to the official sites",
    "A milestone checklist from first dollar to pre-approval",
    "A readiness check that's honest about pre-approval"
   ],
@@ -682,100 +701,120 @@
     "a": "It's a digital product you get straight away, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."
    }
   ],
-  "price_aud": 27
+  "price_aud": 27,
+  "demo": {
+   "title": "Example: a A$650,000 home with a 5% deposit",
+   "result": "About 105 weeks to go",
+   "detail": "With $8,000 saved and $350 a week, the target is $44,500. Save $100 more a week and it comes around 23 weeks sooner."
+  },
+  "after_purchase": "Your link and PDFs arrive by email straight away. Open the link on your phone, tap Add to Home Screen, and start with Your deposit goal.",
+  "access": "One-off payment, no subscription. Works in any phone or computer browser, plus print and phone PDFs. Yours to keep.",
+  "listing": "The First Home Deposit Planner works out your real savings target, including the costs people forget, finds money in your spending and gives you an estimated month. Phone planner plus print and phone PDFs. One-off A$27."
  },
  "setup": [
   {
-   "title": "Open a Stan Store",
-   "body": "Easiest link-in-bio shop in Australia. Takes card payments and emails buyers for you. About 20 minutes."
+   "title": "Start a Stan Store trial",
+   "body": "Go to stan.store and sign up with your business email. There's a 14-day free trial, then the Creator plan. Connect Stripe when it asks, so card payments reach your bank."
+  },
+  {
+   "title": "Download your files",
+   "body": "On this page, tap Download the files. Unzip the folder on a computer. Inside are your product, the PDF editions and your brand files."
   },
   {
    "title": "Put your product online",
-   "body": "Download your files, unzip, then drag the folder onto **app.netlify.com/drop**. You'll get your own link in a minute. Free."
+   "body": "Open app.netlify.com/drop, sign up free, and drag in the product folder. Copy the link it gives you. That's the link buyers get."
   },
   {
-   "title": "Make the listing",
-   "body": "Paste your sales page. Add three phone screenshots: the date, the tracker and the schemes. Price it at A$27."
+   "title": "Add the product to Stan",
+   "body": "In Stan, tap Store, then + Add Product, then Digital Product. Paste your sales page, add three phone screenshots and set the price to A$27."
   },
   {
-   "title": "Test it",
-   "body": "Buy it yourself with a 100% discount code. Check the email lands and the link opens on your phone."
+   "title": "Add what they receive",
+   "body": "In the product's delivery settings, paste your product link and upload the print and phone PDFs. Add a line telling buyers to start with Your deposit goal."
+  },
+  {
+   "title": "Know what a link means",
+   "body": "Anyone with your product link can open it, so a buyer could share it. Most small digital products work this way. The PDFs are sent to each buyer by Stan."
+  },
+  {
+   "title": "Test a full purchase",
+   "body": "Make a 100% discount code in Stan and buy it yourself on your phone. Check the email arrives, the link opens and the PDFs download."
   },
   {
    "title": "Link it everywhere",
-   "body": "Shop link in your Instagram and TikTok bios. Keep this build page private, it's your whole business."
+   "body": "Put your Stan link in your Instagram and TikTok bios. Keep this build page private, it's your whole business."
   }
  ],
  "launch_plan": [
   {
    "day": 1,
-   "title": "Shop live",
-   "body": "Steps 1 to 4 of Set it up."
+   "title": "Try every screen",
+   "body": "Use your product start to finish on your phone, the way a buyer would."
   },
   {
    "day": 2,
-   "title": "Profiles",
-   "body": "Bio and shop link on Instagram and TikTok."
+   "title": "Two testers",
+   "body": "Send it to two or three people saving for a place. Ask what was confusing."
   },
   {
    "day": 3,
-   "title": "Film week 1",
-   "body": "About 30 minutes. Clips A, B and C from the filming guide."
+   "title": "Shop and product",
+   "body": "Set it up steps 1 to 5."
   },
   {
    "day": 4,
-   "title": "Post day 1",
-   "body": "The 5% deposit reel. Reply to every comment."
+   "title": "Emails and free tool",
+   "body": "Set up MailerLite, the form, both automations and the stop-on-purchase step."
   },
   {
    "day": 5,
-   "title": "Find your groups",
-   "body": "Join two first home buyer Facebook groups. Answer three questions without selling."
+   "title": "Test a purchase",
+   "body": "Buy it yourself with a discount code. Check every email and link."
   },
   {
    "day": 6,
-   "title": "Five friends",
-   "body": "Send the planner to five people saving for a place. Ask what's missing."
+   "title": "Profiles and filming",
+   "body": "Bio and shop link on Instagram and TikTok. Film week 1 clips A, B and C."
   },
   {
    "day": 7,
-   "title": "Look back",
-   "body": "Which post got the most saves? Note why."
+   "title": "Launch",
+   "body": "Post day 1, and tell your own followers the planner is out."
   },
   {
    "day": 8,
-   "title": "Pinterest",
-   "body": "Set up a free business account and post your first pin."
+   "title": "Show why you",
+   "body": "Post your authority post. Reply to every comment."
   },
   {
    "day": 9,
-   "title": "Pin your best post",
-   "body": "Pin your most-saved post to the top of your profile."
+   "title": "Point to the free tool",
+   "body": "Post a bridging post and pin it to your profile."
   },
   {
    "day": 10,
-   "title": "Film week 2",
-   "body": "About 25 minutes. Clips D and B."
+   "title": "Ask your testers",
+   "body": "Ask each tester for one honest sentence you can use, with their permission."
   },
   {
    "day": 11,
-   "title": "Answer a question",
-   "body": "Turn a question from your story or the groups into a post."
+   "title": "Make the offer",
+   "body": "Post a direct offer for the planner with the price and what's inside."
   },
   {
    "day": 12,
-   "title": "Get a review",
-   "body": "Ask a friend who tried it for one honest sentence. Add it to your listing."
+   "title": "Answer a question",
+   "body": "Turn a question from your groups or comments into a post."
   },
   {
    "day": 13,
    "title": "Check the numbers",
-   "body": "Link clicks and sales so far. Under two sales per 100 clicks? Test a new headline."
+   "body": "Views, link clicks, sign-ups and sales. Find where people stop."
   },
   {
    "day": 14,
    "title": "Plan the next fortnight",
-   "body": "Keep following the content plan. Repeat your top topic with a new hook."
+   "body": "Repeat your best topic with a new hook. Fix the biggest gap."
   }
  ],
  "content_plan": [
@@ -964,17 +1003,19 @@
   },
   {
    "day": 7,
-   "format": "Pin",
-   "objective": "Bridging",
+   "format": "Reel",
+   "objective": "Conversion",
    "pillar": "Small saving wins",
-   "hook": "First home savings checklist",
+   "hook": "What's inside the First Home Deposit Planner",
    "on_screen": [
-    "First home savings checklist",
-    "From your first dollar to pre-approval",
-    "13 steps to tick off"
+    "What's inside the First Home Deposit Planner",
+    "A target that includes the costs on top",
+    "A four-week spending tracker",
+    "A date that updates as you save",
+    "Every scheme, with official links"
    ],
-   "show": "Tall Pinterest pin (1000 x 1500) of the milestone checklist screen inside a phone frame.",
-   "caption": "Thirteen steps from your first dollar to pre-approval. The full checklist is inside the First Home Deposit Planner, linked on this pin.",
+   "show": "Clip B: quick screen recording tapping through each screen of the planner.",
+   "caption": "It's A$27, works on your phone and saves as you go. No spreadsheets.\n\nThe link's in my bio. If you have questions about whether it suits you, send me a message first.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
@@ -982,9 +1023,17 @@
     "#savingmoneytips",
     "#couplesfinance"
    ],
-   "why": "Pinterest sends traffic for months, and a checklist is what people save there.",
-   "measure": "Outbound clicks",
-   "minutes": 5
+   "why": "Clear offer with an honest description, for people already warm.",
+   "measure": "Link clicks and sales",
+   "minutes": 10,
+   "timings": [
+    "0-3s",
+    "3-5s",
+    "5-7s",
+    "7-9s",
+    "9-12s"
+   ],
+   "clip": "B"
   },
   {
    "day": 8,
@@ -1181,19 +1230,17 @@
   },
   {
    "day": 15,
-   "format": "Reel",
-   "objective": "Conversion",
+   "format": "Pin",
+   "objective": "Bridging",
    "pillar": "Small saving wins",
-   "hook": "What's inside the First Home Deposit Planner",
+   "hook": "First home savings checklist",
    "on_screen": [
-    "What's inside the First Home Deposit Planner",
-    "A target that includes the costs on top",
-    "A four-week spending tracker",
-    "A date that updates as you save",
-    "Every scheme, with official links"
+    "First home savings checklist",
+    "From your first dollar to pre-approval",
+    "13 steps to tick off"
    ],
-   "show": "Clip B: quick screen recording tapping through each screen of the planner.",
-   "caption": "It's A$27, works on your phone and saves as you go. No spreadsheets.\n\nThe link's in my bio. If you have questions about whether it suits you, send me a message first.",
+   "show": "Tall Pinterest pin (1000 x 1500) of the milestone checklist screen inside a phone frame.",
+   "caption": "Thirteen steps from your first dollar to pre-approval. The full checklist is inside the First Home Deposit Planner, linked on this pin.",
    "hashtags": [
     "#savingsgoals",
     "#depositgoals",
@@ -1201,17 +1248,9 @@
     "#savingmoneytips",
     "#couplesfinance"
    ],
-   "why": "Clear offer with an honest description, for people already warm.",
-   "measure": "Link clicks and sales",
-   "minutes": 10,
-   "timings": [
-    "0-3s",
-    "3-5s",
-    "5-7s",
-    "7-9s",
-    "9-12s"
-   ],
-   "clip": "B"
+   "why": "Pinterest sends traffic for months, and a checklist is what people save there.",
+   "measure": "Outbound clicks",
+   "minutes": 5
   },
   {
    "day": 16,
@@ -1626,30 +1665,38 @@
  "emails": {
   "setup": [
    {
-    "title": "Open a free email account",
-    "body": "MailerLite's free plan covers up to 1,000 subscribers. Stan Store's email tool works too if you're on it."
+    "title": "Open a free MailerLite account",
+    "body": "The free plan covers up to 250 subscribers and 2,500 emails a month, which is plenty to start. You'll move to a paid plan when your list grows past that."
    },
    {
     "title": "Make a sign-up form",
-    "body": "One field for first name, one for email, and a tick box agreeing to emails. Headline: the free calculator's promise."
+    "body": "One field for first name, one for email, and an unticked box agreeing to emails. Headline: the free calculator's promise."
    },
    {
     "title": "Add the free calculator",
-    "body": "Paste your free calculator's quick start link into email 1 of the sequence before they buy."
+    "body": "Paste your free calculator's quick start link into the first email as {free link}. Your sales page link goes in as {sales link}."
    },
    {
-    "title": "Set up two automations",
-    "body": "Before they buy: starts when someone signs up. After they buy: starts when someone purchases (connect your shop). Use the timings shown on each email."
+    "title": "Set up the before-they-buy automation",
+    "body": "Starts when someone signs up. Set each email's delay from the sign-up, using the timing on each email below."
    },
    {
-    "title": "Put the form everywhere",
-    "body": "Link in bio, the pinned post, and the call to action on Bridging posts in your content plan."
+    "title": "Stop sales emails once someone buys",
+    "body": "Connect Stan to MailerLite so buyers get a 'Customer' tag. Add a step to the before-they-buy automation: if tagged Customer, leave the automation."
+   },
+   {
+    "title": "Set up the after-they-buy automation",
+    "body": "Starts when the Customer tag is added. Put your paid product link in as {product link}. Only buyers ever see that link."
+   },
+   {
+    "title": "Check the legal bits",
+    "body": "MailerLite adds an unsubscribe link to every email. Leave it in, and only email people who signed up."
    }
   ],
   "pre": [
    {
     "when": "Straight away",
-    "trigger": "Signs up for the free calculator",
+    "trigger": "When she signs up for the free calculator",
     "subject": "Your Real Number Calculator",
     "preview": "Two minutes, and you'll know what you're really aiming for.",
     "cta": "Open the calculator",
@@ -1657,7 +1704,7 @@
    },
    {
     "when": "Day 1",
-    "trigger": "After email 1",
+    "trigger": "1 day after she signs up",
     "subject": "Why I made this",
     "preview": "Ten years running a real estate office.",
     "cta": "Reply and say hi",
@@ -1665,7 +1712,7 @@
    },
    {
     "when": "Day 3",
-    "trigger": "After email 2",
+    "trigger": "3 days after she signs up",
     "subject": "The costs that turn up late",
     "preview": "They're not in the listing.",
     "cta": "Check your real number",
@@ -1673,28 +1720,28 @@
    },
    {
     "when": "Day 5",
-    "trigger": "After email 3",
+    "trigger": "5 days after she signs up",
     "subject": "From a number to a date",
     "preview": "The part the calculator can't do.",
     "cta": "See the planner",
-    "body": "Hi {first name},\n\nKnowing your real number is step one. Step two is knowing when you'll get there.\n\nThat's what the First Home Deposit Planner does. You log four weeks of spending, it shows how much more you could save each week, and your target date updates every time you check in. It also has every government scheme in plain English with the official links.\n\nIt's A$27 and works on your phone: {planner link}\n\nJo"
+    "body": "Hi {first name},\n\nKnowing your real number is step one. Step two is knowing when you'll get there.\n\nThat's what the First Home Deposit Planner does. You log four weeks of spending, it shows how much more you could save each week, and your target date updates every time you check in. It also has the main government schemes in plain English with the official links.\n\nIt's A$27 and works on your phone: {sales link}\n\nJo"
    },
    {
     "when": "Day 7",
-    "trigger": "After email 4, only if they haven't bought",
+    "trigger": "7 days after she signs up, only if she hasn't bought",
     "subject": "A few questions people ask",
     "preview": "Before you decide.",
     "cta": "Get the planner",
-    "body": "Hi {first name},\n\nIs it financial advice? No. It's a planning tool with general information.\n\nDo I need an app? No. It opens in your browser and you can add it to your home screen.\n\nCan my partner use it? Yes, fill it in together on one phone.\n\nRefunds? It's digital and you get it straight away, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply. If you're unsure, reply and ask me first.\n\nHere it is: {planner link}\n\nJo"
+    "body": "Hi {first name},\n\nIs it financial advice? No. It's a planning tool with general information.\n\nDo I need an app? No. It opens in your browser and you can add it to your home screen.\n\nCan my partner use it? Yes, fill it in together on one phone.\n\nRefunds? It's digital and you get it straight away, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply. If you're unsure, reply and ask me first.\n\nHere it is: {sales link}\n\nJo"
    }
   ],
   "post": [
    {
     "subject": "Your planner's inside",
     "preview": "Start with the deposit goal. It takes two minutes.",
-    "body": "Hi {first name},\n\nThanks for grabbing the First Home Deposit Planner. Here's your link: {planner link}\n\nStart with Your deposit goal. Put in a price, drag the sliders, and you'll see a month. That's your date.\n\nThen add it to your home screen so it's there when you need it.\n\nJo",
+    "body": "Hi {first name},\n\nThanks for grabbing the First Home Deposit Planner. Here's your link: {product link}\n\nStart with Your deposit goal. Put in a price, drag the sliders, and you'll see a month. That's your date.\n\nThen add it to your home screen so it's there when you need it.\n\nJo",
     "when": "Straight away",
-    "trigger": "Buys the planner",
+    "trigger": "Straight after purchase",
     "cta": "Open your planner"
    },
    {
@@ -1702,20 +1749,20 @@
     "preview": "It's not the deposit.",
     "body": "Hi {first name},\n\nAfter ten years running a real estate office, the thing I'd tell every first home buyer is this: the deposit is rarely what catches people out. Stamp duty, inspections and loan fees are.\n\nIf you haven't checked your state's first home stamp duty concession yet, do it today. It can change your number by thousands.\n\nThen pop the figure into your planner and watch your target date move.\n\nJo",
     "when": "Day 2",
-    "trigger": "After purchase email 1",
+    "trigger": "2 days after purchase",
     "cta": "Update your number"
    },
    {
     "subject": "Week four is the one that counts",
     "preview": "Why the tracker asks for a month.",
     "body": "Hi {first name},\n\nThe spending tracker in your planner runs for four weeks. Week one can feel like nothing's happening, so it's easy to stop.\n\nStick with it. The monthly bills usually show up later in the month, and that's when your averages start to mean something.\n\nReply and tell me what you find.\n\nJo",
-    "when": "Day 5",
-    "trigger": "After purchase email 2",
+    "when": "Day 9",
+    "trigger": "9 days after purchase",
     "cta": "Open the tracker"
    },
    {
-    "when": "Day 21",
-    "trigger": "After purchase email 3",
+    "when": "Day 30",
+    "trigger": "30 days after purchase",
     "subject": "Quick question",
     "preview": "One sentence is plenty.",
     "cta": "Reply",
@@ -1789,7 +1836,7 @@
   ],
   "gap": "The free tools answer one question once. Nothing Australian ties the real costs, your actual spending and your date together in something you keep coming back to on your phone.",
   "why_it_can_sell": "People already pay A$3 to A$20 for clunky spreadsheets. A connected, Australian phone planner from someone who worked inside an agency is a clear step up.",
-  "price_reasoning": "A$27 sits above the spreadsheets because it does more and works on a phone. If it's slow after 30 days, test A$19 before changing anything else.",
+  "price_reasoning": "A$27 sits above the spreadsheets because it tracks, plans and works on a phone, and well under a broker's time. If sales are slow, check where people stop before touching the price: few views means hooks, views without clicks means bridging posts and your bio, clicks without sales means the sales page.",
   "risks": [
    {
     "risk": "Free calculators are everywhere",
@@ -2023,7 +2070,7 @@
      "callouts": [
       {
        "title": "Want your date too?",
-       "body": "The First Home Deposit Planner tracks your spending for four weeks, finds your weekly amount and shows the month you'll get there."
+       "body": "The First Home Deposit Planner tracks your spending for four weeks, finds your weekly amount and shows your estimated month."
       }
      ]
     },
@@ -2054,5 +2101,33 @@
     }
    ]
   }
- }
+ },
+ "costs": [
+  {
+   "item": "Stan Store, Creator plan",
+   "cost": "USD 29 a month",
+   "note": "Or USD 300 a year. 14-day free trial. Stan takes no cut of sales."
+  },
+  {
+   "item": "Card fees",
+   "cost": "About 3% + 30c a sale",
+   "note": "Charged by Stripe or PayPal on each payment, not by Stan."
+  },
+  {
+   "item": "MailerLite",
+   "cost": "Free to 250 subscribers",
+   "note": "Paid plans start at USD 12 a month once you pass that."
+  },
+  {
+   "item": "Netlify hosting",
+   "cost": "Free",
+   "note": "The free plan is enough for one product."
+  },
+  {
+   "item": "Your own domain",
+   "cost": "About A$15 to A$25 a year",
+   "note": "Optional. Your Stan and Netlify links work without one."
+  }
+ ],
+ "costs_checked": "December 2026"
 }

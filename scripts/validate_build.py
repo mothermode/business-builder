@@ -273,6 +273,9 @@ def check(b):
         need(len(bp.get("ladder") or []) == 3, "blueprint.ladder needs exactly 3 rungs")
         need(len(bp.get("pillars") or []) == 3, "blueprint.pillars needs exactly 3")
         need(len(bp.get("watch") or []) == 3, "blueprint.watch needs exactly 3")
+        need(bp.get("positioning") and bp.get("why_pay"), "blueprint needs positioning and why_pay")
+        fg = bp.get("first_goal") or {}
+        need(len(fg.get("steps") or []) == 3 and all(str(x.get("sales", "")).isdigit() for x in fg.get("steps") or []), "blueprint.first_goal needs 3 steps, each a number of sales")
     rs = b.get("research") or {}
     need(rs.get("checked") and rs.get("gap") and rs.get("why_it_can_sell") and rs.get("price_reasoning"), "research needs checked, gap, why_it_can_sell and price_reasoning")
     need(len(rs.get("demand") or []) >= 2 and all(str(d.get("url", "")).startswith("https://") for d in rs.get("demand") or []), "research.demand needs 2+ signals, each with a real https source")
@@ -288,6 +291,7 @@ def check(b):
     need(len(st.get("filming") or []) >= 4 and all(w.get("clips") for w in st.get("filming") or []), "content_strategy.filming needs a batch filming guide for each week")
     em = b.get("emails") or {}
     need(isinstance(em, dict), "emails must be {setup, pre, post}")
+    em = em if isinstance(em, dict) else {}
     if isinstance(em, dict):
         need(len(em.get("setup") or []) >= 3, "emails.setup needs 3+ steps")
         need(4 <= len(em.get("pre") or []) <= 6, "emails.pre needs 4 to 6 emails (lead magnet delivery to offer)")
@@ -316,9 +320,19 @@ def check(b):
     need(len(s.get("bullets") or []) >= 4, "sales.bullets needs at least 4")
     need(len(s.get("who_for") or []) >= 3, "sales.who_for needs at least 3")
     need(len(s.get("faq") or []) >= 3, "sales.faq needs at least 3")
+    need((s.get("demo") or {}).get("result") and s.get("after_purchase") and s.get("access") and s.get("listing"), "sales needs demo {title, result, detail}, after_purchase, access and listing")
+    need(len(b.get("costs") or []) >= 4 and b.get("costs_checked"), "costs needs 4+ items and costs_checked")
+    early = [c for c in b.get("content_plan") or [] if str(c.get("objective")) == "Conversion" and int(c.get("day") or 99) <= 7]
+    need(early, "content_plan needs a Conversion post in days 1 to 7")
+    if isinstance(em, dict):
+        for i, e in enumerate(em.get("pre") or []):
+            need("{product link}" not in str(e.get("body", "")) + str(e.get("cta", "")), f"emails.pre[{i}] uses {{product link}}: before purchase, link the sales page with {{sales link}}")
+            need(not re.search(r"after (email|the (previous|last) email)", str(e.get("trigger", "")), re.I), f"emails.pre[{i}].trigger must count from one event (e.g. '2 days after she signs up'), not from another email")
+        for i, e in enumerate(em.get("post") or []):
+            need(not re.search(r"after (email|the (previous|last) email)", str(e.get("trigger", "")), re.I), f"emails.post[{i}].trigger must count from one event (e.g. '5 days after purchase'), not from another email")
     for i, x in enumerate(b.get("setup") or []):
         need(words(x.get("body")) <= 40, f"setup[{i}].body is over 40 words")
-    need(len(b.get("setup") or []) >= 4, "setup needs at least 4 steps")
+    need(6 <= len(b.get("setup") or []) <= 10, "setup needs 6 to 10 steps (one route, every click spelled out)")
     days = [d.get("day") for d in b.get("launch_plan") or []]
     need(sorted(int(d) for d in days if str(d).isdigit()) == list(range(1, 15)), "launch_plan needs days 1 to 14, one each")
     for i, d in enumerate(b.get("launch_plan") or []):

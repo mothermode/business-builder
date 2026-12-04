@@ -335,7 +335,11 @@ function reveal() { $$('.panel.on .rv:not(.in)').forEach((el, i) => { el.style.t
 
 function planHtml() {
   const L = BP.ladder || [], W = BP.who || {}, PR = BP.problem || {};
-  return `<div class="sh"><div><span class="eyebrow">The business on one page</span><h2>Here's the plan</h2></div><p>${esc(BP.summary || '')}</p></div>
+  const G = BP.first_goal || null;
+  return `<div class="bx dark rv" style="border-radius:28px;margin-bottom:26px"><span class="eyebrow" style="color:inherit;opacity:.8">Start here</span><h2 style="color:inherit;margin:6px 0 14px">Your business is built. Do these three things, in order.</h2>
+   <div class="bento" style="grid-template-columns:repeat(3,1fr);gap:12px">${[['1', 'Try your product', 'Open it and use every screen the way a customer would.', 'product'], ['2', 'Get ready to sell', 'Set up your shop, payments and emails, then test a purchase.', 'setup'], ['3', 'Launch', 'Follow the 14 days, one small job a day.', 'launch']].map((x) => `<button class="metric" data-goto="${x[3]}" style="text-align:left;cursor:pointer;border:0;font:inherit;color:inherit"><b>${x[0]}. ${x[1]}</b><span>${x[2]}</span></button>`).join('')}</div></div>
+  <div class="sh"><div><span class="eyebrow">The business on one page</span><h2>Here's the plan</h2></div><p>${esc(BP.summary || '')}</p></div>
+  ${BP.positioning || BP.why_pay || G ? `<div class="bento" style="margin-bottom:16px">${BP.positioning ? `<div class="bx c3 rv"><span class="eyebrow">Your positioning</span><p style="font-size:18px">${esc(BP.positioning)}</p></div>` : ''}${BP.why_pay ? `<div class="bx acc c3 rv"><span class="eyebrow">Why someone would pay you</span><p style="font-size:18px">${esc(BP.why_pay)}</p></div>` : ''}${G ? `<div class="bx soft c6 rv"><span class="eyebrow">Your first sales goals</span><div class="bento" style="grid-template-columns:repeat(${(G.steps || []).length || 1},1fr);gap:12px">${(G.steps || []).map((g) => `<div class="metric"><b>${esc(g.sales)} sales</b><span>${esc(g.label || '')}</span></div>`).join('')}</div><p style="font-size:13px;opacity:.7;margin-top:10px">${esc(G.note || 'Goals to aim for, not a forecast. Before fees and costs.')}</p></div>` : ''}</div>` : ''}
   <div class="bento">
    <div class="bx dark c4 rv"><span class="eyebrow" style="color:inherit;opacity:.75">Who it's for</span><p class="who">${esc(W.line)}</p><ul class="ticks">${(W.details || []).map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>
    <div class="bx acc c2 rv"><span class="eyebrow">Why you</span><p class="quote">${esc(BP.why_you)}</p></div>
@@ -385,7 +389,7 @@ function brandHtml() {
   </div>`;
 }
 function salesHtml() {
-  const full = [SA.headline, SA.subheadline, SA.intro, (SA.bullets || []).map((b) => '• ' + b).join('\n'), SA.who_for && SA.who_for.length ? 'Made for:\n' + SA.who_for.map((b) => '• ' + b).join('\n') : '', (SA.faq || []).map((f) => f.q + '\n' + f.a).join('\n\n')].filter(Boolean).join('\n\n');
+  const full = [SA.headline, SA.subheadline, SA.demo ? SA.demo.result + ': ' + (SA.demo.detail || '') : '', SA.intro, (SA.bullets || []).map((b) => '• ' + b).join('\n'), SA.who_for && SA.who_for.length ? 'Made for:\n' + SA.who_for.map((b) => '• ' + b).join('\n') : '', (SA.faq || []).map((f) => f.q + '\n' + f.a).join('\n\n'), SA.after_purchase || '', SA.access || '', (SA.cta || 'Get it now') + ' A$' + SA.price_aud].filter(Boolean).join('\n\n');
   window.__full = full;
   return `<div class="sh"><div><span class="eyebrow">Sales page</span><h2>Ready to paste</h2></div><button class="btn" id="cpAll">Copy the whole page</button></div>
   <div class="browser rv"><div class="bbar"><i></i><i></i><i></i><span>yourshop.com/${esc((P.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'))}</span></div>
@@ -393,7 +397,11 @@ function salesHtml() {
     <div class="sp-b"><div class="sp-card cb" style="grid-column:1/-1"><button class="cpy" data-copy="${esc(SA.intro)}">Copy</button><p style="font-size:18px">${inl(SA.intro)}</p></div>
      <div class="sp-card cb"><button class="cpy" data-copy="${esc((SA.bullets || []).join('\n'))}">Copy</button><h4>What's inside</h4><ul class="ticks">${(SA.bullets || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
      <div class="sp-card cb"><button class="cpy" data-copy="${esc((SA.who_for || []).join('\n'))}">Copy</button><h4>Made for you if</h4><ul class="ticks">${(SA.who_for || []).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
-     <div class="sp-card faq" style="grid-column:1/-1"><h4>Questions</h4>${(SA.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div></div></div></div>
+     <div class="sp-card faq" style="grid-column:1/-1"><h4>Questions</h4>${(SA.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+     ${SA.after_purchase || SA.access ? `<div class="sp-card cb"><button class="cpy" data-copy="${esc([SA.after_purchase, SA.access].filter(Boolean).join('\n\n'))}">Copy</button><h4>What happens after you buy</h4>${SA.after_purchase ? `<p>${esc(SA.after_purchase)}</p>` : ''}${SA.access ? `<p style="opacity:.75;font-size:14px">${esc(SA.access)}</p>` : ''}</div>` : ''}
+     <div class="sp-card" style="grid-column:1/-1;text-align:center"><span class="price">${esc(SA.cta || 'Get it now')} <b>A$${esc(SA.price_aud)}</b></span></div></div></div></div>
+  ${SA.demo ? `<div class="bx acc rv" style="border-radius:24px;margin-top:18px"><span class="eyebrow">Show it working</span><h3 style="margin:6px 0">${esc(SA.demo.title || 'An example result')}</h3><p style="font-size:30px;font-family:var(--fh);color:var(--p);margin:6px 0">${esc(SA.demo.result || '')}</p><p>${esc(SA.demo.detail || '')}</p><p style="font-size:13px;opacity:.7">Put a screenshot or screen recording of this on your sales page, right under the headline.</p></div>` : ''}
+  ${SA.listing ? `<div class="bx rv cb" style="border-radius:24px;margin-top:18px;position:relative"><button class="cpy" data-copy="${esc(SA.listing)}">Copy</button><span class="eyebrow">Short listing description</span><p>${esc(SA.listing)}</p><p style="font-size:13px;opacity:.7">For shops with a short description box, like Stan Store, Etsy or Payhip.</p></div>` : ''}
 `;
 }
 function mailList(xs) {
@@ -430,7 +438,9 @@ function postsHtml() {
 }
 function setupHtml() {
   return `<div class="sh"><div><span class="eyebrow">Set it up</span><h2>Selling in an afternoon</h2></div><p>Tick each one off. It remembers on this device.</p></div><div class="prow" id="sprog"></div>
-  <div class="steps">${(B.setup || []).map((s, i) => `<button class="step rv" data-step="${i}"><span class="box"></span><span class="n">${i + 1}</span><span><b>${esc(s.title)}</b><span>${inl(s.body)}</span></span></button>`).join('')}</div>`;
+  <div class="steps">${(B.setup || []).map((s, i) => `<button class="step rv" data-step="${i}"><span class="box"></span><span class="n">${i + 1}</span><span><b>${esc(s.title)}</b><span>${inl(s.body)}</span></span></button>`).join('')}</div>
+  ${(B.costs || []).length ? `<h3 style="font-size:26px;color:var(--p);margin:30px 0 12px">What it costs to run</h3><div class="bx rv" style="border-radius:24px"><table style="width:100%;border-collapse:collapse;font-size:15px">${B.costs.map((c) => `<tr style="border-top:1px solid rgba(0,0,0,.08)"><td style="padding:10px 8px"><b>${esc(c.item)}</b>${c.note ? `<br><span style="opacity:.7;font-size:13px">${esc(c.note)}</span>` : ''}</td><td style="padding:10px 8px;white-space:nowrap;text-align:right">${esc(c.cost)}</td></tr>`).join('')}</table><p style="font-size:13px;opacity:.7;margin-top:10px">${esc(B.costs_checked ? 'Prices checked ' + B.costs_checked + '. Platforms change their prices, so check before you sign up.' : 'Platforms change their prices, so check before you sign up.')}</p></div>` : ''}
+  <div class="bx soft rv" style="border-radius:24px;margin-top:18px"><span class="eyebrow">Good to know</span><p>Your product is a web link. Anyone who has the link can open it, so a buyer could share it. Most small digital products work this way. If that matters for your product, sell the PDF editions through a shop that sends each buyer their own download, and keep the link for buyers only.</p></div>`;
 }
 function launchHtml() {
   return `<div class="sh"><div><span class="eyebrow">Your launch</span><h2>14 days, one small job a day</h2></div><p>Tap a day when it's done.</p></div><div class="prow" id="lprog"></div>
@@ -440,6 +450,7 @@ function launchHtml() {
 // interactions
 $$('.sw').forEach((b) => b.onclick = () => copy(b.dataset.hex, b.dataset.hex + ' copied'));
 $$('[data-copy]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); copy(b.dataset.copy); });
+$$('[data-goto]').forEach((b) => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.goto); show(b.dataset.goto, true); });
 const cpAll = $('#cpAll'); if (cpAll) cpAll.onclick = () => copy(window.__full, 'Whole page copied');
 $$('.post').forEach((b) => b.onclick = () => { if (CP.length) { const t = $(`.cd[data-cp="${b.dataset.post}"]`); if (t) return t.click(); } const p = POSTS[+b.dataset.post]; $('#sheetIn').classList.remove('wide'); $('#sheetIn').innerHTML = `<span class="eyebrow">${esc(p.format || 'Post')}</span><h3>${esc(p.hook)}</h3><pre>${esc(p.caption || '')}</pre><div style="display:flex;gap:10px"><button class="btn" id="cpc">Copy caption</button><button class="btn gh" id="cls">Close</button></div>`; $('#sheet').classList.add('on'); $('#cpc').onclick = () => copy(p.hook + '\n\n' + (p.caption || ''), 'Caption copied'); $('#cls').onclick = () => $('#sheet').classList.remove('on'); });
 $('#sheet').onclick = (e) => { if (e.target.id === 'sheet') { e.currentTarget.classList.remove('on'); clearTimeout(beatT); } };

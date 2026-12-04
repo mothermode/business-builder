@@ -75,6 +75,9 @@ blueprint: {
   where[4 to 6]: short chips
   month_one[4 to 6]: short actions
   watch[3]: {metric, why}
+  positioning (<=30): who it's for, what it does and how it differs from the free options, in one plain sentence
+  why_pay (<=30): what the paid product does that the free options in `research` don't
+  first_goal: {steps[3]: {sales, label}, note}   e.g. 5, 25, 50 sales. Goals, never forecasts or income figures
 }
 brand: {words[3], say[3] (lines in her voice), avoid[3], bio (<=22)}
 research: {checked, demand[2-4]: {stat, signal, source, url}, competitors[3-6]: {name, type Free|Paid, price, url, what, gap},
@@ -95,8 +98,15 @@ emails: {setup[3-6]: {title, body}, pre[4-6], post[3-5]}, each email {when, trig
   pre: 1 delivers the free tool with {free link}, then introduce her (true background only), the problem, the paid
   product with {planner link} (or {product link}), then objections and the honest refund line. post: delivery and first
   use, progress, the step people drop off at, then a feedback request. Signed with her first name.
-sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud}
-setup[4 to 6]: {title, body (<=40)}
+sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud,
+  demo: {title, result, detail (<=30)}   one concrete example result the product produces with its default numbers
+    (e.g. "March 2029" or "$44,500"), worded as an example, never a promise
+  after_purchase (<=40): exactly what happens the minute they pay (what arrives, where, what to tap first)
+  access (<=30): devices it works on, one-off or subscription, how long they keep it
+  listing (<=60): a short shop listing description for platforms with a small description box}
+setup[6 to 10]: {title, body (<=40)}   ONE recommended route, every click spelled out (see below)
+costs[4 to 8]: {item, cost, note}   what it costs her to run: selling platform, payment fees, email tool, hosting,
+  optional domain. Check each price on the provider's own pricing page this run. costs_checked: "Month YYYY"
 launch_plan[14]: {day, title, body (<=22)}
 ```
 
@@ -138,6 +148,54 @@ Every screen gets a `summary` (one short line). Content must be specific to this
   rhetorical questions as openers, lists of three adjectives, exclamation marks.
 - Australian spelling. No en or em dashes. No income promises. Speak to the buyer as "you"; brand and sales
   copy is in the buyer's own voice.
+
+**Free tool versus paid product.** The free tool gives one useful answer. The paid product does what the free one
+can't: tracking over time, a plan, scenarios ("save $50 more a week and you get there 8 weeks sooner"), saved progress.
+Say that difference in `why_pay`, the sales page and the emails. Never let the free tool give away the paid product's
+main result in full.
+
+**Selling it without help.** Write `setup` for someone who has never sold anything online. One recommended route
+(the one that fits her budget, time and tech answers), not a menu of platforms. Each step names the exact page or
+button ("In Stan, tap Store, then + Add Product, then Digital Product"). Include: the shop and payments, uploading
+the product and PDFs, the email tool and its automations, a full test purchase with her own card, and the bio link.
+One step must say plainly that the product is a web link anyone with the link can open, and suggest selling the PDF
+editions through the shop's own delivery if that matters to her. `costs` lists what this route costs, checked today.
+
+**Emails.** Use three different placeholders and never mix them: {free link} (the free tool), {sales link} (the
+sales page, in every pre-purchase email) and {product link} (the paid product, only in post-purchase emails, never
+before purchase). Every email's `trigger` says exactly when it sends, counted from one event: "2 days after she
+signs up" or "Straight after purchase", never "after email 2". `emails.setup` must include: tag buyers and stop
+every pre-purchase email once someone buys; add the unsubscribe link and only email people who signed up. The
+feedback request goes around 30 days after purchase, once she has had time to use it; earlier post emails check
+progress.
+
+**Launch timing.** One schedule across `blueprint.month_one`, `content_plan`, `setup` and `launch_plan`. Launch plan
+order: days 1 to 2 test the product and ask two or three people in her audience to try it; days 2 to 4 shop, emails
+and free tool; day 4 a full test purchase; day 5 profiles and bio link; day 6 film the first batch; day 7 launch;
+days 8 to 14 authority, bridging, a direct offer, an objection answered, numbers reviewed, next test chosen. At least
+one Conversion post sits in days 1 to 7 of `content_plan`.
+
+**When sales are slow.** `research.price_reasoning` and `blueprint.watch` diagnose before they discount: few views
+means work on hooks; views but no clicks means the bridging posts and bio; clicks but no sales means the sales page
+and price. Only suggest a lower price once people are visiting the sales page and not buying.
+
+**Hooks.** Each hook names a specific situation, number or belief her audience has, and gives a reason to keep
+watching. Turn topic labels ("First home savings checklist") into hooks ("The five numbers to work out before your
+first open home"). Use her real background in an authority hook in her words ("I spent ten years inside a real estate
+agency"), never as a bare label.
+
+**Higher-risk topics** (money, property, tax, health, legal, children, food safety): estimates are "estimated",
+never "the month you'll get there"; say "selected" schemes, never "every"; describe pre-approval and similar as
+conditional ("a conditional indication of what a lender may offer"); point to a licensed professional for advice;
+link official sources. Quiz results must never state a fact the buyer's answers contradict: if a result's text says
+she has something (pre-approval, a diagnosis, a licence), every option saying she doesn't must `rule_out` that
+result. List `results` from most cautious to most advanced: ties go to the first one listed. The validator plays
+every combination of answers and checks every result can be reached.
+
+**Calculators.** Guard every formula so it can't go negative or divide by zero (`max(0, ...)`, `max(1, ...)`). The
+validator runs each output at the example numbers, at zero, at each input's limits and at very large numbers.
+Give spending trackers a clear label: if they only cover everyday spending, say so in the title or summary
+("Everyday spending"), and never treat money she could save as money she has committed to save.
 
 **Every build should feel written for her alone.** Buyers compare builds and Launchwell posts them side by side as
 before and afters, so stock phrasing shows. Don't open the blueprint summary with "A phone planner that", don't use
