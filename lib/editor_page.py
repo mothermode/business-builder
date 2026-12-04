@@ -98,18 +98,36 @@ input.i:focus,textarea.i:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 
  .prev{display:none;position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 96%,#000);padding:14px;overflow:auto}
  .prev.show{display:block}.prev .phone{width:min(340px,92vw);height:min(680px,78vh)}
  .fab{display:flex;position:fixed;right:16px;bottom:18px;z-index:40;box-shadow:0 14px 30px rgba(0,0,0,.25)}
- .top .st{display:none}.top a{font-size:14px}
+ .top .st{display:none}.top a{font-size:14px}.top .lg{display:none}.top{gap:6px;padding:10px 12px}.top .sm{padding:7px 11px}
 }
+.hlp{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto}.hlp.on{display:flex}
+.hlp .hin{background:var(--bg);border-radius:26px;padding:26px 24px;max-width:620px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.hlp h2{font-size:32px;color:var(--p);margin-bottom:14px}.hlp ol{padding-left:22px;margin:0 0 16px}.hlp li{margin-bottom:10px}
+.hlp .note{background:#fff;border-radius:16px;padding:13px 15px;margin:0 0 10px;font-size:15px}.hlp .btn{margin-top:8px}
 .closep{display:none}@media(max-width:900px){.closep{display:block;margin:12px auto 0}}
 </style></head><body>
 <header class="top"><a id="back">&larr; Your build</a><span class="st" id="st">All changes saved</span>
-<button class="btn gh sm" id="undo" title="Go back to how it was before your last save">Undo last save</button><button class="btn sm" id="save" disabled>Save</button></header>
+<button class="btn gh sm" id="help">How to<span class="lg"> edit</span></button><button class="btn gh sm" id="undo" title="Go back to how it was before your last save">Undo<span class="lg"> last save</span></button><button class="btn sm" id="save" disabled>Save</button></header>
 <div class="wrap"><div>
 <nav class="tabs" id="tabs"></nav><div id="pane"></div></div>
 <aside class="prev" id="prev"><div class="pt" id="ptabs"></div><div class="phone"><iframe id="frame" title="Preview"></iframe></div>
 <p>Preview only. Customers see the changes once you tap Save.</p><button class="btn gh closep" id="closep">Back to editing</button></aside></div>
 <button class="btn fab" id="fab">Preview</button>
 <div class="toast" id="toast" role="status"></div>
+<div class="hlp" id="hlp" role="dialog" aria-modal="true" aria-labelledby="hlpT"><div class="hin">
+<h2 id="hlpT">How to edit your build</h2>
+<ol>
+<li><b>Pick what to change.</b> Use the tabs at the top: your product, look and logo, name and price, free tool, sales page, posts or emails.</li>
+<li><b>Change the words.</b> Tap a section to open it, then type over anything. Put two stars on each side of words to make them <strong>bold</strong>, like **this**.</li>
+<li><b>Check it as you go.</b> The phone beside the editor shows your changes as you type. On a phone, tap Preview at the bottom.</li>
+<li><b>Move, hide or add sections.</b> Use the arrows to move a section, Hide to take it out for now (Show brings it back), and Add your own section at the bottom for something new.</li>
+<li><b>Change the look.</b> In Look and logo, pick a look and layout, choose your own colours or upload your logo. A PNG with a clear background works best.</li>
+<li><b>Tap Save.</b> One save updates your product, quick start link, download and PDFs. Customers see the change the next time they open it, and nothing they've already filled in is lost.</li>
+<li><b>Changed your mind?</b> Undo last save takes it back one save at a time. Your last ten saves are kept.</li>
+</ol>
+<div class="note"><b>Hosting it yourself?</b> Your own copy doesn't update by itself. After you save, download the files again from your build page and upload them where you host it, the same way you did the first time.</div>
+<div class="note"><b>What stays locked.</b> Calculator maths, quiz scoring and source links can't be changed here, so nothing breaks. For those, or a bigger job like a new business name across everything, use Change something on your build page.</div>
+<button class="btn" id="hlpX">Got it</button></div></div>
 <script type="application/json" id="data">{{DATA}}</script>
 <script>
 const X = JSON.parse(document.getElementById('data').textContent), T = X.token, ORIG = X.b;
@@ -130,8 +148,10 @@ function tag(o) {
 function work(b) {
   const w = clone({ name: b.name, tagline: b.tagline, look: b.look, template: b.template, product: b.product || {}, sales: b.sales || {}, content_plan: b.content_plan || [], emails: b.emails || {}, lead_magnet: b.lead_magnet || null });
   tag(w);
-  w.product.screens = (w.product.screens || []).map((s, i) => ({ ...s, _src: i }));
-  if (w.lead_magnet && w.lead_magnet.product) w.lead_magnet.product.screens = (w.lead_magnet.product.screens || []).map((s, i) => ({ ...s, _src: i }));
+  // original sections keep their place number; sections she added herself travel as her own (with their pinned id)
+  const mark = (a) => (a || []).map((s, i) => s.custom ? { ...s, _new: true } : { ...s, _src: i });
+  w.product.screens = mark(w.product.screens);
+  if (w.lead_magnet && w.lead_magnet.product) w.lead_magnet.product.screens = mark(w.lead_magnet.product.screens);
   return w;
 }
 let W = work(ORIG), dirty = false, versions = X.versions || 0;
@@ -199,7 +219,7 @@ function productPane(key) {
     : `<h2 class="ph">Your product</h2><p class="intro">Tap a section to change its words. Use the arrows to move a section, Hide to take one out for now, or add your own section at the bottom. Put two stars on each side of words to make them **bold**.</p>`;
   h += `<div class="card open" data-key="${key}-top"><div class="sec-h"><span class="ic">🏠</span><button class="nm" data-tog="${key}-top"><b>Front page</b><small>Title, welcome and notes</small></button></div><div class="body">${fields(top, base, 0)}</div></div>`;
   h += prod.screens.map((s, i) => {
-    const id = key + ':' + (s._src ?? 'n' + i);
+    const id = key + ':' + (s._src ?? s.sid ?? 'n' + i);
     return `<div class="card ${open.has(id) ? 'open' : ''} ${s.hidden ? 'off' : ''}"><div class="sec-h"><span class="ic">${icon[s.type] || '📄'}</span>
       <button class="nm" data-tog="${esc(id)}"><b>${esc(s.title || 'Untitled')}</b><small>${s.hidden ? 'Hidden' : esc(s.custom || s._new ? 'Your own section' : (s.summary || s.type))}</small></button>
       <div class="ctl"><button data-mv="${i}" data-d="-1" data-k="${key}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button data-mv="${i}" data-d="1" data-k="${key}" aria-label="Move down" ${i < prod.screens.length - 1 ? '' : 'disabled'}>↓</button>
@@ -318,9 +338,8 @@ async function preview() {
 }
 function jump(id) {
   const [k, src] = id.split(':'), a = (k === 'free' ? W.lead_magnet.product : W.product).screens;
-  const i = a.findIndex((s, j) => String(s._src ?? 'n' + j) === src); if (i < 0 || a[i].hidden) return;
-  // screen ids in the product count every section, hidden ones included, in saved order
-  wantJump = 's' + (i + 1);
+  const i = a.findIndex((s, j) => String(s._src ?? s.sid ?? 'n' + j) === src); if (i < 0 || a[i].hidden) return;
+  wantJump = a[i].sid || (a[i]._src !== undefined ? 's' + (a[i]._src + 1) : null);
   if (pview !== k) { pview = k; draw(); }
   preview();
 }
@@ -342,5 +361,12 @@ $('#undo').onclick = async () => {
   else toast(r.error === 'nothing' ? 'Nothing to undo yet' : 'That didn\'t work. Try again.');
 };
 
+const HK = 'lwedhelp';
+const help = (on) => $('#hlp').classList.toggle('on', on);
+$('#help').onclick = () => help(true);
+$('#hlpX').onclick = () => { help(false); try { localStorage.setItem(HK, '1'); } catch (e) {} };
+$('#hlp').onclick = (e) => { if (e.target.id === 'hlp') $('#hlpX').click(); };
+let seen = false; try { seen = !!localStorage.getItem(HK); } catch (e) {}
+if (!seen) help(true);
 draw(); preview();
 </script></body></html>"""

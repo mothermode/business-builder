@@ -9,12 +9,13 @@ from the build JSON, so one save updates all of them.
 import base64
 import copy
 import re
+import uuid
 
 from engine.interactive import LOOK_BY_ID, TEMPLATE_IDS, build_interactive
 
 # Keys the engines or build page depend on. Their values are never taken from the editor.
 LOCKED = {"type", "id", "key", "formula", "format", "publish", "url", "tone", "value", "goal", "rule_out",
-          "verified", "objective", "pillar", "layout", "day", "scores", "results_key", "source"}
+          "verified", "objective", "pillar", "layout", "day", "scores", "results_key", "source", "sid", "slug"}
 # Lists of plain lines she can add to and remove from.
 LINE_LISTS = {"items", "points", "bullets", "on_screen", "hashtags", "who_for", "before", "after", "options", "timings"}
 # Lists of small text cards she can add to and remove from, with the text keys each card may hold.
@@ -84,10 +85,11 @@ def _screens(old, new):
         if not isinstance(s, dict):
             continue
         src = s.get("_src")
-        if isinstance(src, int) and 0 <= src < len(old) and src not in used:
+        if isinstance(src, int) and 0 <= src < len(old) and src not in used and not old[src].get("custom"):
             used.add(src)
             m = merge(old[src], {k: v for k, v in s.items() if k not in ("_src", "hidden")})
             m.pop("hidden", None)
+            m["sid"] = old[src].get("sid") or f"s{src + 1}"
             if s.get("hidden"):
                 m["hidden"] = True
             out.append(m)
@@ -96,7 +98,8 @@ def _screens(old, new):
             title = _s(s.get("title") or "", 120)
             if not title or not (cards or (s.get("body") or "").strip()):
                 continue
-            n = {"type": "lesson", "title": title, "summary": _s(s.get("summary") or "", 200), "custom": True}
+            sid = s.get("sid") if isinstance(s.get("sid"), str) and re.fullmatch(r"c[a-z0-9]{6,12}", s["sid"]) else "c" + uuid.uuid4().hex[:8]
+            n = {"type": "lesson", "title": title, "summary": _s(s.get("summary") or "", 200), "custom": True, "sid": sid}
             if cards:
                 n["cards"] = cards
             if (s.get("body") or "").strip():
@@ -118,7 +121,9 @@ def _product(old, new):
         return old
     if not isinstance(new, dict):
         return old
-    p = merge({k: v for k, v in old.items() if k not in ("screens", "colors", "logo", "icon_192", "icon_512")}, new)
+    p = merge({k: v for k, v in old.items() if k not in ("screens", "colors", "logo", "icon_192", "icon_512", "slug")}, new)
+    # Pin the storage name to the original title, so renaming never wipes what customers have saved.
+    p["slug"] = old.get("slug") or (re.sub(r"[^a-z0-9]+", "-", (old.get("title") or "product").lower()).strip("-")[:40] or "product")
     p["screens"] = _screens(old.get("screens") or [], new.get("screens"))
     # Colours: her own picks on top of the look, or back to the look's own colours.
     cols = new.get("colors", old.get("colors"))

@@ -91,7 +91,8 @@ def clean_screen(s, n):
             WARNINGS.append(f"screen {n}: unknown type {t!r} skipped")
             return None
     s = dict(s)
-    s["id"] = f"s{n}"
+    # A pinned id (set by the editor) keeps customers' saved entries with the right section after reordering.
+    s["id"] = s["sid"] if re.fullmatch(r"[a-z][a-z0-9]{1,15}", str(s.get("sid") or "")) else f"s{n}"
     if s["type"] == "calculator":
         ids = {i.get("id") for i in s.get("inputs", []) if re.fullmatch(r"[A-Za-z_]\w*", str(i.get("id", "")))}
         outs = []
@@ -128,7 +129,9 @@ def normalise(doc):
             screens.append(c)
     if not screens:
         raise ValueError("product has no usable screens")
-    slug = re.sub(r"[^a-z0-9]+", "-", (doc.get("title") or "product").lower()).strip("-")[:40] or "product"
+    # A saved slug keeps customers' saved progress (stored under it) when the buyer renames her product.
+    slug = doc.get("slug") if re.fullmatch(r"[a-z0-9-]{1,40}", str(doc.get("slug") or "")) else (
+        re.sub(r"[^a-z0-9]+", "-", (doc.get("title") or "product").lower()).strip("-")[:40] or "product")
     return {
         "brand": doc.get("brand", ""),
         "title": doc.get("title", "Your product"),
