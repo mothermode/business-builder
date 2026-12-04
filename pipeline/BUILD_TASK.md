@@ -28,6 +28,11 @@ where status = 'studio_done' order by studio_done_at limit 3;
 
 Skip test orders (`livemode` false) unless this run was asked to build one. Mark each one `status = 'building'` before starting so two runs never build the same order.
 
+**Confirm payment with Stripe before building a live order.** The order row alone isn't proof (it can be written
+without paying). Fetch `https://launchwellco.com/api/order?session_id=<stripe_session_id>`: it re-checks the session
+with Stripe. Build only if it returns `"paid": true` and `"test": false`. Otherwise set `status = 'unpaid'`, put the
+response in `meta.payment_check`, don't build or email, and email hello@launchwellco.com with the order id.
+
 ## 3. Research first (before writing anything)
 
 Use web search. Find and record in `research`:
