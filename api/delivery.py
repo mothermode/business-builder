@@ -6,7 +6,11 @@
 /b/<token>/download   the product as a zip she can host anywhere (index.html works on its own)
 /b/<token>/edition/print|phone   print-ready HTML for the PDF editions (the page sends it to /api/render)
 /p/<product_token>/   the quick start link: just the product, nothing else, safe to give customers
+/b/<token>/edit       her editor: change the words, sections, look, logo, price, sales copy, posts and emails herself
 POST /api/delivery?t=<token>&f=change   a change request {part, note}
+POST /api/delivery?t=<token>&f=preview&part=product|free   the product rendered with unsaved edits (not stored)
+POST /api/delivery?t=<token>&f=save     save edits (reshaped onto the build by lib/editor.py; the last ten versions are kept)
+POST /api/delivery?t=<token>&f=undo     back to the version before the last save
 
 The build JSON is written to the order by the build task; this endpoint only reads it.
 """
@@ -26,6 +30,8 @@ from engine.interactive import build_interactive, LOOKS, LOOK_BY_ID, palette  # 
 from lib.stripe_util import rpc  # noqa: E402
 from lib.build_page import render  # noqa: E402
 from engine.pdf import pdf_html  # noqa: E402
+from lib import editor  # noqa: E402
+from lib.editor_page import render as editor_render  # noqa: E402
 
 TOKEN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 GF = {"Fraunces": "Fraunces:wght@600", "Cormorant Garamond": "Cormorant+Garamond:wght@600", "Bricolage Grotesque": "Bricolage+Grotesque:wght@700",
@@ -69,6 +75,25 @@ def page(token, b):
 
 
 class handler(BaseHTTPRequestHandler):
+    def edit(self, token, f, body, part):
+        b = rpc("bb_delivery", {"p_token": token})
+        if not b:
+            return self.send(404, json.dumps({"ok": False, "error": "This build couldn't be found."}).encode(), "application/json")
+        try:
+            nb = editor.apply(b, body)
+        except editor.EditError as e:
+            return self.send(400, json.dumps({"ok": False, "error": str(e)}).encode(), "application/json")
+        if f == "preview":
+            doc = editor.product_doc(nb, "free" if part == "free" else None)
+            files = build_interactive(doc)
+            return self.send(200, files["index.html"], "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+        out = rpc("bb_save_build", {"p_token": token, "p_build": nb})
+        if out and out.get("ok"):
+            out["build"] = nb
+        else:
+            out = {"ok": False, "error": "That didn't save. Try again in a minute."}
+        self.send(200, json.dumps(out).encode(), "application/json", {"Cache-Control": "no-store"})
+
     def send(self, code, data, ctype, extra=None):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
@@ -111,6 +136,12 @@ class handler(BaseHTTPRequestHandler):
                 return self.send(404, "This build isn't ready yet, or the link is wrong. Email hello@launchwellco.com.".encode(), "text/plain; charset=utf-8")
             if f == "":
                 return self.send(200, page(token, b).encode(), "text/html; charset=utf-8")
+            if f == "edit":
+                try:
+                    versions = int(rpc("bb_versions", {"p_token": token}) or 0)
+                except Exception:
+                    versions = 0
+                return self.send(200, editor_render(token, b, versions).encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
             if f in ("print", "phone"):
                 return self.send(200, pdf_html(product_doc(b), f).encode(), "text/html; charset=utf-8")
             if f == "download":
@@ -129,10 +160,19 @@ class handler(BaseHTTPRequestHandler):
         try:
             q = parse_qs(urlparse(self.path).query)
             token, f = (q.get("t") or [""])[0].lower(), (q.get("f") or [""])[0]
-            if f != "change" or not TOKEN.match(token):
+            if f not in ("change", "preview", "save", "undo") or not TOKEN.match(token):
                 return self.send(404, b'{"ok":false}', "application/json")
-            n = min(int(self.headers.get("Content-Length") or 0), 8000)
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > (8000 if f == "change" else 3_000_000):
+                return self.send(413, json.dumps({"ok": False, "error": "That's too much to save in one go. Try a smaller logo."}).encode(), "application/json")
             body = json.loads(self.rfile.read(n) or b"{}")
+            if f in ("preview", "save"):
+                return self.edit(token, f, body, (q.get("part") or ["product"])[0])
+            if f == "undo":
+                out = rpc("bb_undo_build", {"p_token": token})
+                if out and out.get("ok"):
+                    out["build"] = {k: v for k, v in (rpc("bb_delivery", {"p_token": token}) or {}).items() if k != "_meta"}
+                return self.send(200, json.dumps(out).encode(), "application/json", {"Cache-Control": "no-store"})
             out = rpc("bb_request_change", {"p_token": token, "p_part": str(body.get("part", ""))[:20], "p_note": str(body.get("note", ""))[:1500]})
             self.send(200, json.dumps(out).encode(), "application/json")
         except Exception as e:

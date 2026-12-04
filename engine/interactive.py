@@ -80,6 +80,8 @@ def check_formula(expr, ids):
 
 
 def clean_screen(s, n):
+    if s.get("hidden"):
+        return None  # hidden by the buyer in the editor
     t = s.get("type")
     if t not in SCREEN_TYPES:
         if s.get("body"):
@@ -89,7 +91,8 @@ def clean_screen(s, n):
             WARNINGS.append(f"screen {n}: unknown type {t!r} skipped")
             return None
     s = dict(s)
-    s["id"] = f"s{n}"
+    # A pinned id (set by the editor) keeps customers' saved entries with the right section after reordering.
+    s["id"] = s["sid"] if re.fullmatch(r"[a-z][a-z0-9]{1,15}", str(s.get("sid") or "")) else f"s{n}"
     if s["type"] == "calculator":
         ids = {i.get("id") for i in s.get("inputs", []) if re.fullmatch(r"[A-Za-z_]\w*", str(i.get("id", "")))}
         outs = []
@@ -126,7 +129,9 @@ def normalise(doc):
             screens.append(c)
     if not screens:
         raise ValueError("product has no usable screens")
-    slug = re.sub(r"[^a-z0-9]+", "-", (doc.get("title") or "product").lower()).strip("-")[:40] or "product"
+    # A saved slug keeps customers' saved progress (stored under it) when the buyer renames her product.
+    slug = doc.get("slug") if re.fullmatch(r"[a-z0-9-]{1,40}", str(doc.get("slug") or "")) else (
+        re.sub(r"[^a-z0-9]+", "-", (doc.get("title") or "product").lower()).strip("-")[:40] or "product")
     return {
         "brand": doc.get("brand", ""),
         "title": doc.get("title", "Your product"),
@@ -137,6 +142,7 @@ def normalise(doc):
         "screens": screens,
         "dashboard": [d for d in (doc.get("dashboard") or []) if isinstance(d, dict) and d.get("key")][:4],
         "privacy": doc.get("privacy", ""),
+        "logo": doc.get("logo") if str(doc.get("logo") or "").startswith("data:image/") else "",
     }
 
 
@@ -196,6 +202,7 @@ CSS = """
 body.has-tip .app{padding-bottom:140px}html,body{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--fb);min-height:100vh}
 .app{max-width:640px;margin:0 auto;padding:0 20px 64px}
 header.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+header.bar .t .lg{display:block;height:28px;width:auto;max-width:160px;object-fit:contain}
 header.bar .t{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{background:none;border:0;color:var(--text);font:inherit;font-size:15px;padding:8px 4px;cursor:pointer;display:none}
 .back.on{display:inline-block}
@@ -416,7 +423,7 @@ function isDone(s) {
 
 function home() {
   $('#back').classList.remove('on');
-  $('#bt').textContent = D.brand || D.title;
+  $('#bt').innerHTML = D.logo ? `<img class="lg" src="${D.logo}" alt="${esc(D.brand || D.title)}">` : esc(D.brand || D.title);
   const done = D.screens.filter(isDone).length, pct = D.screens.length ? done / D.screens.length * 100 : 0;
   const nxt = D.screens.find((x) => !isDone(x));
   const prog = `<div class="prog">${ring(pct)}<div class="pt"><b>${done === 0 ? 'Ready when you are' : nxt ? done + ' of ' + D.screens.length + ' done' : 'All done'}</b><span>${nxt ? 'Next: ' + esc(nxt.title) : 'Come back any time'}</span></div>${nxt ? `<button class="btn" data-go="${nxt.id}">${done ? 'Keep going' : 'Start'}</button>` : ''}</div>`;
@@ -627,9 +634,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 
 def page_html(p, c, look=None, template="classic"):
     soft = c["secondary"] + "26"
-    data = json.dumps(p, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps({k: v for k, v in p.items() if k != "_icon"}, ensure_ascii=False).replace("</", "<\\/")
     title = html.escape(p["title"])
-    icon = base64.b64encode(png_icon(180, c["primary"], c["background"])).decode()
+    icon = p.get("_icon") or base64.b64encode(png_icon(180, c["primary"], c["background"])).decode()
     vars_ = (f":root{{--bg:{c['background']};--text:{c['text']};--primary:{c['primary']};--on-primary:{c['on_primary']};"
              f"--heading:{c['heading']};--accent:{c['accent']};--accent-text:{c['heading']};--soft:{soft};--secondary:{c['secondary']};--card:#ffffff;"
              f"--line:{c['text']}1f;--line-strong:{c['text']}40;--muted:{c['text']}b3}}")
@@ -652,12 +659,25 @@ def page_html(p, c, look=None, template="classic"):
 </body></html>"""
 
 
+def _data_png(v):
+    """The buyer's own home screen icon (a PNG data URL made by the editor), or None."""
+    if isinstance(v, str) and v.startswith("data:image/png;base64,"):
+        try:
+            return base64.b64decode(v.split(",", 1)[1], validate=True)
+        except Exception:
+            return None
+    return None
+
+
 def build_interactive(doc):
     """Returns {filename: bytes} for the hosted bundle. index.html alone is the self-host file."""
     WARNINGS.clear()
     p = normalise(doc)
     c = palette(doc)
     template = doc.get("template") if doc.get("template") in TEMPLATE_IDS else "classic"
+    own = {n: _data_png(doc.get(k)) for n, k in (("icon-192.png", "icon_192"), ("icon-512.png", "icon_512"))}
+    if own["icon-192.png"]:
+        p = {**p, "_icon": base64.b64encode(own["icon-192.png"]).decode()}
     index = page_html(p, c, look_for(doc), template)
     manifest = {
         "name": p["title"], "short_name": p["title"][:24], "start_url": ".", "scope": ".",
@@ -674,6 +694,6 @@ def build_interactive(doc):
         "index.html": index.encode(),
         "manifest.webmanifest": json.dumps(manifest, indent=1).encode(),
         "sw.js": sw.encode(),
-        "icon-192.png": png_icon(192, c["primary"], c["background"]),
-        "icon-512.png": png_icon(512, c["primary"], c["background"]),
+        "icon-192.png": own["icon-192.png"] or png_icon(192, c["primary"], c["background"]),
+        "icon-512.png": own["icon-512.png"] or png_icon(512, c["primary"], c["background"]),
     }
