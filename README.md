@@ -26,7 +26,7 @@ Secrets live in Vercel environment variables only (`OPENAI_API_KEY`, `STRIPE_SEC
 ## Waitlist mode (Dec 2026)
 
 The live site runs the free reveal with paid builds closed. To open builds:
-1. `pipeline/config.json` → `"builds_open": true` (the checkout API refuses payment while false).
+1. `pipeline/config.json` → `"builds_open": true` (the checkout API refuses payment while false) and `"studio_enabled": true` (otherwise paid buyers reach a studio that says "The studio is not open yet").
 2. `public/assets/status.json` → `{"builds_open": true}` (the reveal, checkout and homepage switch from the waitlist note to the buy button).
 3. Supabase secret `LW_BUILDS_OPEN=1` for the `lw-emails` function (until then only the reveal email sends, without a buy button; follow-ups 1 to 3 wait).
 4. Remove the "Builds open soon" notes on the homepage, then email the first-access list (reveal leads with consent).
