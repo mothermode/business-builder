@@ -100,7 +100,8 @@ emails: {setup[3-6]: {title, body}, pre[4-6], post[3-5]}, each email {when, trig
   use, progress, the step people drop off at, then a feedback request. Signed with her first name.
 sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud,
   demo: {title, result, detail (<=30)}   one concrete example result the product produces with its default numbers
-    (e.g. "March 2029" or "$44,500"), worded as an example, never a promise
+    (e.g. "March 2029" or "$44,500"), worded as an example, never a promise. For a product without a calculator,
+    the result is the most useful thing it gives on first use ("A 10 minute routine for tonight's reader"), not a label
   after_purchase (<=40): exactly what happens the minute they pay (what arrives, where, what to tap first)
   access (<=30): devices it works on, one-off or subscription, how long they keep it
   listing (<=60): a short shop listing description for platforms with a small description box}
@@ -156,7 +157,10 @@ main result in full.
 
 **Selling it without help.** Write `setup` for someone who has never sold anything online. One recommended route
 (the one that fits her budget, time and tech answers), not a menu of platforms. Each step names the exact page or
-button ("In Stan, tap Store, then + Add Product, then Digital Product"). Include: the shop and payments, uploading
+button ("In Stan, tap Store, then + Add Product, then Digital Product") only when you have confirmed it on the
+provider's own help pages this run; otherwise describe what to look for ("find the option to add a digital product")
+rather than guessing a button name. Check the free plan's limits against what the route needs (for example
+automation steps) and say plainly if she'll need the paid plan. Include: the shop and payments, uploading
 the product and PDFs, the email tool and its automations, a full test purchase with her own card, and the bio link.
 One step must say plainly that the product is a web link anyone with the link can open, and suggest selling the PDF
 editions through the shop's own delivery if that matters to her. `costs` lists what this route costs, checked today.
