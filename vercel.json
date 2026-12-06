@@ -18,7 +18,7 @@
     },
     "api/reveal.py": {
       "maxDuration": 300,
-      "includeFiles": "{pipeline/**,api/generate.py}"
+      "includeFiles": "{pipeline/**,api/generate.py,lib/**}"
     },
     "api/interactive.py": {
       "maxDuration": 30,
@@ -38,7 +38,7 @@
     },
     "api/delivery.py": {
       "maxDuration": 30,
-      "includeFiles": "{engine/**,fonts/web/**,pipeline/looks.json,lib/**}"
+      "includeFiles": "{engine/**,fonts/web/**,pipeline/looks.json,lib/**,tests/fixtures/build_example.json}"
     },
     "api/member.py": {
       "maxDuration": 30,
@@ -46,6 +46,14 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/sample",
+      "destination": "/api/delivery?t=sample"
+    },
+    {
+      "source": "/sample/",
+      "destination": "/api/delivery?t=sample"
+    },
     {
       "source": "/s/:p",
       "destination": "/api/delivery?p=:p&f=site"

@@ -90,6 +90,22 @@ Your buy buttons go to the checkout link you added on your build page. Payments 
 """
 
 
+# The public sample build (/sample): a made-up business anyone can look through. Read-only: every change is refused.
+SAMPLE = "sample"
+
+
+def sample_build():
+    b = json.loads((ROOT / "tests" / "fixtures" / "build_example.json").read_text())
+    b["_meta"] = {"product_token": SAMPLE, "website": True, "sample": True, "changes": [], "changes_left": 0, "drops": [], "extras": []}
+    return b
+
+
+def sample_product(b):
+    return {"name": b.get("name"), "look": b.get("look"), "template": b.get("template"), "product": b.get("product"),
+            "lead_magnet": b.get("lead_magnet"), "tagline": b.get("tagline"), "sales": b.get("sales"),
+            "brand": {"bio": (b.get("brand") or {}).get("bio")}, "site": b.get("site")}
+
+
 def page(token, b):
     return render(token, b)
 
@@ -159,8 +175,15 @@ class handler(BaseHTTPRequestHandler):
             token, f = (q.get("t") or [""])[0].lower(), (q.get("f") or [""])[0]
             ptok = (q.get("p") or [""])[0].lower()
             if ptok:
-                if not TOKEN.match(ptok):
+                if not (TOKEN.match(ptok) or ptok == SAMPLE):
                     return self.send(404, b"Not found", "text/plain")
+                if ptok == SAMPLE:
+                    sb = sample_product(sample_build())
+                    if f == "site":
+                        return self.send(200, build_site(sb, self.free_url(ptok))["index.html"], "text/html; charset=utf-8")
+                    if f == "free" or f.startswith("free_"):
+                        return self.serve_product({**sb, "product": (sb.get("lead_magnet") or {}).get("product") or sb["product"]}, f[5:] or "app")
+                    return self.serve_product(sb, f)
                 if f == "site":
                     b = rpc("bb_site", {"p_token": ptok})
                     if not b:
@@ -176,16 +199,16 @@ class handler(BaseHTTPRequestHandler):
                         return self.send(404, b"Not found", "text/plain")
                     return self.serve_product({**b, "product": lm["product"]}, f[5:] or "app")
                 return self.serve_product(b, f)
-            if not TOKEN.match(token):
+            if not (TOKEN.match(token) or token == SAMPLE):
                 return self.send(404, b"Not found", "text/plain")
-            b = rpc("bb_delivery", {"p_token": token})
+            b = sample_build() if token == SAMPLE else rpc("bb_delivery", {"p_token": token})
             if not b:
                 return self.send(404, "This build isn't ready yet, or the link is wrong. Email hello@launchwellco.com.".encode(), "text/plain; charset=utf-8")
             if f == "":
                 return self.send(200, page(token, b).encode(), "text/html; charset=utf-8")
             if f == "edit":
                 try:
-                    versions = int(rpc("bb_versions", {"p_token": token}) or 0)
+                    versions = 0 if token == SAMPLE else int(rpc("bb_versions", {"p_token": token}) or 0)
                 except Exception:
                     versions = 0
                 return self.send(200, editor_render(token, b, versions).encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
@@ -220,6 +243,17 @@ class handler(BaseHTTPRequestHandler):
         try:
             q = parse_qs(urlparse(self.path).query)
             token, f = (q.get("t") or [""])[0].lower(), (q.get("f") or [""])[0]
+            if token == SAMPLE:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}") if 0 < n <= 3_000_000 else {}
+                if f == "preview":  # the editor's live preview still works on the sample, nothing is saved
+                    try:
+                        nb = editor.apply(sample_build(), body)
+                    except editor.EditError as e:
+                        return self.send(400, json.dumps({"ok": False, "error": str(e)}).encode(), "application/json")
+                    doc = editor.product_doc(nb, "free" if (q.get("part") or [""])[0] == "free" else None)
+                    return self.send(200, build_interactive(doc)["index.html"], "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+                return self.send(200, json.dumps({"ok": False, "error": "This is a sample build, so saving and changes are switched off."}).encode(), "application/json")
             if f not in ("change", "preview", "save", "undo", "site") or not TOKEN.match(token):
                 return self.send(404, b'{"ok":false}', "application/json")
             n = int(self.headers.get("Content-Length") or 0)

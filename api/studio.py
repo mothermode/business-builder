@@ -1,4 +1,4 @@
-"""The build studio. After paying, the buyer chooses her business name, look, product, template and topics.
+"""The build studio. After paying, the buyer chooses their business name, look, product, template and topics.
 
 GET  ?session_id=...                  her studio context (direction, saved choices, suggestions)
 POST {action:"suggest", session_id}   researched suggestions for every step (cached on the order)
@@ -106,7 +106,7 @@ def suggest(sid, body):
     chosen = ds[di] if di < len(ds) else (ds[0] if ds else {})
     payload = {"model": CONFIG.get("reveal_model", "gpt-6.1-terra"), "instructions": PROMPT,
                "input": "Respond with a single JSON object.\n\nHer reveal answers:\n" + json.dumps(ctx.get("answers") or {}, ensure_ascii=False)
-               + "\n\nThe direction she chose:\n" + json.dumps(chosen, ensure_ascii=False)[:12000],
+               + "\n\nThe direction they chose:\n" + json.dumps(chosen, ensure_ascii=False)[:12000],
                "max_output_tokens": 9000, "store": False, "text": {"format": {"type": "json_object"}}, "reasoning": {"effort": "low"}}
     try:
         text, _, _ = extract(call_openai(payload))

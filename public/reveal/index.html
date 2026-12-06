@@ -24,6 +24,7 @@
     <button type="button" class="btn btn-ghost" id="back">Back</button>
     <button type="button" class="btn" id="next">Next <span class="arr">&rarr;</span></button>
   </div>
+  <p class="nomail-row" id="nomailRow" hidden><button type="button" class="linkbtn" id="nomail">Just show my reveal on screen</button></p>
 </form>
 
 <div id="loading" class="loading" hidden>
@@ -85,10 +86,17 @@ const Q = [
   { id: "avoid", kind: "multi", optional: true, title: "Anything you want to avoid?", hint: "Optional. Tap anything you want left out.",
     chips: ["Being on camera", "Selling physical products", "Talking to customers live", "Coaching or calls", "Lots of tech", "Posting every day", "Medical or legal advice", "Spending money upfront"],
     own: "Anything else to avoid? (optional)" },
-  { id: "details", kind: "details", title: "Where should your reveal go?", hint: "Your reveal shows on the next screen, and a copy goes to your inbox." },
+  { id: "details", kind: "details", title: "Where should your reveal go?", hint: "Your reveal shows on the next screen. Get a copy by email too, so your three directions and every comparable product link are saved." },
 ];
 
 const $ = (id) => document.getElementById(id);
+// Where this visitor came from: ?src= or utm_source on any Launchwell page (kept for the visit), else the referring site.
+let SRC = "";
+try {
+  const q = new URLSearchParams(location.search), given = (q.get("src") || q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+  if (given) sessionStorage.setItem("lw_src", given);
+  SRC = sessionStorage.getItem("lw_src") || (document.referrer && !document.referrer.includes("launchwellco.com") ? new URL(document.referrer).hostname.replace(/^www\./, "").slice(0, 60) : "direct");
+} catch (_) {}
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const A = {}; Q.forEach((q) => A[q.id] = { picked: [], own: "" });
 let i = 0;
@@ -103,7 +111,7 @@ function stepHtml(q) {
   } else {
     body = `<input type="text" id="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
       <input type="email" id="email" autocomplete="email" placeholder="Email address" maxlength="200">
-      <label class="consent"><input type="checkbox" id="consent"><span>Send me my reveal, first access when builds open, and Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></span></label>`;
+      <p class="consent-note">Choosing "Show my reveal and email me a copy" means you'll get your reveal by email, first access when builds open, and a few Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></p>`;
   }
   return `<div class="step" data-id="${q.id}"><h1 class="q-title">${esc(q.title)}</h1><p class="q-hint">${esc(q.hint)}</p>${body}</div>`;
 }
@@ -135,7 +143,8 @@ function show() {
   $("bar").style.width = `${((i + 1) / Q.length) * 100}%`;
   $("qcount").textContent = i < total ? `Question ${i + 1} of ${total}` : "Last step";
   $("back").style.visibility = i === 0 ? "hidden" : "visible";
-  $("next").innerHTML = i === Q.length - 1 ? 'Show my reveal <span class="arr">&rarr;</span>' : 'Next <span class="arr">&rarr;</span>';
+  $("next").innerHTML = i === Q.length - 1 ? 'Show my reveal and email me a copy <span class="arr">&rarr;</span>' : 'Next <span class="arr">&rarr;</span>';
+  $("nomailRow").hidden = i !== Q.length - 1;
   $("err").textContent = "";
 }
 
@@ -154,7 +163,14 @@ $("back").onclick = () => { if (i > 0) { i--; show(); window.scrollTo(0, 0); } }
 $("next").onclick = () => {
   const e = valid();
   if (e) { $("err").textContent = e; return; }
-  if (i < Q.length - 1) { i++; show(); window.scrollTo(0, 0); } else submit();
+  if (i < Q.length - 1) { i++; show(); window.scrollTo(0, 0); } else { WANTMAIL = true; submit(); }
+};
+// The email copy is the main choice, chosen by pressing it. Seeing the reveal without emails stays one tap away.
+let WANTMAIL = false;
+$("nomail").onclick = () => {
+  const e = valid();
+  if (e) { $("err").textContent = e; return; }
+  WANTMAIL = false; submit();
 };
 
 function answers() {
@@ -164,12 +180,13 @@ function answers() {
     const a = A[q.id];
     const parts = [];
     if (a.picked.length) parts.push((q.kind === "single" ? "" : "Selected: ") + a.picked.join(", "));
-    if (a.own.trim()) parts.push("In her own words: " + a.own.trim());
+    if (a.own.trim()) parts.push("In their own words: " + a.own.trim());
     out[q.id] = parts.join(". ");
   });
   out.first_name = $("first_name").value.trim();
   out.email = $("email").value.trim();
-  out.consent = $("consent").checked; CONSENT = out.consent;
+  out.consent = WANTMAIL; CONSENT = out.consent;
+  out.src = SRC;
   return out;
 }
 
@@ -269,8 +286,8 @@ function render(r, name) {
       <p class="eyebrow">The Complete Business Launch System</p>
       <h2 style="font-size:clamp(30px,4vw,42px)">Build ${esc(d.business?.name_idea || "this business")}</h2>
       <p class="lead">In your build studio you choose your name, your look, your template style, your product and the topics it covers, from options made for you. Then everything is built and checked, ready to launch.</p>
-      ${OPEN ? `<a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$149 <span class="arr">&rarr;</span></a>` : `<div class="waitnote"><strong>Builds open soon.</strong> ${CONSENT ? "You're on the first-access list, so you'll hear the day they open, before anyone else." : `Want first access? <a href="#" id="joinList">Add me to the list</a> and you'll hear the day builds open.`}</div>`}
-      <p class="fine" style="margin-top:16px">Blueprint, brand kit, your first product, sales copy, setup steps, a 14-day launch plan, a 30-day content plan and welcome emails.</p>
+      ${OPEN ? `<a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$149 <span class="arr">&rarr;</span></a>` : `<div class="waitnote"><strong>Builds open soon.</strong> ${CONSENT ? "You're on the first-access list, so you'll hear the day they open, before anyone else." : `<span>Want first access and a copy of this reveal?</span> <button type="button" class="btn btn-sm" id="joinList">Email me my reveal</button>`}</div>`}
+      <p class="fine" style="margin-top:16px">Blueprint, brand kit, your first product, sales copy, setup steps, a 14-day launch plan, a 30-day content plan, a free taster tool and emails for before and after someone buys. <a href="/sample" style="color:inherit;font-weight:600">See a full sample build</a></p>
     </div>
     <p class="fine" style="margin-top:24px">Prices are as listed on each site when your reveal was made, converted to Australian dollars where needed. Launchwell makes no promise of income or results.</p>`;
   document.querySelectorAll(".dir").forEach((b) => b.onclick = () => {
@@ -285,8 +302,8 @@ function render(r, name) {
     const ok = id && await fetch(`${SB_URL}/rest/v1/rpc/bb_join_waitlist`, { method: "POST",
       headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
       body: JSON.stringify({ p_lead: id }) }).then((r) => r.ok).catch(() => false);
-    jl.parentElement.innerHTML = ok ? "<strong>You're on the list.</strong> You'll hear the day builds open, before anyone else."
-      : "That didn't save. Refresh the page and tick the email box when you do your reveal again.";
+    jl.parentElement.innerHTML = ok ? "<strong>You're on the list.</strong> Your reveal is on its way, and you'll hear the day builds open, before anyone else."
+      : "That didn't save. Refresh the page and try again.";
     if (ok) CONSENT = true;
   };
   animate();

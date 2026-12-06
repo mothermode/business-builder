@@ -194,6 +194,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .wup{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
 .wup .mprice{margin:16px 0}
 @media(max-width:900px){.wsteps,.wup{grid-template-columns:1fr}.site-frame{height:520px}}
+.samplebar{background:#fff4c7;color:#3d3200;font-size:15px;text-align:center;padding:12px 18px;line-height:1.5}.samplebar a{color:inherit;font-weight:700}
 .xform{display:grid;gap:14px;max-width:720px}.xform label{display:grid;gap:6px;font-weight:600}.xform small{font-weight:400;opacity:.6}
 .xform input:not([type]),.xform textarea{font:inherit;font-weight:400;border:1px solid color-mix(in srgb,var(--t) 20%,transparent);border-radius:14px;padding:12px 14px;background:var(--bg)}
 .xform .xagree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;opacity:.85}.xform .xagree input{margin-top:3px;width:18px;height:18px;accent-color:var(--p)}.xform .btn{justify-self:start}
@@ -324,6 +325,12 @@ const initials = (n) => String(n || '').split(/[\s,]+/).filter(Boolean).slice(0,
 const icon = { lesson: '📖', checklist: '✅', quiz: '✨', planner: '🗓️', tracker: '📈', calculator: '🧮', reference: '🔎' };
 
 // hero
+if (M.sample) {
+  $('.kick').textContent = 'A sample Launchwell build';
+  const sb = document.createElement('div'); sb.className = 'samplebar';
+  sb.innerHTML = '<b>Sample build.</b> ' + esc(B.name) + ' is a made-up business, built the same way as every paid build. Look through every tab. Saving and changes are switched off. <a href="/reveal">Find your own business, free</a>';
+  document.body.prepend(sb); $('#chg').style.display = 'none';
+}
 $('#hName').textContent = B.name; $('#hTag').textContent = B.tagline || ''; $('#openApp').href = app; $('#dl').href = '/b/' + T + '/download'; $('#edit').href = '/b/' + T + '/edit';
 $('#ph').src = app;
 const nScr = (P.screens || []).length;
@@ -544,6 +551,7 @@ function bindWebsite() {
 
 // Membership and extras
 function memberHtml() {
+  if (M.sample) return `<div class="sh"><div><span class="eyebrow">Every month</span><h2>Membership</h2></div><p>Optional, once a build is ready.</p></div><div class="bx rv"><p style="font-size:18px">Members get a monthly opportunity report for their niche, a new digital product idea and 30 new posts, all on this page, for A$27 a month. Extra digital products for the same business are A$79, or A$49 for members.</p><a class="btn" href="/reveal" style="margin-top:16px">Find your own business, free</a></div>`;
   const perks = [['📈', 'An opportunity report', 'What\'s moving in your niche this month, with sources, and what to do about it.'],
     ['💡', 'A new product idea', 'One idea for your next product, worked out for your audience and ready to build.'],
     ['🗓️', '30 fresh posts', 'A new month of posts with hooks, text on screen, captions and hashtags.'],
@@ -597,7 +605,7 @@ function bindMember() {
   if ($('#mResume')) $('#mResume').onclick = async (e) => { e.target.disabled = true; const r = await mPost('resume'); if (r.status) { Object.assign(MB, { status: r.status, until: r.until, cancelling: r.cancelling }); repaintMember(); toast('Your membership will keep going.'); } else { e.target.disabled = false; toast(r.error || 'That didn\'t work.'); } };
   $$('.mtabs button', P).forEach((b) => b.onclick = () => { $$('.mtabs button', P).forEach((x) => x.classList.toggle('on', x === b)); const k = +b.dataset.mi; $('#mdrop').innerHTML = dropHtml(DR[k], k); bindDrop(); reveal(); });
   bindDrop();
-  $('#xGo').onclick = (e) => { const name = $('#xName').value.trim(); if (name.length < 3) return toast('Give the product a name or a few words about it'); if (!$('#xAgree').checked) return toast('Tick the box first');
+  if ($('#xGo')) $('#xGo').onclick = (e) => { const name = $('#xName').value.trim(); if (name.length < 3) return toast('Give the product a name or a few words about it'); if (!$('#xAgree').checked) return toast('Tick the box first');
     go(e.target, 'extra', { name, note: $('#xNote').value.trim(), agree: true, period: P.dataset.period || '' }); };
   $$('[data-xcopy]', P).forEach((b) => b.onclick = () => copy(location.origin + '/p/' + b.dataset.xcopy + '/', 'Link copied'));
   $$('[data-xsales]', P).forEach((b) => b.onclick = () => { const e = EX.find((x) => x.id === b.dataset.xsales), sa = e.build.sales || {}; $('#sheetIn').classList.remove('wide');

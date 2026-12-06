@@ -257,3 +257,9 @@ textarea:focus, input:focus { outline: 2px solid var(--cobalt); outline-offset: 
 .dir.on .dir-fit { background: var(--cobalt); color: var(--champagne); }
 .dir-fit b { font-weight: 600; }
 @media (max-width: 760px) { .dirs { grid-template-columns: 1fr; } .dir-name { font-size: 22px; } }
+
+/* reveal: email copy choice */
+.consent-note { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--cobalt-soft); }
+.nomail-row { text-align: right; margin: 12px 0 0; }
+.linkbtn { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; color: var(--cobalt-soft); text-decoration: underline; cursor: pointer; }
+.btn-sm { padding: 10px 18px; font-size: 15px; margin-left: 6px; }

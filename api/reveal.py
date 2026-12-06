@@ -16,18 +16,39 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from api.generate import call_openai, extract, CONFIG, ON_PREVIEW  # noqa: E402
+from lib.stripe_util import rpc  # noqa: E402
+import hashlib  # noqa: E402
+import os  # noqa: E402
+
+# Cost cap: every reveal is a paid AI call with web search, so the gate (supabase/011_reveal_gate.sql) is asked first.
+# Visitors are a salted hash of their IP, never the IP itself.
+GATE_MSG = {
+    "visitor": "You've done a few reveals already. Try again in an hour.",
+    "busy": "Lots of people are doing their reveal right now. Try again in an hour.",
+    "invalid": "Your reveal couldn't start. Refresh the page and try again.",
+}
+
+
+def gate(ip):
+    salt = os.environ.get("REVEAL_SALT", "launchwell-reveal")
+    visitor = hashlib.sha256((salt + "|" + (ip or "unknown")).encode()).hexdigest()[:40]
+    try:
+        out = rpc("bb_reveal_gate", {"p_visitor": visitor}) or {}
+    except Exception:
+        return ""  # if the gate itself is down, let the reveal run (OpenAI's own spending limit is the backstop)
+    return "" if out.get("ok") else GATE_MSG.get(out.get("reason"), GATE_MSG["busy"])
 
 PROMPT = (ROOT / "pipeline" / "reveal_prompt.txt").read_text()
 
 FIELDS = {
-    "experience": ("What she does now and has done before", 800),
-    "asked_for": ("What people regularly ask her for help with", 800),
-    "love": ("Topics she could talk about for hours", 800),
-    "who": ("Who she would love to help", 600),
+    "experience": ("What they do now and have done before", 800),
+    "asked_for": ("What people regularly ask them for help with", 800),
+    "love": ("Topics they could talk about for hours", 800),
+    "who": ("Who they would love to help", 600),
     "time": ("Time each week", 60),
     "tech": ("Tech comfort", 80),
     "camera": ("Camera preference", 60),
-    "avoid": ("Anything she wants to avoid", 600),
+    "avoid": ("Anything they want to avoid", 600),
 }
 REQUIRED = ["experience", "asked_for", "love", "who", "time", "tech", "camera"]
 
@@ -121,12 +142,15 @@ def answers_text(body):
     return "\n".join(lines)
 
 
-def run(body):
+def run(body, ip=""):
     if not (CONFIG.get("reveal_enabled") or ON_PREVIEW):
         return 403, {"error": "The reveal is switched off."}
     missing = [k for k in REQUIRED if not str(body.get(k, "")).strip()]
     if missing:
         return 400, {"error": "Missing answers.", "missing": missing}
+    blocked = gate(ip)
+    if blocked:
+        return 429, {"error": blocked}
     model = CONFIG.get("reveal_model", "gpt-6.1-terra")
     if model not in CONFIG["allowed_models"]:
         return 500, {"error": "Reveal model not allowed."}
@@ -134,7 +158,7 @@ def run(body):
     payload = {
         "model": model,
         "instructions": PROMPT,
-        "input": "HER ANSWERS\n" + answers_text(body),
+        "input": "THEIR ANSWERS\n" + answers_text(body),
         "max_output_tokens": 16000,
         "store": False,
         "reasoning": {"effort": "low"},
@@ -185,7 +209,8 @@ class handler(BaseHTTPRequestHandler):
             if length > 20_000:
                 code, out = 413, {"error": "Too large."}
             else:
-                code, out = run(json.loads(self.rfile.read(length)))
+                ip = (self.headers.get("x-real-ip") or (self.headers.get("x-forwarded-for") or "").split(",")[0]).strip()
+                code, out = run(json.loads(self.rfile.read(length)), ip)
         except Exception as e:
             code, out = 500, {"error": f"{type(e).__name__}"}
         data = json.dumps(out).encode()
