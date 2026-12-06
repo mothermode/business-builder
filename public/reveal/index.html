@@ -24,7 +24,6 @@
     <button type="button" class="btn btn-ghost" id="back">Back</button>
     <button type="button" class="btn" id="next">Next <span class="arr">&rarr;</span></button>
   </div>
-  <p class="nomail-row" id="nomailRow" hidden><button type="button" class="linkbtn" id="nomail">Just show my reveal on screen</button></p>
 </form>
 
 <div id="loading" class="loading" hidden>
@@ -86,7 +85,7 @@ const Q = [
   { id: "avoid", kind: "multi", optional: true, title: "Anything you want to avoid?", hint: "Optional. Tap anything you want left out.",
     chips: ["Being on camera", "Selling physical products", "Talking to customers live", "Coaching or calls", "Lots of tech", "Posting every day", "Medical or legal advice", "Spending money upfront"],
     own: "Anything else to avoid? (optional)" },
-  { id: "details", kind: "details", title: "Where should your reveal go?", hint: "Your reveal shows on the next screen. Get a copy by email too, so your three directions and every comparable product link are saved." },
+  { id: "details", kind: "details", title: "Where should your reveal go?", hint: "You get one free reveal with three business directions, and a copy to keep in your inbox." },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -111,7 +110,7 @@ function stepHtml(q) {
   } else {
     body = `<input type="text" id="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
       <input type="email" id="email" autocomplete="email" placeholder="Email address" maxlength="200">
-      <p class="consent-note">Choosing "Show my reveal and email me a copy" means you'll get your reveal by email, first access when builds open, and a few Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></p>`;
+      <p class="consent-note">Your reveal shows on the next screen and a copy comes to your inbox, along with first access when builds open and a few Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></p>`;
   }
   return `<div class="step" data-id="${q.id}"><h1 class="q-title">${esc(q.title)}</h1><p class="q-hint">${esc(q.hint)}</p>${body}</div>`;
 }
@@ -143,8 +142,7 @@ function show() {
   $("bar").style.width = `${((i + 1) / Q.length) * 100}%`;
   $("qcount").textContent = i < total ? `Question ${i + 1} of ${total}` : "Last step";
   $("back").style.visibility = i === 0 ? "hidden" : "visible";
-  $("next").innerHTML = i === Q.length - 1 ? 'Show my reveal and email me a copy <span class="arr">&rarr;</span>' : 'Next <span class="arr">&rarr;</span>';
-  $("nomailRow").hidden = i !== Q.length - 1;
+  $("next").innerHTML = i === Q.length - 1 ? 'Show my reveal <span class="arr">&rarr;</span>' : 'Next <span class="arr">&rarr;</span>';
   $("err").textContent = "";
 }
 
@@ -163,14 +161,7 @@ $("back").onclick = () => { if (i > 0) { i--; show(); window.scrollTo(0, 0); } }
 $("next").onclick = () => {
   const e = valid();
   if (e) { $("err").textContent = e; return; }
-  if (i < Q.length - 1) { i++; show(); window.scrollTo(0, 0); } else { WANTMAIL = true; submit(); }
-};
-// The email copy is the main choice, chosen by pressing it. Seeing the reveal without emails stays one tap away.
-let WANTMAIL = false;
-$("nomail").onclick = () => {
-  const e = valid();
-  if (e) { $("err").textContent = e; return; }
-  WANTMAIL = false; submit();
+  if (i < Q.length - 1) { i++; show(); window.scrollTo(0, 0); } else submit();
 };
 
 function answers() {
@@ -185,7 +176,7 @@ function answers() {
   });
   out.first_name = $("first_name").value.trim();
   out.email = $("email").value.trim();
-  out.consent = WANTMAIL; CONSENT = out.consent;
+  out.consent = true; CONSENT = true;  // one free reveal per email, always emailed, with the opt-in stated on the last step
   out.src = SRC;
   return out;
 }
@@ -338,7 +329,10 @@ async function submit() {
     render(out.reveal, a.first_name);
     saveLead(a, out.reveal);
   } catch (e) {
-    $("result").innerHTML = `<div class="block"><h2>Your reveal didn't load</h2><p class="lead">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;
+    const done = /already had your free reveal/.test(e.message);
+    $("result").innerHTML = done
+      ? `<div class="block"><h2>You've had your reveal</h2><p class="lead">${esc(e.message)}</p><a class="btn" href="/sample">See a full sample build</a></div>`
+      : `<div class="block"><h2>Your reveal didn't load</h2><p class="lead">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;
   }
   clearInterval(tick);
   $("loading").hidden = true; $("result").hidden = false;

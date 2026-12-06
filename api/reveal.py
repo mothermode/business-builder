@@ -23,17 +23,18 @@ import os  # noqa: E402
 # Cost cap: every reveal is a paid AI call with web search, so the gate (supabase/011_reveal_gate.sql) is asked first.
 # Visitors are a salted hash of their IP, never the IP itself.
 GATE_MSG = {
+    "done": "You've already had your free reveal, and your copy is in your inbox (check spam too). Reply to that email if you'd like it redone.",
     "visitor": "You've done a few reveals already. Try again in an hour.",
     "busy": "Lots of people are doing their reveal right now. Try again in an hour.",
     "invalid": "Your reveal couldn't start. Refresh the page and try again.",
 }
 
 
-def gate(ip):
+def gate(ip, email=""):
     salt = os.environ.get("REVEAL_SALT", "launchwell-reveal")
     visitor = hashlib.sha256((salt + "|" + (ip or "unknown")).encode()).hexdigest()[:40]
     try:
-        out = rpc("bb_reveal_gate", {"p_visitor": visitor}) or {}
+        out = rpc("bb_reveal_gate", {"p_visitor": visitor, "p_email": str(email or "")[:200]}) or {}
     except Exception:
         return ""  # if the gate itself is down, let the reveal run (OpenAI's own spending limit is the backstop)
     return "" if out.get("ok") else GATE_MSG.get(out.get("reason"), GATE_MSG["busy"])
@@ -148,7 +149,7 @@ def run(body, ip=""):
     missing = [k for k in REQUIRED if not str(body.get(k, "")).strip()]
     if missing:
         return 400, {"error": "Missing answers.", "missing": missing}
-    blocked = gate(ip)
+    blocked = gate(ip, body.get("email"))
     if blocked:
         return 429, {"error": blocked}
     model = CONFIG.get("reveal_model", "gpt-6.1-terra")
