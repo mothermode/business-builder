@@ -43,6 +43,10 @@ export function email(step: number, lead: { id: string; first_name: string; reve
   const name = (lead.first_name || "").trim();
   const open = (t: string) => (name ? `${esc(name)}, ${t}` : t.charAt(0).toUpperCase() + t.slice(1));
   const buy = `${SITE}/checkout?lead=${lead.id}`;
+  // Waitlist mode: no buy buttons yet. Every later email shows a full sample build instead, and keeps the first-access promise.
+  const SAMPLE = `${SITE}/sample`;
+  const cta = buildsOpen ? btn(buy, "Build it for A$149")
+    : btn(SAMPLE, "See a full sample build") + p("<strong>Builds open soon.</strong> You're on the first-access list, so you'll hear the day they open, before anyone else.");
   const unsub = `${FN}?u=${lead.id}`;
   const biz = top.business?.name_idea || "your business";
   const product = top.first_product?.title || "your first product";
@@ -59,7 +63,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
         dirs.map(card).join(""),
         p("Pick the one that feels most like you. In your build studio you choose your name, your look, your product and the topics it covers, from options made for your answers. Then the whole business is built and checked, ready to launch."),
         buildsOpen ? btn(buy, "Build it for A$149")
-          : p("<strong>Builds open soon.</strong> You're on the first-access list, so you'll get an email the day they open, before anyone else. Keep this email: your reveal is all here when you're ready."),
+          : btn(SAMPLE, "See a full sample build") + p("<strong>Builds open soon.</strong> You're on the first-access list, so you'll get an email the day they open, before anyone else. Keep this email: your reveal is all here when you're ready."),
       ].join(""),
     };
   } else if (step === 1) {
@@ -76,7 +80,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
         p(`A blueprint backed by real market research${top.business?.niche ? ` for ${esc(top.business.niche.charAt(0).toLowerCase() + top.business.niche.slice(1))}` : ""}, and a brand kit with name options, colours, fonts and the voice your business speaks in.`),
         h("The launch"),
         p("Sales copy ready to paste, setup steps for Stan, Payhip or Etsy, a 14-day launch plan, 30 days of posts with text on screen, captions and hashtags, plus a free taster tool and the emails that turn followers into buyers."),
-        btn(buy, "Build it for A$149"),
+        cta,
       ].join(""),
     };
   } else if (step === 2) {
@@ -89,29 +93,29 @@ export function email(step: number, lead: { id: string; first_name: string; reve
         p(open("most first products stall on small decisions. What to call it. What to charge. Where to sell it. What to post on day one.")),
         p("Each one is easy on its own. Stacked together, they keep a good idea sitting in the Notes app for months."),
         p(`Your build comes with an answer to each one for ${esc(biz)}, with the reasoning shown so you can check it and change it. The price comes from what similar products sell for right now. The setup steps are written for someone who has never sold online. The first 30 days of posts are ready to go.`),
-        btn(buy, "Build it for A$149"),
+        cta,
       ].join(""),
     };
   } else {
     m = {
-      subject: "Last email about your reveal",
+      subject: buildsOpen ? "Last email about your reveal" : "Everything in a build, in one place",
       pre: "One payment, everything yours to keep.",
-      kick: "Last one about this",
+      kick: buildsOpen ? "Last one about this" : "The whole build",
       title: "Yours to <em>keep</em>.",
       body: [
-        p(open("this is the last email about your reveal, so here is everything in one place.")),
+        p(open(buildsOpen ? "this is the last email about your reveal, so here is everything in one place." : "here is everything a build includes, in one place, so it's ready when builds open.")),
         h("A$149, once"),
         p("Your blueprint, brand kit, first product, sales copy, setup steps, launch plan, 30-day content plan, free taster tool and emails."),
         h("Everything is yours"),
         p("Keep it, sell it, change it. Your product lives on your own link, with no Launchwell branding on anything you sell."),
         h("Made for you"),
-        p("Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply. This link keeps your reveal answers, so the build starts from them."),
-        btn(buy, "Build it for A$149"),
+        p("Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply." + (buildsOpen ? " This link keeps your reveal answers, so the build starts from them." : "")),
+        cta,
       ].join(""),
     };
   }
   const html = shell({ pre: m.pre, kick: m.kick, title: m.title, body: m.body, unsub });
-  const text = `${m.body.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()}${buildsOpen ? `\n\nBuild it: ${buy}` : ""}\n\nUnsubscribe: ${unsub}`;
+  const text = `${m.body.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()}${buildsOpen ? `\n\nBuild it: ${buy}` : `\n\nSee a full sample build: ${SAMPLE}`}\n\nUnsubscribe: ${unsub}`;
   return { subject: m.subject, html, text, unsub };
 }
 

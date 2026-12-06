@@ -45,11 +45,11 @@ source, a price or a statistic. Set `research.checked` to today's date.
 
 ## 3b. Founder truth
 
-Only the buyer's quiz answers and studio notes are true about her. Never write a first-person result,
-anecdote, customer story, testimonial, qualification or number she didn't give ("I saved", "I found",
-"my deposit", "buyers always told me"). Where a post would be stronger with her own story, write it in a
-way that's true without one and add `story_prompt` telling her what to swap in. Respect her camera answer
-(faceless means hands, objects, screen recordings and voiceover only) and her weekly time.
+Only the buyer's quiz answers and studio notes are true about them. Never write a first-person result,
+anecdote, customer story, testimonial, qualification or number they didn't give ("I saved", "I found",
+"my deposit", "buyers always told me"). Where a post would be stronger with their own story, write it in a
+way that's true without one and add `story_prompt` telling them what to swap in. Respect their camera answer
+(faceless means hands, objects, screen recordings and voiceover only) and their weekly time.
 
 ## 3c. Write the build
 
@@ -79,7 +79,7 @@ blueprint: {
   why_pay (<=30): what the paid product does that the free options in `research` don't
   first_goal: {steps[3]: {sales, label}, note}   e.g. 5, 25, 50 sales. Goals, never forecasts or income figures
 }
-brand: {words[3], say[3] (lines in her voice), avoid[3], bio (<=22)}
+brand: {words[3], say[3] (lines in their voice), avoid[3], bio (<=22)}
 research: {checked, demand[2-4]: {stat, signal, source, url}, competitors[3-6]: {name, type Free|Paid, price, url, what, gap},
   gap, why_it_can_sell, price_reasoning, risks[3+]: {risk, plan}}
 content_strategy: {weeks[5]: {week, focus}, mix_note, filming[4]: {week, minutes, clips[]: {id, name, film, days[]}}}
@@ -88,16 +88,16 @@ content_plan[30]: {day 1..30, objective Discovery|Authority|Bridging|Conversion|
   why (one line: the psychology), measure (what to watch), minutes (time to make), clip (filming guide id, for reels),
   timings[] (for reels, one per on_screen line, e.g. "0-3s"), story_prompt (optional), format Reel|Carousel|Story|Pin, pillar (one of the 3 pillar titles),
   hook (<=14, same as on_screen[0]; a scroll-stopper built on curiosity, a challenged assumption or a specific situation, not an article heading), on_screen[2 to 8] (text on screen: reel beats or carousel slides, <=12 words each),
-  show (<=28: what to film or show, faceless unless the quiz says she's happy on camera), caption (<=120, ends with a CTA that fits the objective: save, comment, share, visit the profile or buy; never the same closing line more than 3 times),
-  hashtags[5] (lowercase, niche to her audience, no generic tags like #love or #instagood)}
+  show (<=28: what to film or show, faceless unless the quiz says they're happy on camera), caption (<=120, ends with a CTA that fits the objective: save, comment, share, visit the profile or buy; never the same closing line more than 3 times),
+  hashtags[5] (lowercase, niche to their audience, no generic tags like #love or #instagood)}
   Mix: roughly 12 reels, 10 carousels, 5 stories, 3 pins. Rotate the three pillars. Numbers in posts must match the product.
 lead_magnet: {title, promise, why, product}   a free 1 to 3 screen taster built with the same engine (usually a light
   version of the product's most useful calculator or checklist). It must be genuinely useful alone and make the paid
   product the obvious next step. It is served at /p/<product_token>/free/.
 emails: {setup[3-6]: {title, body}, pre[4-6], post[3-5]}, each email {when, trigger, subject, preview, body (<=150 words), cta}.
-  pre: 1 delivers the free tool with {free link}, then introduce her (true background only), the problem, the paid
+  pre: 1 delivers the free tool with {free link}, then introduce the buyer (true background only), the problem, the paid
   product with {planner link} (or {product link}), then objections and the honest refund line. post: delivery and first
-  use, progress, the step people drop off at, then a feedback request. Signed with her first name.
+  use, progress, the step people drop off at, then a feedback request. Signed with their first name.
 sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], who_for[3], faq[3 to 5]: {q, a}, price_aud,
   demo: {title, result, detail (<=30)}   one concrete example result the product produces with its default numbers
     (e.g. "March 2029" or "$44,500"), worded as an example, never a promise. For a product without a calculator,
@@ -106,7 +106,7 @@ sales: {headline (<=9), subheadline (<=16), intro (<=70), cta, bullets[4 to 6], 
   access (<=30): devices it works on, one-off or subscription, how long they keep it
   listing (<=60): a short shop listing description for platforms with a small description box}
 setup[6 to 10]: {title, body (<=40)}   ONE recommended route, every click spelled out (see below)
-costs[4 to 8]: {item, cost, note}   what it costs her to run: selling platform, payment fees, email tool, hosting,
+costs[4 to 8]: {item, cost, note}   what it costs them to run: selling platform, payment fees, email tool, hosting,
   optional domain. Check each price on the provider's own pricing page this run. costs_checked: "Month YYYY"
 launch_plan[14]: {day, title, body (<=22)}
 ```
@@ -120,7 +120,7 @@ without pre-approval) and results can have `next`. Reference screens get `verifi
 factual item a `source` {label, url} from an official site.
 
 Sensitive topics (money, health, legal, children): general information only, no personalised advice,
-official sources linked, never assume a value that changes the answer (leave it for her to enter with a
+official sources linked, never assume a value that changes the answer (leave it for them to enter with a
 clear hint), and say what the result does and doesn't mean.
 
 **Product screens**: one screen per studio topic, same order, same title, same type. Make every screen
@@ -142,7 +142,7 @@ Every screen gets a `summary` (one short line). Content must be specific to this
 **How it should sound.** Read it aloud. If it sounds like a brochure or a chatbot, rewrite it.
 - Write like the buyer talking to a friend over coffee: contractions, short sentences, real numbers, real
   nouns ("the hot water system that dies in week one", not "unexpected expenses").
-- Use her actual experience from the quiz answers. "Ten years at the front desk" beats "industry expertise".
+- Use their actual experience from the quiz answers. "Ten years at the front desk" beats "industry expertise".
 - One idea per line. If a line needs a comma and an "and" and another comma, split it.
 - Never: "Here's", "Whether you're", "It's not X, it's Y", "not just", "unlock", "elevate", "seamless",
   "journey", "navigate", "empower", "game changer", "peace of mind", "take the guesswork out", "imagine",
@@ -156,29 +156,29 @@ Say that difference in `why_pay`, the sales page and the emails. Never let the f
 main result in full.
 
 **Selling it without help.** Write `setup` for someone who has never sold anything online. One recommended route
-(the one that fits her budget, time and tech answers), not a menu of platforms. Each step names the exact page or
+(the one that fits their budget, time and tech answers), not a menu of platforms. Each step names the exact page or
 button ("In Stan, tap Store, then + Add Product, then Digital Product") only when you have confirmed it on the
 provider's own help pages this run; otherwise describe what to look for ("find the option to add a digital product")
 rather than guessing a button name. Check the free plan's limits against what the route needs (for example
-automation steps) and say plainly if she'll need the paid plan. Include: the shop and payments, uploading
-the product and PDFs, the email tool and its automations, a full test purchase with her own card, and the bio link.
+automation steps) and say plainly if they'll need the paid plan. Include: the shop and payments, uploading
+the product and PDFs, the email tool and its automations, a full test purchase with their own card, and the bio link.
 One step must say plainly that the product is a web link anyone with the link can open, and suggest selling the PDF
-editions through the shop's own delivery if that matters to her. Include a "Connect your payments" step for her route
-(Stan and Payhip pay out through her own Stripe or PayPal account; Etsy handles payments itself), checked on the
-provider's help pages this run. If `website` is true she bought the website: add a step to paste her product's checkout
-link into the Website tab of her build page and put her website link (not the shop link) in her bio. The website itself
+editions through the shop's own delivery if that matters to them. Include a "Connect your payments" step for their route
+(Stan and Payhip pay out through their own Stripe or PayPal account; Etsy handles payments itself), checked on the
+provider's help pages this run. If `website` is true they bought the website: add a step to paste their product's checkout
+link into the Website tab of their build page and put their website link (not the shop link) in their bio. The website itself
 is made automatically from the build, so there is nothing extra to write for it. `costs` lists what this route costs, checked today.
 
 **Emails.** Use three different placeholders and never mix them: {free link} (the free tool), {sales link} (the
 sales page, in every pre-purchase email) and {product link} (the paid product, only in post-purchase emails, never
-before purchase). Every email's `trigger` says exactly when it sends, counted from one event: "2 days after she
-signs up" or "Straight after purchase", never "after email 2". `emails.setup` must include: tag buyers and stop
+before purchase). Every email's `trigger` says exactly when it sends, counted from one event: "2 days after they
+sign up" or "Straight after purchase", never "after email 2". `emails.setup` must include: tag buyers and stop
 every pre-purchase email once someone buys; add the unsubscribe link and only email people who signed up. The
-feedback request goes around 30 days after purchase, once she has had time to use it; earlier post emails check
+feedback request goes around 30 days after purchase, once they have had time to use it; earlier post emails check
 progress.
 
 **Launch timing.** One schedule across `blueprint.month_one`, `content_plan`, `setup` and `launch_plan`. Launch plan
-order: days 1 to 2 test the product and ask two or three people in her audience to try it; days 2 to 4 shop, emails
+order: days 1 to 2 test the product and ask two or three people in their audience to try it; days 2 to 4 shop, emails
 and free tool; day 4 a full test purchase; day 5 profiles and bio link; day 6 film the first batch; day 7 launch;
 days 8 to 14 authority, bridging, a direct offer, an objection answered, numbers reviewed, next test chosen. At least
 one Conversion post sits in days 1 to 7 of `content_plan`.
@@ -187,28 +187,28 @@ one Conversion post sits in days 1 to 7 of `content_plan`.
 means work on hooks; views but no clicks means the bridging posts and bio; clicks but no sales means the sales page
 and price. Only suggest a lower price once people are visiting the sales page and not buying.
 
-**Hooks.** Each hook names a specific situation, number or belief her audience has, and gives a reason to keep
+**Hooks.** Each hook names a specific situation, number or belief their audience has, and gives a reason to keep
 watching. Turn topic labels ("First home savings checklist") into hooks ("The five numbers to work out before your
-first open home"). Use her real background in an authority hook in her words ("I spent ten years inside a real estate
+first open home"). Use their real background in an authority hook in their words ("I spent ten years inside a real estate
 agency"), never as a bare label.
 
 **Higher-risk topics** (money, property, tax, health, legal, children, food safety): estimates are "estimated",
 never "the month you'll get there"; say "selected" schemes, never "every"; describe pre-approval and similar as
 conditional ("a conditional indication of what a lender may offer"); point to a licensed professional for advice;
 link official sources. Quiz results must never state a fact the buyer's answers contradict: if a result's text says
-she has something (pre-approval, a diagnosis, a licence), every option saying she doesn't must `rule_out` that
+they have something (pre-approval, a diagnosis, a licence), every option saying they don't must `rule_out` that
 result. List `results` from most cautious to most advanced: ties go to the first one listed. The validator plays
 every combination of answers and checks every result can be reached.
 
 **Calculators.** Guard every formula so it can't go negative or divide by zero (`max(0, ...)`, `max(1, ...)`). The
 validator runs each output at the example numbers, at zero, at each input's limits and at very large numbers.
 Give spending trackers a clear label: if they only cover everyday spending, say so in the title or summary
-("Everyday spending"), and never treat money she could save as money she has committed to save.
+("Everyday spending"), and never treat money they could save as money they have committed to save.
 
-**Every build should feel written for her alone.** Buyers compare builds and Launchwell posts them side by side as
+**Every build should feel written for them alone.** Buyers compare builds and Launchwell posts them side by side as
 before and afters, so stock phrasing shows. Don't open the blueprint summary with "A phone planner that", don't use
 "Quick intro for anyone new" (or close variants) as a post, and don't end the price reasoning with the same "if it's
-slow after 30 days, test A$X" line. Say each of those things in a way that comes from her niche and her answers.
+slow after 30 days, test A$X" line. Say each of those things in a way that comes from their niche and their answers.
 No hook may be a question (that includes "Doing your own wedding flowers?"); turn it into a statement.
 
 **Figures that change by date** (tax rates, thresholds, fees, grant amounts): label them with the period they apply to
@@ -231,6 +231,16 @@ Save the JSON to a file and run `python3 -I scripts/validate_build.py build.json
 Then read it through once as the buyer: does every screen deliver what its title promises?
 
 ## 5. Save and deliver
+
+**Beta review hold.** While `select value from business_builder.config where key = 'review_builds'` returns `on`
+(it does during the paid beta), a finished build is saved but NOT sent: run the update below with `status = 'review'`
+instead of `'delivered'` (keep `delivered_at = now()` so the build page opens), skip the buyer email, and email
+hello@launchwellco.com instead: subject "Build ready for review: <first name>", the build page link, and the one thing
+you'd most want a person to check. Every run, also deliver approved builds:
+`select id, first_name, email, access_token from business_builder.orders where status = 'approved';` For each, send the
+buyer email below and set `status = 'delivered'`. Abbi approves a build by asking Claude to set its status to
+`approved`. The 48-hour delivery promise still applies, so if a build has sat in review for 36 hours, email
+hello@launchwellco.com again.
 
 ```sql
 update business_builder.orders set build = '<json>'::jsonb, status = 'delivered', delivered_at = now()
@@ -266,19 +276,19 @@ where delivered_at is not null and meta->'change_requests' @> '[{"status":"waiti
 ```
 
 For each waiting request: make the change, then update everything connected so the build stays consistent.
-She may have edited her build herself in the editor (`meta.edited_at`). Always start from the current `build`, keep her own
-wording, hidden sections (`hidden: true`), her own sections (`custom: true`), colours and logo (`product.colors`, `product.logo`,
+They may have edited their build themselves in the editor (`meta.edited_at`). Always start from the current `build`, keep their own
+wording, hidden sections (`hidden: true`), their own sections (`custom: true`), colours and logo (`product.colors`, `product.logo`,
 `product.icon_192`, `product.icon_512`) unless the request is about them. Save through `bb_save_build` so the old version is kept
-and she can undo it.
+and they can undo it.
 - name: brand, bio, logos (they redraw from `name`), sales copy, emails, content plan captions and on-screen text, product `brand`.
 - price: `sales.price_aud`, blueprint ladder, research price reasoning, every caption, email and on-screen line that mentions it.
-- look: `look` (one of the looks) and nothing else unless she asks.
-- product: the screens she named, plus any sales bullets, posts and emails that describe them.
+- look: `look` (one of the looks) and nothing else unless they ask.
+- product: the screens they named, plus any sales bullets, posts and emails that describe them.
 - audience: blueprint, research, sales, content plan and emails. This is big; if it's really a new business, reply instead.
-- content / other: do what she asked, within the build.
-Run the validator and the claims check again, save `build`, set that request's `status` to `done` with `done_at`, and email her
-from hello@launchwellco.com: what changed and the link to her build page. If a request can't be done (it's a whole new
-business, or unlawful), set `status` to `declined` with a `reply`, and email her the reason.
+- content / other: do what they asked, within the build.
+Run the validator and the claims check again, save `build`, set that request's `status` to `done` with `done_at`, and email them
+from hello@launchwellco.com: what changed and the link to their build page. If a request can't be done (it's a whole new
+business, or unlawful), set `status` to `declined` with a `reply`, and email them the reason.
 
 ## 6. Housekeeping (first run after midnight Melbourne time each day)
 
@@ -313,14 +323,14 @@ invented statistic, rate, date or quote. Write the drop to match `tests/fixtures
 report: {headline (<=14 words), summary (<=60), checked (today), signals[2-4] {stat, signal, source, url},
          opportunities[3] {title, why (<=40), move (<=30, one thing to post or do this month)},
          dates[2-6] {date, what, idea} for the weeks ahead (only dates you've confirmed)}
-idea: {name, who, what (<=40), why_now (<=35), screens[4-8 titles], price_aud}   a product she could add next, not one she has
-content_plan[30]: same post shape and rules as the build (section 3c), days 1 to 30, her pillars, new hooks only
+idea: {name, who, what (<=40), why_now (<=35), screens[4-8 titles], price_aud}   a product they could add next, not one they have
+content_plan[30]: same post shape and rules as the build (section 3c), days 1 to 30, their pillars, new hooks only
 content_strategy: {mix_note, weeks[4-5] {week, focus}}
 ```
 
-The posts follow everything in 3b and 3c (founder truth, her camera answer, how it should sound). Bridging and
-conversion posts point at screens her product actually has. Tie the month to what's happening: seasons, holidays,
-news in her niche, and what the research found.
+The posts follow everything in 3b and 3c (founder truth, their camera answer, how it should sound). Bridging and
+conversion posts point at screens their product actually has. Tie the month to what's happening: seasons, holidays,
+news in their niche, and what the research found.
 
 Check: save the drop and the parent build to files, save earlier drops as a JSON list of their `drop` objects, then run
 `python3 -I scripts/validate_build.py --drop drop.json build.json earlier.json` until it prints OK. Then read it as the
@@ -350,18 +360,18 @@ Confirm payment first: `GET https://launchwellco.com/api/member?f=extra_confirm&
 must return `"paid": true`. If not, set `status = 'unpaid'` and skip. Skip test extras (`livemode` false) unless asked.
 Set `status = 'building'` before starting.
 
-Read `brief` (what she asked for: `name`, `note`, and `period` if it came from a monthly idea, in which case read that
+Read `brief` (what they asked for: `name`, `note`, and `period` if it came from a monthly idea, in which case read that
 drop's `idea` too) and `parent_build`. Research the product the same way as section 3 (who already sells it, price,
 the gap). Write:
 
 ```
 product: same shape and rules as the build's product (section 3c), 4 to 8 screens, connected logic, sources on facts
 sales: {headline (<=9 words), sub (<=16), bullets[4-6], description (<=90), price_aud}
-posts[10]: launch posts, same post shape and rules, days 1 to 10, her pillars
+posts[10]: launch posts, same post shape and rules, days 1 to 10, their pillars
 ```
 
 If the request is a whole new business, unlawful, or something the engine can't make, set `status = 'declined'`,
-put the reason in `meta.reply`, refund it in Stripe (ask Abbi first), and email her.
+put the reason in `meta.reply`, refund it in Stripe (ask Abbi first), and email them.
 
 Check: `python3 -I scripts/validate_build.py --extra extra.json build.json` until OK, then run the claims check
 (section 4, step 2) and render the product at phone width.
@@ -370,5 +380,5 @@ Check: `python3 -I scripts/validate_build.py --extra extra.json build.json` unti
 update business_builder.extras set build = '<json>'::jsonb, status = 'delivered', delivered_at = now() where id = '<id>';
 ```
 
-Open `https://launchwellco.com/p/<product_token>/` and `/b/<access_token>#member` and confirm both load. Email her:
-subject "Your new product is ready", its name, the quick start link, and a button to her build page.
+Open `https://launchwellco.com/p/<product_token>/` and `/b/<access_token>#member` and confirm both load. Email them:
+subject "Your new product is ready", its name, the quick start link, and a button to their build page.

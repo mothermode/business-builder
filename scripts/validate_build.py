@@ -327,7 +327,7 @@ def check(b):
     if isinstance(em, dict):
         for i, e in enumerate(em.get("pre") or []):
             need("{product link}" not in str(e.get("body", "")) + str(e.get("cta", "")), f"emails.pre[{i}] uses {{product link}}: before purchase, link the sales page with {{sales link}}")
-            need(not re.search(r"after (email|the (previous|last) email)", str(e.get("trigger", "")), re.I), f"emails.pre[{i}].trigger must count from one event (e.g. '2 days after she signs up'), not from another email")
+            need(not re.search(r"after (email|the (previous|last) email)", str(e.get("trigger", "")), re.I), f"emails.pre[{i}].trigger must count from one event (e.g. '2 days after they sign up'), not from another email")
         for i, e in enumerate(em.get("post") or []):
             need(not re.search(r"after (email|the (previous|last) email)", str(e.get("trigger", "")), re.I), f"emails.post[{i}].trigger must count from one event (e.g. '5 days after purchase'), not from another email")
     for i, x in enumerate(b.get("setup") or []):

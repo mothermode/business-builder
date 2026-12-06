@@ -80,7 +80,7 @@
 <section class="white" style="padding:72px 0">
   <div class="wrap center">
     <p class="eyebrow">The kind of businesses Launchwell builds</p>
-    <h2 style="font-size:clamp(28px,3.6vw,40px)">One idea you already have, turned into a product people buy</h2>
+    <h2 style="font-size:clamp(28px,3.6vw,40px)">Businesses built from what people already know</h2>
     <div class="ideas">
       <span class="pill"><em>Planner</em> New baby routine planner</span>
       <span class="pill"><em>Calculator</em> Wedding budget calculator</span>
@@ -142,12 +142,12 @@
           <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#e9edf7" stroke-width="5"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#1f3a8a" stroke-width="5" stroke-dasharray="88 12" stroke-linecap="round"/></svg>
           <div class="val"><div><b style="font-size:26px">88</b><small>Fit</small></div></div>
         </div>
-        <div><h3 style="margin:0 0 4px">The Calm Puppy Co.</h3><p class="fine" style="margin:0">Interactive first-week planner for new puppy owners</p></div>
+        <div><h3 style="margin:0 0 4px">Term, Sorted</h3><p class="fine" style="margin:0">Interactive term planner for primary school teachers</p></div>
       </div>
       <div class="row"><span>Skills match</span><b>Strong</b></div>
       <div class="row"><span>Fits your weekly time</span><b>Yes</b></div>
       <div class="row"><span>Camera</span><b>Fully faceless</b></div>
-      <div class="row"><span>Recommended price</span><b>A$27</b></div>
+      <div class="row"><span>Recommended price</span><b>A$24</b></div>
     </div>
   </div>
 </section>
@@ -156,7 +156,7 @@
   <div class="wrap">
     <p class="eyebrow">What's included in the build</p>
     <h2>Everything you need to launch</h2>
-    <p class="lead">Every recommendation comes with the reasoning behind it: why this business, why this product, why this price.</p>
+    <p class="lead">Every recommendation comes with the reasoning behind it: why this business, why this product, why this price. <a href="/sample" style="color:inherit;font-weight:600">See a full sample build</a>, made for a made-up business.</p>
     <ul class="included">
       <li><div class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><strong>Business blueprint</strong><span>Market research with real competitors and prices, your ideal buyer, offer, pricing and first month.</span></li>
       <li><div class="icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="12" cy="16" r="3"/></svg></div><strong>Brand kit</strong><span>Name options, colours, fonts and the voice your business speaks in.</span></li>
@@ -165,7 +165,7 @@
       <li><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div><strong>Setup steps</strong><span>Stan, Payhip or Etsy, step by step, including getting paid.</span></li>
       <li><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><strong>14-day launch plan</strong><span>What to do each day, in the order that matters.</span></li>
       <li><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><strong>30-day content plan</strong><span>Text on screen, captions and 5 niche hashtags for every post.</span></li>
-      <li><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><strong>Welcome emails</strong><span>Three emails for your first buyers.</span></li>
+      <li><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><strong>Emails and a free tool</strong><span>A free taster tool to grow your list, plus emails for before and after someone buys.</span></li>
     </ul>
   </div>
 </section>
@@ -227,7 +227,9 @@
         <li>Brand files: logos, profile picture and a brand guide</li>
         <li>Three free changes in your first 30 days</li>
       </ul>
+      <p class="fine" style="margin:0 0 18px">Optional: add your own business website for A$49.</p>
       <a class="btn btn-xl" href="/reveal" style="width:100%">Start with your free reveal <span class="arr">&rarr;</span></a>
+      <p style="margin:14px 0 0;text-align:center"><a href="/sample" style="color:inherit;font-weight:600">See a full sample build &rarr;</a></p>
       <p class="fine" style="margin:14px 0 0"><strong>Builds open soon.</strong> Your free reveal puts you on the first-access list.</p>
       <p class="fine" style="margin:18px 0 0">Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply. This is stated again before checkout.</p>
     </div>
@@ -267,5 +269,13 @@
     <p>Launchwell provides business education and tools. It makes no promise of income or results. Examples and recommendations are for guidance and depend on your own market, effort and circumstances.</p>
   </div>
 </footer>
+<script>
+// Remember where this visitor came from (?src= or utm_source, else the referring site) for their free reveal.
+try {
+  const q = new URLSearchParams(location.search), given = (q.get("src") || q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+  const ref = document.referrer && !document.referrer.includes("launchwellco.com") ? new URL(document.referrer).hostname.replace(/^www\./, "").slice(0, 60) : "";
+  if (given || (ref && !sessionStorage.getItem("lw_src"))) sessionStorage.setItem("lw_src", given || ref);
+} catch (_) {}
+</script>
 </body>
 </html>

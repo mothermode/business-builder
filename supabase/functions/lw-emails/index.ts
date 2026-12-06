@@ -6,8 +6,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { email } from "./emails.ts";
 
 const SITE = "https://launchwellco.com";
-// Waitlist mode: until the LW_BUILDS_OPEN secret is "1", only the reveal email (step 0) goes out, without a buy button.
-// Later steps wait and send once builds open.
+// Waitlist mode: until the LW_BUILDS_OPEN secret is "1", every email goes out without a buy button
+// (the later ones point to a full sample build at /sample and keep the first-access promise).
 const BUILDS_OPEN = Deno.env.get("LW_BUILDS_OPEN") === "1";
 const FROM = "Launchwell <hello@launchwellco.com>";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -29,7 +29,6 @@ async function sendDue() {
   if (error) throw error;
   let sent = 0;
   for (const lead of data || []) {
-    if (!BUILDS_OPEN && lead.step > 0) continue;
     const kind = `followup${lead.step}`;
     const { data: fresh } = await db.rpc("bb_email_sent", { p_lead: lead.id, p_kind: kind });
     if (!fresh) continue;
