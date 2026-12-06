@@ -11,6 +11,10 @@ POST /api/delivery?t=<token>&f=change   a change request {part, note}
 POST /api/delivery?t=<token>&f=preview&part=product|free   the product rendered with unsaved edits (not stored)
 POST /api/delivery?t=<token>&f=save     save edits (reshaped onto the build by lib/editor.py; the last ten versions are kept)
 POST /api/delivery?t=<token>&f=undo     back to the version before the last save
+/s/<product_token>/   her website (the A$49 add-on): a one-page sales site made from the build, buy button to her own checkout
+/b/<token>/site-preview   the same site for her to see first, whether or not she has bought it (not public)
+/b/<token>/site-download  her website as a zip to host anywhere with her own domain (website owners only)
+POST /api/delivery?t=<token>&f=site     {buy_url} her checkout link for the website's buy buttons
 
 The build JSON is written to the order by the build task; this endpoint only reads it.
 """
@@ -27,7 +31,8 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from engine.interactive import build_interactive, LOOKS, LOOK_BY_ID, palette  # noqa: E402
-from lib.stripe_util import rpc  # noqa: E402
+from lib.stripe_util import base_url, rpc  # noqa: E402
+from engine.site import build_site, URL as SITE_URL  # noqa: E402
 from lib.build_page import render  # noqa: E402
 from engine.pdf import pdf_html  # noqa: E402
 from lib import editor  # noqa: E402
@@ -70,6 +75,21 @@ def copy_block(text):
     return f'<div class="cp"><pre>{esc(text)}</pre><button class="cpb" type="button">Copy</button></div>'
 
 
+SITE_README = """Your website
+
+index.html is your whole website. Fonts, colours and styles are inside it, so it works on any host.
+
+Put it on your own domain
+1. Make a free account with a static website host (for example Netlify, Cloudflare Pages or GitHub Pages).
+2. Upload this folder. Most hosts let you drag and drop it.
+3. Buy your domain from any domain provider, if you haven't already. It's yours, and you pay the provider directly.
+4. In your host, find the option to add a custom domain, then follow its steps to connect the domain you bought.
+
+Changed something in your build? Download the website again from your build page and upload the new index.html.
+Your buy buttons go to the checkout link you added on your build page. Payments go straight to your own account.
+"""
+
+
 def page(token, b):
     return render(token, b)
 
@@ -94,15 +114,36 @@ class handler(BaseHTTPRequestHandler):
             out = {"ok": False, "error": "That didn't save. Try again in a minute."}
         self.send(200, json.dumps(out).encode(), "application/json", {"Cache-Control": "no-store"})
 
+    def save_site(self, token, body):
+        b = rpc("bb_delivery", {"p_token": token})
+        if not b:
+            return self.send(404, b'{"ok":false}', "application/json")
+        url = str(body.get("buy_url") or "").strip()
+        if url and ":" not in url.split("/")[0]:
+            url = "https://" + url
+        if url and not SITE_URL.match(url):
+            return self.send(400, json.dumps({"ok": False, "error": "Paste the full link to your checkout, starting with https://"}).encode(), "application/json")
+        nb = {k: v for k, v in b.items() if k != "_meta"}
+        nb["site"] = {**(nb.get("site") or {}), "buy_url": url}
+        out = rpc("bb_save_build", {"p_token": token, "p_build": nb})
+        ok = bool(out and out.get("ok"))
+        self.send(200, json.dumps({"ok": ok, "buy_url": url} if ok else {"ok": False, "error": "That didn't save. Try again in a minute."}).encode(),
+                  "application/json", {"Cache-Control": "no-store"})
+
     def send(self, code, data, ctype, extra=None):
+        extra = dict(extra or {})
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Cache-Control", "private, max-age=60")
-        self.send_header("X-Robots-Tag", "noindex")
-        for k, v in (extra or {}).items():
+        if "Cache-Control" not in extra:
+            self.send_header("Cache-Control", "private, max-age=60")
+        self.send_header("X-Robots-Tag", extra.pop("X-Robots-Tag", "noindex"))
+        for k, v in extra.items():
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
+
+    def free_url(self, ptok):
+        return base_url(self.headers.get("Host")) + f"/p/{ptok}/free/"
 
     def serve_product(self, b, f):
         files = build_interactive(product_doc(b))
@@ -120,6 +161,12 @@ class handler(BaseHTTPRequestHandler):
             if ptok:
                 if not TOKEN.match(ptok):
                     return self.send(404, b"Not found", "text/plain")
+                if f == "site":
+                    b = rpc("bb_site", {"p_token": ptok})
+                    if not b:
+                        return self.send(404, b"Not found", "text/plain")
+                    return self.send(200, build_site(b, self.free_url(ptok))["index.html"], "text/html; charset=utf-8",
+                                     {"Cache-Control": "public, max-age=60", "X-Robots-Tag": "all"})
                 b = rpc("bb_product", {"p_token": ptok})
                 if not b:
                     return self.send(404, b"Not found", "text/plain")
@@ -142,6 +189,19 @@ class handler(BaseHTTPRequestHandler):
                 except Exception:
                     versions = 0
                 return self.send(200, editor_render(token, b, versions).encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+            if f in ("site_preview", "site_download"):
+                m = b.get("_meta") or {}
+                site = build_site(b, self.free_url(m.get("product_token")), preview=(f == "site_preview"))
+                if f == "site_preview":
+                    return self.send(200, site["index.html"], "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+                if not m.get("website"):
+                    return self.send(403, "Add your website on your build page to download it.".encode(), "text/plain; charset=utf-8")
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                    z.writestr("index.html", site["index.html"])
+                    z.writestr("README.txt", SITE_README)
+                slug = re.sub(r"[^a-z0-9]+", "-", (b.get("name") or "website").lower()).strip("-")[:40] or "website"
+                return self.send(200, buf.getvalue(), "application/zip", {"Content-Disposition": f'attachment; filename="{slug}-website.zip"'})
             if f in ("print", "phone"):
                 return self.send(200, pdf_html(product_doc(b), f).encode(), "text/html; charset=utf-8")
             if f == "download":
@@ -160,7 +220,7 @@ class handler(BaseHTTPRequestHandler):
         try:
             q = parse_qs(urlparse(self.path).query)
             token, f = (q.get("t") or [""])[0].lower(), (q.get("f") or [""])[0]
-            if f not in ("change", "preview", "save", "undo") or not TOKEN.match(token):
+            if f not in ("change", "preview", "save", "undo", "site") or not TOKEN.match(token):
                 return self.send(404, b'{"ok":false}', "application/json")
             n = int(self.headers.get("Content-Length") or 0)
             if n > (8000 if f == "change" else 3_000_000):
@@ -168,6 +228,8 @@ class handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
             if f in ("preview", "save"):
                 return self.edit(token, f, body, (q.get("part") or ["product"])[0])
+            if f == "site":
+                return self.save_site(token, body)
             if f == "undo":
                 out = rpc("bb_undo_build", {"p_token": token})
                 if out and out.get("ok"):

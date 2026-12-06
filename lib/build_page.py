@@ -185,6 +185,15 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .midea{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:color-mix(in srgb,var(--a) 16%,#fff)}
 .mbuild{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#fff;border-radius:24px;padding:20px 22px}.mbuild small{opacity:.65}.mbuild b{font-family:var(--fh);font-size:40px;color:var(--p);line-height:1;margin-bottom:8px}
 .xrow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border-radius:24px;padding:18px 22px;margin-bottom:12px}.xrow b{display:block;font-size:20px}.xrow span:not(.eyebrow){opacity:.75;font-size:15px}.xrow.wait{border:2px dashed color-mix(in srgb,var(--p) 30%,transparent);background:transparent}
+.site-frame{width:100%;height:640px;border:0;display:block;background:#fff}
+.wsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.wsteps .bx{display:flex;flex-direction:column;gap:10px}
+.wsteps .n{width:34px;height:34px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:700}
+.wsteps h3{font-size:22px}.wsteps p{opacity:.8;font-size:15px}
+.wsteps input{font:inherit;border:1px solid color-mix(in srgb,var(--t) 20%,transparent);border-radius:14px;padding:12px 14px;background:var(--bg);width:100%}
+.wroute{border-top:1px solid color-mix(in srgb,var(--t) 12%,transparent);padding-top:10px;font-size:15px}.wroute b{display:block}
+.wup{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+.wup .mprice{margin:16px 0}
+@media(max-width:900px){.wsteps,.wup{grid-template-columns:1fr}.site-frame{height:520px}}
 .xform{display:grid;gap:14px;max-width:720px}.xform label{display:grid;gap:6px;font-weight:600}.xform small{font-weight:400;opacity:.6}
 .xform input:not([type]),.xform textarea{font:inherit;font-weight:400;border:1px solid color-mix(in srgb,var(--t) 20%,transparent);border-radius:14px;padding:12px 14px;background:var(--bg)}
 .xform .xagree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;opacity:.85}.xform .xagree input{margin-top:3px;width:18px;height:18px;accent-color:var(--p)}.xform .btn{justify-self:start}
@@ -324,7 +333,7 @@ $('#floaters').innerHTML = `<div class="chip-f cf1">Your product<b>${esc(P.title
 // sections
 const SEC = [
  ['plan', 'Your plan', planHtml], ['product', 'Your product', productHtml], ['brand', 'Brand kit', brandHtml],
- ['sales', 'Sales page', salesHtml], ['emails', 'Emails', emailsHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml], ['member', 'Membership', memberHtml]];
+ ['sales', 'Sales page', salesHtml], ['emails', 'Emails', emailsHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml], ['website', 'Website', websiteHtml], ['member', 'Membership', memberHtml]];
 $('#tabs').innerHTML = SEC.map(([id, t]) => `<button data-t="${id}">${t}</button>`).join('');
 $('#main').innerHTML = SEC.map(([id, t, f]) => `<section class="panel" id="p-${id}">${f()}</section>`).join('');
 function show(id, scroll) { if (!SEC.some((s) => s[0] === id)) id = 'plan'; $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === id)); $$('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + id));
@@ -498,6 +507,41 @@ $$('.cd[data-cp]').forEach((b) => b.onclick = () => { const i = +b.dataset.cp; o
 $$('#p-posts .filt button').forEach((b) => b.onclick = () => { $$('#p-posts .filt button').forEach((x) => x.classList.toggle('on', x === b)); const [k, v] = (b.dataset.fl || ':').split(/:(.*)/s);
   $$('#p-posts .cd').forEach((c) => c.classList.toggle('hide', !!b.dataset.fl && (k === 'f' ? c.dataset.f !== v : k === 'o' ? c.dataset.o !== v : c.dataset.p !== v))); $$('#p-posts .cal .wkf').forEach((w) => w.style.display = b.dataset.fl ? 'none' : ''); });
 paintSteps(); paintDays(); paintPosts();
+// Website (A$49 add-on): a one-page sales site made from this build
+function siteLink() { return location.origin + '/s/' + M.product_token + '/'; }
+function websiteHtml() {
+  const frame = `<div class="browser rv"><div class="bbar"><i></i><i></i><i></i><span>${esc(M.website ? siteLink().replace(/^https?:\/\//, '') : 'your-website')}</span></div><iframe class="site-frame" data-src="/b/${T}/site-preview" title="Your website"></iframe></div>`;
+  if (!M.website) return `<div class="sh"><div><span class="eyebrow">Add-on</span><h2>Your own business website</h2></div><p>This is yours, made from your build. Have a look.</p></div>
+   <div class="wup"><div>${frame}</div><div class="bx rv xform"><h3>A home base to share</h3>
+    <p>A one-page sales site in your branding with your sales copy, your product's screens, your free tool and a buy button that goes to your own checkout. Every save in your editor updates it too.</p>
+    <ul class="ticks"><li>Live on a free link straight away</li><li>Use your own domain if you want one (bought separately, step-by-step guide included)</li><li>Payments go straight to your own Stripe, PayPal or Etsy account</li><li>Download it and host it anywhere</li></ul>
+    <div class="mprice"><b>A$49</b><span>one-off</span></div>
+    <label class="xagree"><input type="checkbox" id="wAgree"> Your website is made from your build, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.</label>
+    <button class="btn" id="wGo">Add my website for A$49</button></div></div>`;
+  return `<div class="sh"><div><span class="eyebrow">Your website</span><h2>Your website is live</h2></div><p>Every save in your editor updates it too.</p></div>
+   ${frame}
+   <div class="wsteps">
+    <div class="bx rv"><span class="n">1</span><h3>Add your checkout link</h3><p>Paste the link to your product's checkout in Stan, Payhip or Etsy, or a Stripe payment link. Your buy buttons go there, and payments go straight to your own account. Launchwell never handles your money.</p>
+     <input id="wBuy" type="url" inputmode="url" placeholder="https://" value="${esc((B.site || {}).buy_url || '')}"><button class="btn" id="wSave">Save link</button></div>
+    <div class="bx rv"><span class="n">2</span><h3>Share your free link</h3><p>It works now, no domain needed. Put it in your bio, your emails and your posts.</p>
+     <div class="qsrow"><code>${esc(siteLink())}</code></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-copy="${esc(siteLink())}">Copy</button><a class="btn gh" href="${esc(siteLink())}" target="_blank" rel="noopener">Open ↗</a></div></div>
+    <div class="bx rv"><span class="n">3</span><h3>Your own domain (optional)</h3><p>Buy it from any domain provider. It's yours, and you pay the provider directly, usually around A$15 to A$30 a year for a .com.</p>
+     <div class="wroute"><b>Quickest</b>In your domain provider, find the option to forward your domain, and forward it to your free link.</div>
+     <div class="wroute"><b>Fully yours</b>Download your website, upload it to a free static host (like Netlify or Cloudflare Pages), then connect your domain there. The guide is in the download.</div>
+     <a class="btn gh" href="/b/${T}/site-download">Download my website</a></div>
+   </div>`;
+}
+function bindWebsite() {
+  const P = $('#p-website'); if (!P) return;
+  if ($('#wGo')) $('#wGo').onclick = async (e) => { if (!$('#wAgree').checked) return toast('Tick the box first'); e.target.disabled = true;
+    const r = await mPost('website', { agree: true }); if (r.url) location.href = r.url; else { e.target.disabled = false; toast(r.error || 'That didn\'t work. Try again.'); } };
+  if ($('#wSave')) $('#wSave').onclick = async (e) => { e.target.disabled = true;
+    const r = await fetch(`/api/delivery?t=${T}&f=site`, { method: 'POST', body: JSON.stringify({ buy_url: $('#wBuy').value.trim() }) }).then((x) => x.json()).catch(() => ({}));
+    e.target.disabled = false; if (!r.ok) return toast(r.error || 'That didn\'t save. Try again.');
+    B.site = { ...(B.site || {}), buy_url: r.buy_url }; $('#wBuy').value = r.buy_url; const f = $('.site-frame', P); if (f) f.src = f.dataset.src + '?v=' + Date.now(); toast(r.buy_url ? 'Saved. Your buy buttons are live.' : 'Link removed'); };
+  $$('[data-copy]', P).forEach((b) => b.onclick = (e) => { e.stopPropagation(); copy(b.dataset.copy, 'Link copied'); });
+}
+
 // Membership and extras
 function memberHtml() {
   const perks = [['📈', 'An opportunity report', 'What\'s moving in your niche this month, with sources, and what to do about it.'],
@@ -573,8 +617,16 @@ function bindDrop() {
 }
 function repaintMember() { $('#p-member').innerHTML = memberHtml(); bindMember(); reveal(); }
 bindMember();
+bindWebsite();
 (async () => {
-  const q = new URLSearchParams(location.search), j = q.get('joined'), x = q.get('extra');
+  const q = new URLSearchParams(location.search), j = q.get('joined'), x = q.get('extra'), w = q.get('website');
+  if (w) {
+    history.replaceState(null, '', location.pathname + '#website'); show('website', false);
+    const r = await fetch(`/api/member?f=website_confirm&t=${T}&s=${encodeURIComponent(w)}`).then((r) => r.json()).catch(() => ({}));
+    if (r.paid) { location.replace(location.pathname + '?site=1#website'); return; }
+    toast('Still confirming your payment. Refresh in a minute.'); return;
+  }
+  if (q.get('site')) { history.replaceState(null, '', location.pathname + '#website'); confetti(); toast('Your website is live'); }
   if (j || x) {
     history.replaceState(null, '', location.pathname + '#member'); show('member', false);
     const r = await fetch(`/api/member?f=${j ? 'confirm' : 'extra_confirm'}&t=${T}&s=${encodeURIComponent(j || x)}`).then((r) => r.json()).catch(() => ({}));
@@ -673,7 +725,7 @@ $('#chg').onclick = () => {
   };
 };
 // load the second phone only when the product tab opens
-$$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if ((b.dataset.t === 'product' || b.dataset.t === 'emails') && !f.src && f.closest('.panel').id === 'p-' + b.dataset.t) f.src = f.dataset.src; })));
+$$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if (['product', 'emails', 'website'].includes(b.dataset.t) && !f.src && f.closest('.panel').id === 'p-' + b.dataset.t) f.src = f.dataset.src; })));
 show(location.hash.slice(1), false);
-if (['#product', '#emails'].includes(location.hash)) $$('.panel.on iframe[data-src]').forEach((f) => f.src = f.dataset.src);
+if (['#product', '#emails', '#website'].includes(location.hash)) $$('.panel.on iframe[data-src]').forEach((f) => f.src = f.dataset.src);
 </script></body></html>"""
