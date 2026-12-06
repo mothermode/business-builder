@@ -31,6 +31,14 @@ The live site runs the free reveal with paid builds closed. To open builds:
 3. Supabase secret `LW_BUILDS_OPEN=1` for the `lw-emails` function (until then only the reveal email sends, without a buy button; follow-ups 1 to 3 wait).
 4. Remove the "Builds open soon" notes on the homepage, then email the first-access list (reveal leads with consent).
 
+## Website add-on (Dec 2026)
+
+A$49, as an order bump on `/checkout` (a second Stripe line item, `metadata.website = yes`) or later from the Website tab
+on the build page (`/api/member?f=website`). `engine/site.py` makes a one-page sales site from the build (no extra
+writing), served at `/s/<product_token>/`, previewed at `/b/<token>/site-preview` and downloaded at `/b/<token>/site-download`.
+Buy buttons go to her own checkout (`build.site.buy_url`, set on the build page); until then they open her free tool.
+Domains are hers, bought and paid for separately. Needs `supabase/010_website.sql`.
+
 ## Buyer editor (Dec 2026)
 
 `/b/<token>/edit` lets a buyer change her build herself: every piece of wording in the product, free tool, sales copy, 30 days of posts

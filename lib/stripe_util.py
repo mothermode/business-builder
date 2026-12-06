@@ -6,6 +6,9 @@ import urllib.request
 
 BUILD_PRICE_CENTS = 14900  # A$149, the one-off build
 BUILD_NAME = "Launchwell: The Complete Business Launch System"
+WEBSITE_PRICE_CENTS = 4900  # A$49, the website add-on (order bump at checkout, or later from the build page)
+WEBSITE_NAME = "Your business website"
+WEBSITE_DESC = "A one-page sales site in your branding, live on a free link, with a buy button to your own checkout. Your own domain is optional and paid separately."
 NO_REFUND_LINE = "Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."
 
 SB_URL = "https://goijnhetzacyypvgsrko.supabase.co"

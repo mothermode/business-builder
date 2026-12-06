@@ -21,7 +21,7 @@ Then `update business_builder.orders set meta = meta || '{"studio_reminded":true
 ## 2. Orders ready to build
 
 ```sql
-select id, first_name, email, access_token, livemode, answers, reveal, studio, meta
+select id, first_name, email, access_token, livemode, answers, reveal, studio, meta, website
 from business_builder.build_queue
 where status = 'studio_done' order by studio_done_at limit 3;
 ```
@@ -163,7 +163,11 @@ rather than guessing a button name. Check the free plan's limits against what th
 automation steps) and say plainly if she'll need the paid plan. Include: the shop and payments, uploading
 the product and PDFs, the email tool and its automations, a full test purchase with her own card, and the bio link.
 One step must say plainly that the product is a web link anyone with the link can open, and suggest selling the PDF
-editions through the shop's own delivery if that matters to her. `costs` lists what this route costs, checked today.
+editions through the shop's own delivery if that matters to her. Include a "Connect your payments" step for her route
+(Stan and Payhip pay out through her own Stripe or PayPal account; Etsy handles payments itself), checked on the
+provider's help pages this run. If `website` is true she bought the website: add a step to paste her product's checkout
+link into the Website tab of her build page and put her website link (not the shop link) in her bio. The website itself
+is made automatically from the build, so there is nothing extra to write for it. `costs` lists what this route costs, checked today.
 
 **Emails.** Use three different placeholders and never mix them: {free link} (the free tool), {sales link} (the
 sales page, in every pre-purchase email) and {product link} (the paid product, only in post-purchase emails, never
@@ -240,6 +244,19 @@ name, one line about what's inside, a big button to `https://launchwellco.com/b/
 
 If anything fails, set `status = 'studio_done'` back so the next run retries, and note the error in
 `meta.build_error` and count tries in `meta.build_tries`. If an order has failed three times, email hello@launchwellco.com with the order id.
+
+## 5a. Website check (every run)
+
+The website (A$49) switches on as soon as Stripe sends the buyer back, so confirm it was really paid:
+
+```sql
+select id, access_token, stripe_session_id, website_session from business_builder.orders
+where website and coalesce((meta->>'website_checked')::bool, false) = false;
+```
+
+For each, `GET https://launchwellco.com/api/member?f=website_confirm&t=<access_token>&s=<website_session>`. If it returns
+`"paid": true`, set `meta = meta || '{"website_checked":true}'`. If not, set `website = false` and put the response in
+`meta.website_check`, then email hello@launchwellco.com with the order id. Test sessions (`cs_test_`) are fine to mark checked.
 
 ## 5b. Change requests (every run)
 

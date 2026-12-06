@@ -9,6 +9,8 @@ GET  ?f=check    &t=                     current membership state, refreshed fro
 POST ?f=cancel   {t}  /  ?f=resume {t}   stop or keep the renewal (members keep access to the period end)
 POST ?f=extra    {t, name, note, period} checkout for an extra product, member price if the membership is live
 GET  ?f=extra_confirm &t=&s=<session>    after checkout: record the extra for the build task (also used by the task to verify)
+POST ?f=website  {t, agree}              checkout for the A$49 website, for buyers who skipped the order bump
+GET  ?f=website_confirm &t=&s=<session>  after checkout: switch the website on (also used by the task to verify)
 """
 import json
 import re
@@ -20,7 +22,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lib.stripe_util import base_url, rpc, stripe  # noqa: E402
+from lib.stripe_util import WEBSITE_DESC, WEBSITE_NAME, WEBSITE_PRICE_CENTS, base_url, rpc, stripe  # noqa: E402
 
 TOKEN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 SESSION = re.compile(r"^cs_(test|live)_[A-Za-z0-9]{10,200}$")
@@ -181,6 +183,50 @@ def extra_confirm(t, s):
     return 200, {"paid": True, "amount": int(cs.get("amount_total") or 0), "brief": brief, "test": not cs.get("livemode")}
 
 
+def website(body, host):
+    t = str(body.get("t") or "")
+    b = rpc("bb_delivery", {"p_token": t}) if TOKEN.match(t) else None
+    if not b:
+        return 404, {"error": "Build not found."}
+    if (b.get("_meta") or {}).get("website"):
+        return 409, {"error": "Your website is already switched on."}
+    if body.get("agree") is not True:
+        return 400, {"error": "Please tick the box to confirm you understand there are no change-of-mind refunds."}
+    base = base_url(host)
+    return checkout({
+        "mode": "payment",
+        "line_items[0][quantity]": "1",
+        "line_items[0][price_data][currency]": "aud",
+        "line_items[0][price_data][unit_amount]": str(WEBSITE_PRICE_CENTS),
+        "line_items[0][price_data][product_data][name]": WEBSITE_NAME,
+        "line_items[0][price_data][product_data][description]": WEBSITE_DESC,
+        "success_url": f"{base}/b/{t}?website={{CHECKOUT_SESSION_ID}}",
+        "cancel_url": f"{base}/b/{t}#website",
+        "custom_text[submit][message]": "Your website is made from your build, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.",
+        "metadata[kind]": "website", "metadata[token]": t, "metadata[agreed_no_refunds]": "yes",
+        "payment_intent_data[metadata][kind]": "website",
+    })
+
+
+def website_confirm(t, s):
+    if not (TOKEN.match(t) and SESSION.match(s)):
+        return 400, {"error": "Missing reference."}
+    try:
+        cs = stripe("GET", f"checkout/sessions/{s}")
+    except urllib.error.HTTPError:
+        return 404, {"error": "Checkout not found."}
+    meta = cs.get("metadata") or {}
+    paid = cs.get("payment_status") == "paid" and int(cs.get("amount_total") or 0) >= WEBSITE_PRICE_CENTS
+    # Bought on its own from the build page, or as the order bump on the build checkout.
+    own = meta.get("kind") == "website" and meta.get("token") == t
+    bump = meta.get("website") == "yes" and meta.get("product") == "build"
+    if not (paid and (own or bump)):
+        return 402, {"paid": False}
+    if own:
+        rpc("bb_website_unlock", {"p_token": t, "p_session_id": s})
+    return 200, {"paid": True, "test": not cs.get("livemode")}
+
+
 class handler(BaseHTTPRequestHandler):
     def reply(self, code, out):
         data = json.dumps(out).encode()
@@ -201,6 +247,8 @@ class handler(BaseHTTPRequestHandler):
                 code, out = confirm(t, s)
             elif f == "extra_confirm":
                 code, out = extra_confirm(t, s)
+            elif f == "website_confirm":
+                code, out = website_confirm(t, s)
             else:
                 code, out = 404, {"error": "Unknown."}
         except Exception as e:
@@ -216,7 +264,8 @@ class handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}")
             host = self.headers.get("Host")
             code, out = {"join": lambda: join(body, host), "cancel": lambda: renewal(body, True),
-                         "resume": lambda: renewal(body, False), "extra": lambda: extra(body, host)}.get(f, lambda: (404, {"error": "Unknown."}))()
+                         "resume": lambda: renewal(body, False), "extra": lambda: extra(body, host),
+                         "website": lambda: website(body, host)}.get(f, lambda: (404, {"error": "Unknown."}))()
         except Exception as e:
             code, out = 500, {"error": type(e).__name__}
         self.reply(code, out)

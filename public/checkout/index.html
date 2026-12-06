@@ -17,6 +17,12 @@
 .steps-list { text-align: left; list-style: none; padding: 0; margin: 24px 0 0; counter-reset: s; }
 .steps-list li { counter-increment: s; padding: 14px 0 14px 46px; border-top: 1px solid var(--line); position: relative; }
 .steps-list li::before { content: counter(s); position: absolute; left: 0; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--cobalt-tint); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.bump { text-align: left; border: 2px dashed var(--cobalt); border-radius: 18px; padding: 16px; margin: 0 0 22px; background: var(--cobalt-tint); }
+.bump img { width: 100%; height: auto; border-radius: 12px; display: block; margin-bottom: 14px; box-shadow: 0 10px 24px -14px rgba(0,0,0,.45); }
+.bump label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: 15px; }
+.bump input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--cobalt); flex: none; }
+.bump b { display: block; font-size: 17px; margin-bottom: 4px; }
+.bump .bfine { font-size: 13px; opacity: .75; margin: 10px 0 0 34px; }
 .tag { display: inline-block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; background: var(--cobalt-tint); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
 </style>
 </head>
@@ -40,6 +46,11 @@
         <li>Brand files: logos, profile picture and a brand guide</li>
         <li>Three free changes in your first 30 days</li>
       </ul>
+      <div class="bump">
+        <img src="/assets/site-sample.jpg" alt="An example one-page business website made by Launchwell" width="720" height="456" loading="lazy">
+        <label><input type="checkbox" id="website"><span><b>Yes, add my business website for A$49</b>A one-page sales site in your branding, made from your build, with a buy button that goes to your own checkout.</span></label>
+        <p class="bfine">It goes live on a free link straight away. Want your own domain? Buy it from any domain provider and connect it with the step-by-step guide included. Domain costs are separate. Payments go straight to your own Stripe, PayPal or Etsy account. Launchwell never handles your money.</p>
+      </div>
       <label class="agree"><input type="checkbox" id="agree"><span>I understand every build is personalised to me, so there are no change-of-mind refunds. My rights under Australian Consumer Law still apply, and I agree to the <a href="/terms" target="_blank">terms</a>.</span></label>
       <button class="btn btn-xl" id="pay" style="width:100%">Pay A$149 securely <span class="arr">&rarr;</span></button>
       <p class="err" id="err" role="alert"></p>
@@ -59,12 +70,14 @@ fetch("/assets/status.json", { cache: "no-store" }).then((r) => r.json()).then((
 }).catch(() => {});
 let lead = new URLSearchParams(location.search).get("lead") || "", email = "", direction = "";
 try { lead = lead || sessionStorage.getItem("lw_lead") || ""; email = sessionStorage.getItem("lw_email") || ""; direction = sessionStorage.getItem("lw_direction") || ""; } catch (_) {}
+const payLabel = () => { $("pay").innerHTML = `Pay A$${$("website").checked ? 198 : 149} securely <span class="arr">&rarr;</span>`; };
+$("website").addEventListener("change", payLabel);
 $("pay").addEventListener("click", async () => {
   $("err").textContent = "";
   if (!$("agree").checked) { $("err").textContent = "Tick the box above to continue."; return; }
   $("pay").disabled = true;
   try {
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agree: true, lead, email, direction }) });
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agree: true, lead, email, direction, website: $("website").checked }) });
     const out = await r.json();
     if (!r.ok || !out.url) throw new Error(out.error || "Checkout could not start.");
     location.href = out.url;

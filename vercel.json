@@ -47,6 +47,22 @@
   },
   "rewrites": [
     {
+      "source": "/s/:p",
+      "destination": "/api/delivery?p=:p&f=site"
+    },
+    {
+      "source": "/s/:p/",
+      "destination": "/api/delivery?p=:p&f=site"
+    },
+    {
+      "source": "/b/:t/site-preview",
+      "destination": "/api/delivery?t=:t&f=site_preview"
+    },
+    {
+      "source": "/b/:t/site-download",
+      "destination": "/api/delivery?t=:t&f=site_download"
+    },
+    {
       "source": "/b/:t/app",
       "destination": "/api/delivery?t=:t&f=app"
     },
