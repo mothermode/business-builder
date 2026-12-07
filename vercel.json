@@ -43,6 +43,10 @@
     "api/member.py": {
       "maxDuration": 30,
       "includeFiles": "lib/**"
+    },
+    "api/status.py": {
+      "maxDuration": 15,
+      "includeFiles": "{lib/**,pipeline/config.json}"
     }
   },
   "rewrites": [

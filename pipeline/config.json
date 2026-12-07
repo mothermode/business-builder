@@ -28,6 +28,13 @@
   "web_search_usd_per_call": 0.01,
   "notes": "Pricing from OpenAI's published rates, checked 29 Nov 2026. web_search per-call fee is an estimate pending confirmation; check the OpenAI usage dashboard for the true total.",
   "preview_enabled": true,
-  "studio_enabled": false,
-  "builds_open": false
+  "studio_enabled": true,
+  "builds_open": false,
+  "founding": {
+    "opens_at": "2026-12-13T22:00:00Z",
+    "closes_at": "2026-12-20T12:59:00Z",
+    "spots": 10,
+    "open_all_at": "2026-12-31T13:00:00Z",
+    "note": "Founding round: 10 builds from Mon 14 Dec 9am AEDT to Sun 20 Dec 11:59pm AEDT or until sold. Builds open to everyone from 1 Jan 2027 12am AEDT. Coupon (A$0) orders don't use a spot."
+  }
 }

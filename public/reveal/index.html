@@ -46,7 +46,8 @@
 
 <script>
 let OPEN = true, CONSENT = false;
-fetch("/assets/status.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { OPEN = !!j.builds_open; }).catch(() => {});
+let PHASE = "before";
+fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((j) => { OPEN = !!j.builds_open; PHASE = j.phase || "before"; }).catch(() => {});
 
 const ICON = {
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -110,7 +111,7 @@ function stepHtml(q) {
   } else {
     body = `<input type="text" id="first_name" autocomplete="given-name" placeholder="First name" maxlength="60" style="margin-bottom:12px">
       <input type="email" id="email" autocomplete="email" placeholder="Email address" maxlength="200">
-      <p class="consent-note">Your reveal shows on the next screen and a copy comes to your inbox, along with first access when builds open and a few Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></p>`;
+      <p class="consent-note">Your reveal shows on the next screen and a copy comes to your inbox, along with the link when founding builds open on 14 December and a few Launchwell emails. Unsubscribe any time. <a href="/privacy" target="_blank">Privacy</a></p>`;
   }
   return `<div class="step" data-id="${q.id}"><h1 class="q-title">${esc(q.title)}</h1><p class="q-hint">${esc(q.hint)}</p>${body}</div>`;
 }
@@ -277,7 +278,7 @@ function render(r, name) {
       <p class="eyebrow">The Complete Business Launch System</p>
       <h2 style="font-size:clamp(30px,4vw,42px)">Build ${esc(d.business?.name_idea || "this business")}</h2>
       <p class="lead">In your build studio you choose your name, your look, your template style, your product and the topics it covers, from options made for you. Then everything is built and checked, ready to launch.</p>
-      ${OPEN ? `<a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$149 <span class="arr">&rarr;</span></a>` : `<div class="waitnote"><strong>Builds open soon.</strong> ${CONSENT ? "You're on the first-access list, so you'll hear the day they open, before anyone else." : `<span>Want first access and a copy of this reveal?</span> <button type="button" class="btn btn-sm" id="joinList">Email me my reveal</button>`}</div>`}
+      ${OPEN ? `<a class="btn btn-xl" href="/checkout" id="buildBtn">Build it for A$149 <span class="arr">&rarr;</span></a>` : `<div class="waitnote"><strong>${PHASE === "full" ? "The founding round is full. Builds open to everyone on 1 January." : "Founding builds open Monday 14 December at 9am (AEDT). Only 10."}</strong> ${CONSENT ? "You're on the list, so the link comes to your inbox first." : `<span>Want the link and a copy of this reveal?</span> <button type="button" class="btn btn-sm" id="joinList">Email me my reveal</button>`}</div>`}
       <p class="fine" style="margin-top:16px">Blueprint, brand kit, your first product, sales copy, setup steps, a 14-day launch plan, a 30-day content plan, a free taster tool and emails for before and after someone buys. <a href="/sample" style="color:inherit;font-weight:600">See a full sample build</a></p>
     </div>
     <p class="fine" style="margin-top:24px">Prices are as listed on each site when your reveal was made, converted to Australian dollars where needed. Launchwell makes no promise of income or results.</p>`;

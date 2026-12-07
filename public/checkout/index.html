@@ -61,11 +61,15 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-fetch("/assets/status.json", { cache: "no-store" }).then((r) => r.json()).then((j) => {
-  if (j.builds_open) return;
+fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((j) => {
+  if (j.builds_open) {
+    if (j.phase === "open") { const n = document.createElement("p"); n.className = "fine"; n.style.margin = "0 0 14px"; n.innerHTML = `<strong>Founding round: ${j.spots_left} of ${j.spots} builds left.</strong> Closes Sunday 20 December.`; const pay = $("pay"); pay.parentNode.insertBefore(n, pay); }
+    return;
+  }
+  const full = j.phase === "full";
   document.querySelector(".pay .narrow").innerHTML = `<p class="eyebrow">The Complete Business Launch System</p>
-    <h1 style="font-size:clamp(36px,5.4vw,58px)">Builds open soon</h1>
-    <p class="lead">Do your free reveal now and tick the email box. You'll get first access the day builds open, before anyone else.</p>
+    <h1 style="font-size:clamp(36px,5.4vw,58px)">${full ? "The founding round is full" : "Founding builds open Monday 14 December"}</h1>
+    <p class="lead">${full ? "Builds open to everyone on 1 January. Do your free reveal now and the link comes to your inbox first." : "Ten builds at 9am (AEDT), until Sunday 20 December or until they go. Do your free reveal now and the link comes to your inbox the moment it opens."}</p>
     <a class="btn btn-xl" href="/reveal" style="margin-top:22px">Start my free reveal <span class="arr">&rarr;</span></a>`;
 }).catch(() => {});
 let lead = new URLSearchParams(location.search).get("lead") || "", email = "", direction = "";

@@ -6,6 +6,13 @@ const p = (t: string) => `<p style="margin:0 0 14px">${t}</p>`;
 const h = (t: string) => `<h2 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:24px;line-height:1.2;margin:26px 0 8px;color:#1f3a8a">${t}</h2>`;
 const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#1f3a8a;border-radius:99px"><a href="${href}" style="display:inline-block;padding:15px 28px;color:#faf4e8;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
 
+// Founding round phase: before (opens 14 Dec), open (founding spots on sale), full (closed, waiting for 1 Jan), all (open to everyone).
+export type Phase = "before" | "open" | "full" | "all";
+const WAIT: Record<string, string> = {
+  before: "<strong>Founding builds open Monday 14 December at 9am (AEDT).</strong> There are only 10, and the link comes to your inbox the moment they open.",
+  full: "<strong>The founding round is full.</strong> Builds open to everyone on 1 January, and you'll hear first.",
+};
+
 function shell(o: { pre: string; kick: string; title: string; body: string; unsub: string }) {
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;background:#efe6d2;font-family:Helvetica,Arial,sans-serif;color:#1f3a8a">
@@ -36,17 +43,18 @@ function card(d: Dir) {
   </div>`;
 }
 
-export function email(step: number, lead: { id: string; first_name: string; reveal: any }, buildsOpen = true) {
+export function email(step: number, lead: { id: string; first_name: string; reveal: any }, phase: Phase = "before", spotsLeft = 10) {
+  const buildsOpen = phase === "open" || phase === "all";
   const r = lead.reveal || {};
   const dirs: Dir[] = Array.isArray(r.directions) && r.directions.length ? r.directions.slice(0, 3) : [r];
   const top = dirs[0] || {};
   const name = (lead.first_name || "").trim();
   const open = (t: string) => (name ? `${esc(name)}, ${t}` : t.charAt(0).toUpperCase() + t.slice(1));
   const buy = `${SITE}/checkout?lead=${lead.id}`;
-  // Waitlist mode: no buy buttons yet. Every later email shows a full sample build instead, and keeps the first-access promise.
   const SAMPLE = `${SITE}/sample`;
-  const cta = buildsOpen ? btn(buy, "Build it for A$149")
-    : btn(SAMPLE, "See a full sample build") + p("<strong>Builds open soon.</strong> You're on the first-access list, so you'll hear the day they open, before anyone else.");
+  const founding = phase === "open" ? p(`<strong>Founding round: ${spotsLeft} of 10 builds left.</strong> Closes Sunday 20 December, or sooner if they go.`) : "";
+  const cta = buildsOpen ? founding + btn(buy, phase === "open" ? "Claim a founding build for A$149" : "Build it for A$149")
+    : btn(SAMPLE, "See a full sample build") + p(WAIT[phase] || WAIT.before);
   const unsub = `${FN}?u=${lead.id}`;
   const biz = top.business?.name_idea || "your business";
   const product = top.first_product?.title || "your first product";
@@ -62,8 +70,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
         r.summary ? p(open(esc(r.summary).replace(/^Your/, "your"))) : p(open("here is your reveal.")),
         dirs.map(card).join(""),
         p("Pick the one that feels most like you. In your build studio you choose your name, your look, your product and the topics it covers, from options made for your answers. Then the whole business is built and checked, ready to launch."),
-        buildsOpen ? btn(buy, "Build it for A$149")
-          : btn(SAMPLE, "See a full sample build") + p("<strong>Builds open soon.</strong> You're on the first-access list, so you'll get an email the day they open, before anyone else. Keep this email: your reveal is all here when you're ready."),
+        buildsOpen ? cta : btn(SAMPLE, "See a full sample build") + p((WAIT[phase] || WAIT.before) + " Keep this email: your reveal is all here when you're ready."),
       ].join(""),
     };
   } else if (step === 1) {
@@ -119,3 +126,62 @@ export function email(step: number, lead: { id: string; first_name: string; reve
   return { subject: m.subject, html, text, unsub };
 }
 
+// Founding round announcement emails, sent once to everyone on the reveal list.
+// kind: "f_soon" (Fri 11 Dec), "f_open" (Mon 14 Dec 9am), "f_last" (Sat 19 Dec).
+export function foundingEmail(kind: string, lead: { id: string; first_name: string; reveal: any }, spotsLeft = 10) {
+  const name = (lead.first_name || "").trim();
+  const hi = name ? `${esc(name)}, ` : "";
+  const r = lead.reveal || {};
+  const dirs: Dir[] = Array.isArray(r.directions) && r.directions.length ? r.directions : [r];
+  const biz = dirs[0]?.business?.name_idea || "";
+  const buy = `${SITE}/checkout?lead=${lead.id}`;
+  const unsub = `${FN}?u=${lead.id}`;
+  let m: { subject: string; pre: string; kick: string; title: string; body: string };
+  if (kind === "f_soon") {
+    m = {
+      subject: "10 founding builds, opening Monday",
+      pre: "Monday 14 December, 9am. Ten builds, then the doors close until January.",
+      kick: "Founding round",
+      title: "Ten builds. <em>Monday, 9am.</em>",
+      body: [
+        p(`${hi}you did your free reveal, so you're hearing this first.`),
+        p("On Monday 14 December at 9am (AEDT), Launchwell opens 10 founding builds. Once those 10 go, or Sunday 20 December arrives, builds close again until 1 January."),
+        p(biz ? `If ${esc(biz)} is the direction you keep coming back to, this is the chance to have it built before Christmas: the digital product, the brand, the sales page, the emails and 30 days of posts.` : "This is the chance to have your business built before Christmas: the digital product, the brand, the sales page, the emails and 30 days of posts."),
+        h("Why only 10"),
+        p("The founding builds are the first real ones. Each gets checked closely before it goes out, and that takes time. Ten is what can be done properly before the holidays."),
+        p("A$149, once. The link comes to this inbox at 9am Monday."),
+        btn(`${SITE}/sample`, "See a full sample build"),
+      ].join(""),
+    };
+  } else if (kind === "f_open") {
+    m = {
+      subject: "Founding builds are open",
+      pre: "10 builds, until Sunday 20 December or until they go.",
+      kick: "Open now",
+      title: "Founding builds are <em>open</em>.",
+      body: [
+        p(`${hi}the founding round is open. There are 10 builds, and this link keeps your reveal answers so your build starts from them.`),
+        btn(buy, "Claim a founding build for A$149"),
+        p("Here's how it goes. You pay, then pick your direction, name, look and digital product in the build studio. Your build is checked and delivered, usually within 48 hours."),
+        p("Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."),
+        p("Closes Sunday 20 December at 11:59pm (AEDT), or sooner if the 10 go."),
+      ].join(""),
+    };
+  } else {
+    m = {
+      subject: spotsLeft > 0 ? `${spotsLeft} founding ${spotsLeft === 1 ? "build" : "builds"} left` : "Founding round closes tomorrow",
+      pre: "The founding round closes Sunday night. Then it's January.",
+      kick: "Last call",
+      title: "Closes <em>Sunday night</em>.",
+      body: [
+        p(`${hi}the founding round closes Sunday 20 December at 11:59pm (AEDT). After that, builds don't open again until 1 January.`),
+        spotsLeft > 0 ? p(`<strong>${spotsLeft} of 10 left.</strong>`) : "",
+        p(biz ? `If ${esc(biz)} has been sitting in the back of your mind since your reveal, this is the last chance to have it built this year.` : "If your business idea has been sitting in the back of your mind since your reveal, this is the last chance to have it built this year."),
+        btn(buy, "Claim a founding build for A$149"),
+      ].join(""),
+    };
+  }
+  const html = shell({ pre: m.pre, kick: m.kick, title: m.title, body: m.body, unsub });
+  const text = `${m.body.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()}\n\n${kind === "f_soon" ? `See a full sample build: ${SITE}/sample` : `Claim a founding build: ${buy}`}\n\nUnsubscribe: ${unsub}`;
+  return { subject: m.subject, html, text, unsub };
+}
