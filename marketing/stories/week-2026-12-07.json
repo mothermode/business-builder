@@ -1,0 +1,863 @@
+{
+ "2026-12-07": {
+  "slug": "lw-story-1207",
+  "frames": [
+   {
+    "script": "Stop scrolling if",
+    "hook": [
+     "You have a business",
+     "idea sitting in",
+     "your Notes app"
+    ],
+    "body": "Most digital product businesses start as four or five dot points that nobody else has seen. The hard part is turning them into something people can buy."
+   },
+   {
+    "type": "list",
+    "script": "Sound familiar?",
+    "hook": [
+     "What's usually",
+     "in that note"
+    ],
+    "items": [
+     "A rough name for it",
+     "Who it might be for",
+     "Three features you'd want",
+     "A question mark next to the price"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "The note never",
+     "becomes a product"
+    ],
+    "body": "Without a clear product, a brand and a way to sell it, the business idea stays a note. Months later it's still there, under the shopping list."
+   },
+   {
+    "script": "What it needs",
+    "hook": [
+     "One clear digital",
+     "product to start"
+    ],
+    "body": "Not five ideas and not a 40 page ebook. One digital product, for one group of people, that solves one problem well."
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "Four dot points",
+     "became this"
+    ],
+    "body": "Sample build: The Market Stall Money Tracker, in its own brand.",
+    "images": [
+     "market_notes",
+     "market_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "How it works",
+    "hook": [
+     "Start with",
+     "the free reveal"
+    ],
+    "body": "Answer a few questions about your skills, your time and what you enjoy. You get three business directions that suit you, emailed to you."
+   },
+   {
+    "script": "What's in it",
+    "hook": [
+     "Three directions,",
+     "side by side"
+    ],
+    "body": "Each one comes with a fit score, a first digital product idea and a starting price, so you can compare them properly."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "How long has your",
+     "business idea been",
+     "in your Notes app?"
+    ],
+    "poll": [
+     "A few weeks",
+     "Over a year"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "What if I don't",
+     "have a business idea?"
+    ],
+    "body": "That's what the reveal is for. It starts with what you already know how to do and finds the digital products hiding in it."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "The reveal",
+     "is free"
+    ],
+    "body": "Three business directions that suit your skills, sent to your inbox.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-08": {
+  "slug": "lw-story-1208",
+  "frames": [
+   {
+    "script": "Unpopular opinion",
+    "hook": [
+     "Your first digital",
+     "product shouldn't",
+     "be an ebook"
+    ],
+    "body": "An ebook is the default first digital product, and it's also the easiest one to ignore. A PDF looks the same as a thousand free downloads."
+   },
+   {
+    "type": "list",
+    "script": "What sells better",
+    "hook": [
+     "Digital products",
+     "people use"
+    ],
+    "items": [
+     "A calculator that does the maths",
+     "A planner that saves as they go",
+     "A tracker they open every week",
+     "A tool that answers one question"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "A flat PDF is",
+     "hard to charge for"
+    ],
+    "body": "People expect to read a PDF once. A digital product they use again and again feels worth paying for, and it's easier to price."
+   },
+   {
+    "script": "What it needs",
+    "hook": [
+     "Something they",
+     "open on their phone"
+    ],
+    "body": "An interactive digital product that works on a phone, in its own brand, so it looks like a real business from day one."
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "A Notes app list",
+     "became this"
+    ],
+    "body": "Sample build: The Sourdough Timeline.",
+    "images": [
+     "baker_notes",
+     "baker_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "How it works",
+    "hook": [
+     "A Launchwell build",
+     "is personalised"
+    ],
+    "body": "It's built around your business idea: the digital product, the brand, the sales copy and 30 days of posts to launch it."
+   },
+   {
+    "script": "And you can",
+    "hook": [
+     "Change any of it",
+     "yourself"
+    ],
+    "body": "Every build comes with an editor and instructions, so you can adjust the wording, the colours and the details whenever you like."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Have you ever",
+     "bought an ebook",
+     "and not opened it?"
+    ],
+    "poll": [
+     "Guilty",
+     "Never"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Do I need to know",
+     "how to code?"
+    ],
+    "body": "No. Your digital product is ready to use from a link, and you can download it and host it yourself if you'd rather."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Find your first",
+     "digital product"
+    ],
+    "body": "The free reveal gives you three business directions, each with a first digital product idea.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-09": {
+  "slug": "lw-story-1209",
+  "frames": [
+   {
+    "script": "Stop doing this",
+    "hook": [
+     "Stop buying the",
+     "same digital product",
+     "everyone resells"
+    ],
+    "body": "Resell rights bundles promise a business in a box. The catch is that thousands of other people bought the exact same box."
+   },
+   {
+    "type": "list",
+    "script": "Sound familiar?",
+    "hook": [
+     "What those",
+     "bundles usually are"
+    ],
+    "items": [
+     "The same planner in new colours",
+     "A generic ebook about mindset",
+     "Templates with someone else's name",
+     "A course on reselling the course"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "Nobody can tell",
+     "yours apart"
+    ],
+    "body": "When the same digital product is everywhere, the only thing left to compete on is price, and that goes down fast."
+   },
+   {
+    "script": "Do this instead",
+    "hook": [
+     "Start with what",
+     "you already know"
+    ],
+    "body": "A digital product built from your own skills is one nobody else has, for people you already understand."
+   },
+   {
+    "type": "proof",
+    "script": "For example",
+    "hook": [
+     "A teacher's",
+     "Notes app list"
+    ],
+    "body": "Sample build: The Term Planner for Teachers.",
+    "images": [
+     "teacher_notes",
+     "teacher_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "How it works",
+    "hook": [
+     "The reveal finds",
+     "your directions"
+    ],
+    "body": "It asks about your skills, your time and what you enjoy, then emails you three business directions that suit you."
+   },
+   {
+    "script": "Then",
+    "hook": [
+     "One build,",
+     "made for your idea"
+    ],
+    "body": "When builds open, a Launchwell build gives you the digital product in your own brand, the sales copy, a 14 day launch plan and 30 days of posts."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Have you looked at",
+     "resell rights",
+     "bundles before?"
+    ],
+    "poll": [
+     "I have",
+     "Never"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Who owns",
+     "the digital product?"
+    ],
+    "body": "You do. It's your business and your digital product, and you can download it and take it anywhere."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Find a digital",
+     "product that's yours"
+    ],
+    "body": "The reveal is free and lands in your inbox.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-10": {
+  "slug": "lw-story-1210",
+  "frames": [
+   {
+    "script": "POV",
+    "hook": [
+     "You find out which",
+     "of your skills is",
+     "a digital product"
+    ],
+    "body": "Most people already know something other people would pay to have made easier. They just haven't looked at it that way."
+   },
+   {
+    "type": "list",
+    "script": "Skills people overlook",
+    "hook": [
+     "Things you might",
+     "already know"
+    ],
+    "items": [
+     "Planning a wedding on a budget",
+     "Keeping houseplants alive",
+     "Getting dinner sorted every night",
+     "Saving for a first home"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "It feels too",
+     "ordinary to sell"
+    ],
+    "body": "When you know something well, it feels obvious. To someone who is stuck on it, it's exactly what they've been searching for."
+   },
+   {
+    "script": "What it needs",
+    "hook": [
+     "A digital product",
+     "that does the work"
+    ],
+    "body": "Turn what you know into a tool: a planner, a calculator or a tracker that saves people the thinking you've already done."
+   },
+   {
+    "type": "proof",
+    "script": "For example",
+    "hook": [
+     "Saving for a",
+     "first home"
+    ],
+    "body": "Sample build: The First Home Deposit Planner.",
+    "images": [
+     "firsthome_notes",
+     "firsthome_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "How it works",
+    "hook": [
+     "The free reveal",
+     "starts with you"
+    ],
+    "body": "Your skills, your time and what you enjoy go in. Three business directions that suit you come out, emailed to you."
+   },
+   {
+    "script": "What's in it",
+    "hook": [
+     "A first digital",
+     "product idea"
+    ],
+    "body": "Each direction includes a fit score, a first digital product idea and a starting price, so you know where to begin."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Do people ask you",
+     "for help with",
+     "one thing a lot?"
+    ],
+    "poll": [
+     "All the time",
+     "Not really"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "What if my skill",
+     "is really niche?"
+    ],
+    "body": "Niche is good. A digital product for one specific group of people is easier to explain and easier to sell than one for everyone."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Find the digital",
+     "product in your skills"
+    ],
+    "body": "Free, and sent to your inbox.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-11": {
+  "slug": "lw-story-1211",
+  "frames": [
+   {
+    "script": "Real talk",
+    "hook": [
+     "A business course",
+     "won't tell you",
+     "what to sell"
+    ],
+    "body": "Most courses teach marketing, funnels and mindset. Very few help you work out which digital product fits you in the first place."
+   },
+   {
+    "type": "list",
+    "script": "Things that can wait",
+    "hook": [
+     "Not needed",
+     "on day one"
+    ],
+    "items": [
+     "A logo you paid a fortune for",
+     "A 12 module course",
+     "A full website",
+     "A perfect Instagram grid"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "Starting with",
+     "everything but the",
+     "digital product"
+    ],
+    "body": "It's easy to spend months on the outside of a business before there's anything to actually sell."
+   },
+   {
+    "script": "Do this instead",
+    "hook": [
+     "Start with",
+     "what you'll sell"
+    ],
+    "body": "One digital product, a brand that fits it, and a plan for the first 30 days. Everything else can come later."
+   },
+   {
+    "type": "proof",
+    "script": "For example",
+    "hook": [
+     "A dinner idea",
+     "became this"
+    ],
+    "body": "Sample build: The Dinner Decider.",
+    "images": [
+     "dinner_notes",
+     "dinner_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "How it works",
+    "hook": [
+     "Free reveal first"
+    ],
+    "body": "Three business directions that suit your skills and time, each with a first digital product idea and a price, emailed to you."
+   },
+   {
+    "script": "Then, when builds open",
+    "hook": [
+     "A full build",
+     "is A$149"
+    ],
+    "body": "One-off. The digital product in your own brand, the sales copy, a 14 day launch plan and 30 days of posts."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Have you bought a",
+     "business course",
+     "and not finished it?"
+    ],
+    "poll": [
+     "Yes, more than one",
+     "No"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Do I need a",
+     "website first?"
+    ],
+    "body": "No. The digital product works from a link. If you want a one page website, it's an A$49 add-on to a build."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Work out what",
+     "to sell first"
+    ],
+    "body": "The reveal is free and takes a few minutes.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-12": {
+  "slug": "lw-story-1212",
+  "frames": [
+   {
+    "script": "Stop scrolling if",
+    "hook": [
+     "You've said",
+     "I should sell that",
+     "about something"
+    ],
+    "body": "A spreadsheet you made for yourself, a system friends keep asking about, a guide you've explained a hundred times. That's usually a digital product."
+   },
+   {
+    "type": "list",
+    "script": "Sound familiar?",
+    "hook": [
+     "Things people",
+     "say they should sell"
+    ],
+    "items": [
+     "The budget spreadsheet",
+     "The wedding checklist",
+     "The plant care routine",
+     "The meal plan system"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "It only works",
+     "for you right now"
+    ],
+    "body": "It lives in your head or in a file only you understand. To sell it, it needs to work for someone who has never met you."
+   },
+   {
+    "script": "What it needs",
+    "hook": [
+     "A brand and",
+     "a proper product"
+    ],
+    "body": "A clear name, a look that fits it, and a digital product that guides people through it step by step."
+   },
+   {
+    "type": "proof",
+    "script": "For example",
+    "hook": [
+     "A wedding budget",
+     "became this"
+    ],
+    "body": "Sample build: The Wedding Budget Planner.",
+    "images": [
+     "wedding_notes",
+     "wedding_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "How it works",
+    "hook": [
+     "The reveal tells",
+     "you what fits"
+    ],
+    "body": "Three business directions based on your skills and time, each with a first digital product idea and a starting price."
+   },
+   {
+    "script": "Then, when builds open",
+    "hook": [
+     "It gets built",
+     "in your brand"
+    ],
+    "body": "The digital product, the sales copy and 30 days of posts, usually within 48 hours of finishing your build studio."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Has someone asked",
+     "for a copy of",
+     "something you made?"
+    ],
+    "poll": [
+     "Yes!",
+     "Not yet"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "How do I",
+     "get paid?"
+    ],
+    "body": "You connect your own payments, like Stripe, so the money from every sale goes straight to you."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Sell the thing",
+     "you already made"
+    ],
+    "body": "Start with the free reveal.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-13": {
+  "slug": "lw-story-1213",
+  "frames": [
+   {
+    "script": "Here's how",
+    "hook": [
+     "How I'd start a",
+     "digital product",
+     "business in 2027"
+    ],
+    "body": "Without writing a PDF from scratch and without a big course. Six steps, in this order."
+   },
+   {
+    "type": "list",
+    "script": "Steps 1 to 4",
+    "hook": [
+     "The first four"
+    ],
+    "items": [
+     "List what you know how to do",
+     "Find what people already buy",
+     "Pick one digital product",
+     "Brand it like a real business"
+    ]
+   },
+   {
+    "type": "list",
+    "script": "Steps 5 and 6",
+    "hook": [
+     "Then these two"
+    ],
+    "items": [
+     "Plan 30 days of posts first",
+     "Launch with a 14 day plan"
+    ]
+   },
+   {
+    "script": "The shortcut",
+    "hook": [
+     "Steps 1 and 2",
+     "are free"
+    ],
+    "body": "The Launchwell reveal does the first two steps with you and emails you three business directions to compare."
+   },
+   {
+    "type": "proof",
+    "script": "For example",
+    "hook": [
+     "Houseplant care",
+     "became this"
+    ],
+    "body": "Sample build: The Happy Houseplant Kit.",
+    "images": [
+     "plants_notes",
+     "plants_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "Steps 3 to 6",
+    "hook": [
+     "That's the build"
+    ],
+    "body": "When builds open, a Launchwell build covers the digital product, the brand, the sales copy, the launch plan and the posts."
+   },
+   {
+    "script": "Good to know",
+    "hook": [
+     "You own all of it"
+    ],
+    "body": "Your business, your digital product, your customers. You can download it and change anything with the editor."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Which step are",
+     "you stuck on?"
+    ],
+    "poll": [
+     "Picking one",
+     "Launching it"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "When do builds",
+     "open?"
+    ],
+    "body": "Soon. Finishing the free reveal puts you on the list for first access."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Do steps 1 and 2",
+     "for free"
+    ],
+    "body": "Three business directions, sent to your inbox.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ },
+ "2026-12-14": {
+  "slug": "lw-story-1214",
+  "frames": [
+   {
+    "script": "Before you spend",
+    "hook": [
+     "Before you spend",
+     "A$500 on a",
+     "business course"
+    ],
+    "body": "Find out what you'd actually sell. A course is much more useful once you know which digital product you're building."
+   },
+   {
+    "type": "list",
+    "script": "What A$149 could go on",
+    "hook": [
+     "This January"
+    ],
+    "items": [
+     "A course you finish a third of",
+     "A planner for a business you haven't started",
+     "Another bundle of templates",
+     "Or the business itself"
+    ]
+   },
+   {
+    "script": "The business itself",
+    "hook": [
+     "One Launchwell",
+     "build"
+    ],
+    "body": "A digital product in your own brand, sales copy written for it, a 14 day launch plan and 30 days of posts with hooks and captions."
+   },
+   {
+    "script": "Personalised",
+    "hook": [
+     "Built from your",
+     "business idea"
+    ],
+    "body": "You choose from suggestions at each step: the look, the colours, the digital product and the topics it covers."
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "Four dot points",
+     "became this"
+    ],
+    "body": "Sample build: The Market Stall Money Tracker.",
+    "images": [
+     "market_notes",
+     "market_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "Good to know",
+    "hook": [
+     "One-off, no",
+     "subscription needed"
+    ],
+    "body": "A build is A$149 once. There's an optional membership if you want an opportunity report, a new digital product idea and 30 new posts each month."
+   },
+   {
+    "script": "Step one",
+    "hook": [
+     "The reveal",
+     "is free"
+    ],
+    "body": "It gives you three business directions to compare, and finishing it puts you first in line when builds open."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "What's stopped you",
+     "starting so far?"
+    ],
+    "poll": [
+     "Not sure what to sell",
+     "No time"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Is this another",
+     "business course?"
+    ],
+    "body": "No. You get the actual digital product and everything to launch it. How you run the business is up to you."
+   },
+   {
+    "type": "sticker",
+    "script": "Start here",
+    "hook": [
+     "Find out what",
+     "you'd sell"
+    ],
+    "body": "Free, and sent to your inbox.",
+    "cta": "Get your free reveal"
+   }
+  ]
+ }
+}
