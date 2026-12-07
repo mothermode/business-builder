@@ -1,0 +1,688 @@
+{
+ "2026-12-15": {
+  "slug": "lw-story-1215",
+  "link": "checkout",
+  "frames": [
+   {
+    "script": "Founding round",
+    "hook": [
+     "10 builds.",
+     "Closes Sunday."
+    ],
+    "body": "Your digital product, brand, sales page, emails and 30 days of posts, built around your business idea."
+   },
+   {
+    "type": "list",
+    "script": "What you get",
+    "hook": [
+     "A$149, once"
+    ],
+    "items": [
+     "Your digital product, in your brand",
+     "Brand kit, blueprint and sales copy",
+     "A 14-day launch plan",
+     "30 days of posts, ready to go"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "The term planner"
+    ],
+    "body": "Sample build: The Term Planner.",
+    "images": [
+     "teacher_notes",
+     "teacher_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "What's for dinner,",
+     "sorted"
+    ],
+    "body": "Sample build: The Dinner Decider.",
+    "images": [
+     "dinner_notes",
+     "dinner_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "The problem",
+    "hook": [
+     "Most business ideas",
+     "stall at setup"
+    ],
+    "body": "The name, the price, where to sell it and what to post. Each one is small. Together they keep a good idea in the Notes app for months."
+   },
+   {
+    "script": "The fix",
+    "hook": [
+     "All of it,",
+     "worked out"
+    ],
+    "body": "A founding build answers each one for your business idea, with the reasoning shown so you can check it."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Where does your",
+     "business idea live?"
+    ],
+    "poll": [
+     "Notes app",
+     "My head"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Do I need a",
+     "business idea?"
+    ],
+    "body": "No. The free reveal gives you three business directions to choose from, built from your skills, your time and who you want to help."
+   },
+   {
+    "type": "text",
+    "script": "Good to know",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Keep it, sell it and change it yourself. No Launchwell branding on anything you sell."
+   },
+   {
+    "type": "sticker",
+    "script": "Claim yours",
+    "hook": [
+     "10 founding",
+     "builds"
+    ],
+    "body": "Until Sunday, or until they go.",
+    "cta": "Claim a founding build"
+   }
+  ]
+ },
+ "2026-12-16": {
+  "slug": "lw-story-1216",
+  "link": "checkout",
+  "frames": [
+   {
+    "script": "Unpopular opinion",
+    "hook": [
+     "Your first digital",
+     "product should be",
+     "small"
+    ],
+    "body": "One job, done well. A tool people open every week beats a 40-page ebook they never finish."
+   },
+   {
+    "type": "list",
+    "script": "How it works",
+    "hook": [
+     "Four steps"
+    ],
+    "items": [
+     "Claim your founding build",
+     "Pick one of three business directions",
+     "Choose your name, look and digital product",
+     "Get your build, usually within 48 hours"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "A sourdough",
+     "schedule"
+    ],
+    "body": "Sample build: The Sourdough Timeline.",
+    "images": [
+     "baker_notes",
+     "baker_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "The plant",
+     "questions"
+    ],
+    "body": "Sample build: The Happy Houseplant Kit.",
+    "images": [
+     "plants_notes",
+     "plants_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "What sells",
+    "hook": [
+     "Digital products",
+     "people use"
+    ],
+    "body": "A calculator, a planner, a tracker. Something on their phone that does one job and saves as they go."
+   },
+   {
+    "script": "Founding round",
+    "hook": [
+     "Open until",
+     "Sunday"
+    ],
+    "body": "Ten founding builds, A$149 each, until Sunday 20 December or until they go."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Ever bought an ebook",
+     "and not opened it?"
+    ],
+    "poll": [
+     "Guilty",
+     "Never"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Do I need to",
+     "be techy?"
+    ],
+    "body": "No. If you can answer questions and pick from options, you can do this. Your digital product works from a link."
+   },
+   {
+    "type": "text",
+    "script": "Good to know",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Keep it, sell it and change it yourself. No Launchwell branding on anything you sell."
+   },
+   {
+    "type": "sticker",
+    "script": "Claim yours",
+    "hook": [
+     "Make your first",
+     "digital product"
+    ],
+    "body": "Founding builds close Sunday.",
+    "cta": "Claim a founding build"
+   }
+  ]
+ },
+ "2026-12-17": {
+  "slug": "lw-story-1217",
+  "link": "checkout",
+  "frames": [
+   {
+    "script": "Real talk",
+    "hook": [
+     "The planning part",
+     "is easy"
+    ],
+    "body": "Names, logos, vision boards. The part that stalls most business ideas is turning the plan into something people can buy."
+   },
+   {
+    "type": "list",
+    "script": "What you get",
+    "hook": [
+     "A$149, once"
+    ],
+    "items": [
+     "Your digital product, in your brand",
+     "Brand kit, blueprint and sales copy",
+     "A 14-day launch plan",
+     "30 days of posts, ready to go"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "The first home",
+     "spreadsheet"
+    ],
+    "body": "Sample build: The First Home Deposit Planner.",
+    "images": [
+     "firsthome_notes",
+     "firsthome_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "A wedding budget",
+     "in a Notes app"
+    ],
+    "body": "Sample build: The Wedding Budget Planner.",
+    "images": [
+     "wedding_notes",
+     "wedding_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "Before Christmas",
+    "hook": [
+     "Built now.",
+     "Launched in January."
+    ],
+    "body": "Get your digital product, brand and posts before Christmas, ready to go on 1 January."
+   },
+   {
+    "script": "Founding round",
+    "hook": [
+     "Closes Sunday"
+    ],
+    "body": "Or sooner, if the ten go."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "When would you",
+     "launch?"
+    ],
+    "poll": [
+     "January",
+     "Yesterday"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "How long",
+     "does it take?"
+    ],
+    "body": "Usually within 48 hours of finishing your build studio."
+   },
+   {
+    "type": "text",
+    "script": "Good to know",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Keep it, sell it and change it yourself. No Launchwell branding on anything you sell."
+   },
+   {
+    "type": "sticker",
+    "script": "Claim yours",
+    "hook": [
+     "Launch in",
+     "January"
+    ],
+    "body": "Founding builds close Sunday.",
+    "cta": "Claim a founding build"
+   }
+  ]
+ },
+ "2026-12-18": {
+  "slug": "lw-story-1218",
+  "link": "checkout",
+  "frames": [
+   {
+    "script": "POV",
+    "hook": [
+     "Someone's selling",
+     "the planner you",
+     "made years ago"
+    ],
+    "body": "And theirs isn't as good. It just has a name, a look and a checkout."
+   },
+   {
+    "type": "list",
+    "script": "How it works",
+    "hook": [
+     "Four steps"
+    ],
+    "items": [
+     "Claim your founding build",
+     "Pick one of three business directions",
+     "Choose your name, look and digital product",
+     "Get your build, usually within 48 hours"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "Four lines in",
+     "a Notes app"
+    ],
+    "body": "Sample build: The Market Stall Money Tracker.",
+    "images": [
+     "market_notes",
+     "market_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "The term planner"
+    ],
+    "body": "Sample build: The Term Planner.",
+    "images": [
+     "teacher_notes",
+     "teacher_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "The difference",
+    "hook": [
+     "A name, a look",
+     "and a checkout"
+    ],
+    "body": "That's usually all that sits between a good idea and a digital product someone can buy."
+   },
+   {
+    "script": "Founding round",
+    "hook": [
+     "Two days left"
+    ],
+    "body": "Founding builds close Sunday 20 December at 11:59pm (AEDT)."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Have you made something",
+     "people ask for?"
+    ],
+    "poll": [
+     "Yes",
+     "Not yet"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Can I change",
+     "it later?"
+    ],
+    "body": "Yes. Every build comes with an editor and instructions, so you can change the wording, colours and details yourself."
+   },
+   {
+    "type": "text",
+    "script": "Good to know",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Keep it, sell it and change it yourself. No Launchwell branding on anything you sell."
+   },
+   {
+    "type": "sticker",
+    "script": "Claim yours",
+    "hook": [
+     "Two days",
+     "left"
+    ],
+    "body": "Closes Sunday at 11:59pm (AEDT).",
+    "cta": "Claim a founding build"
+   }
+  ]
+ },
+ "2026-12-19": {
+  "slug": "lw-story-1219",
+  "link": "checkout",
+  "frames": [
+   {
+    "script": "Last weekend",
+    "hook": [
+     "Founding builds",
+     "close tomorrow"
+    ],
+    "body": "Sunday 20 December, 11:59pm (AEDT). Then builds close until 1 January."
+   },
+   {
+    "type": "list",
+    "script": "What you get",
+    "hook": [
+     "A$149, once"
+    ],
+    "items": [
+     "Your digital product, in your brand",
+     "Brand kit, blueprint and sales copy",
+     "A 14-day launch plan",
+     "30 days of posts, ready to go"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "What's for dinner,",
+     "sorted"
+    ],
+    "body": "Sample build: The Dinner Decider.",
+    "images": [
+     "dinner_notes",
+     "dinner_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "A sourdough",
+     "schedule"
+    ],
+    "body": "Sample build: The Sourdough Timeline.",
+    "images": [
+     "baker_notes",
+     "baker_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "Why it matters",
+    "hook": [
+     "Ready before",
+     "the new year"
+    ],
+    "body": "Most people start planning their business idea in January. A founding build means you start January with it finished."
+   },
+   {
+    "script": "After Sunday",
+    "hook": [
+     "Closed until",
+     "1 January"
+    ],
+    "body": "If you've been meaning to start, this is the last chance to have it built this year."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Starting something",
+     "in 2027?"
+    ],
+    "poll": [
+     "Yes",
+     "Maybe"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Do I need",
+     "an AI account?"
+    ],
+    "body": "No. Everything is built for you. You don't need ChatGPT, Claude or any other AI account."
+   },
+   {
+    "type": "text",
+    "script": "Good to know",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Keep it, sell it and change it yourself. No Launchwell branding on anything you sell."
+   },
+   {
+    "type": "sticker",
+    "script": "Claim yours",
+    "hook": [
+     "Ends tomorrow",
+     "night"
+    ],
+    "body": "Closes Sunday at 11:59pm (AEDT).",
+    "cta": "Claim a founding build"
+   }
+  ]
+ },
+ "2026-12-20": {
+  "slug": "lw-story-1220",
+  "link": "checkout",
+  "frames": [
+   {
+    "script": "Closes tonight",
+    "hook": [
+     "Last day for",
+     "founding builds"
+    ],
+    "body": "Closes at 11:59pm (AEDT) tonight."
+   },
+   {
+    "type": "list",
+    "script": "What you get",
+    "hook": [
+     "A$149, once"
+    ],
+    "items": [
+     "Your digital product, in your brand",
+     "Brand kit, blueprint and sales copy",
+     "A 14-day launch plan",
+     "30 days of posts, ready to go"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "A wedding budget",
+     "in a Notes app"
+    ],
+    "body": "Sample build: The Wedding Budget Planner.",
+    "images": [
+     "wedding_notes",
+     "wedding_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "type": "proof",
+    "script": "Before and after",
+    "hook": [
+     "Four lines in",
+     "a Notes app"
+    ],
+    "body": "Sample build: The Market Stall Money Tracker.",
+    "images": [
+     "market_notes",
+     "market_after"
+    ],
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   {
+    "script": "One payment",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Your digital product, brand, sales page, emails and 30 days of posts. Keep it, sell it, change it."
+   },
+   {
+    "script": "After tonight",
+    "hook": [
+     "Closed until",
+     "1 January"
+    ],
+    "body": "Builds open again in the new year."
+   },
+   {
+    "type": "poll",
+    "script": "Quick one",
+    "hook": [
+     "Are you in?"
+    ],
+    "poll": [
+     "I'm in",
+     "Next time"
+    ]
+   },
+   {
+    "script": "You might be wondering",
+    "hook": [
+     "Can I get",
+     "a refund?"
+    ],
+    "body": "Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply."
+   },
+   {
+    "type": "text",
+    "script": "Good to know",
+    "hook": [
+     "Yours to keep"
+    ],
+    "body": "Keep it, sell it and change it yourself. No Launchwell branding on anything you sell."
+   },
+   {
+    "type": "sticker",
+    "script": "Claim yours",
+    "hook": [
+     "Closes",
+     "tonight"
+    ],
+    "body": "11:59pm (AEDT).",
+    "cta": "Claim a founding build"
+   }
+  ]
+ }
+}

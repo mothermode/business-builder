@@ -105,7 +105,8 @@
     "body": "Three business directions that suit your skills, sent to your inbox.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-08": {
   "slug": "lw-story-1208",
@@ -213,7 +214,8 @@
     "body": "The free reveal gives you three business directions, each with a first digital product idea.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-09": {
   "slug": "lw-story-1209",
@@ -321,7 +323,8 @@
     "body": "The reveal is free and lands in your inbox.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-10": {
   "slug": "lw-story-1210",
@@ -429,7 +432,8 @@
     "body": "Free, and sent to your inbox.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-11": {
   "slug": "lw-story-1211",
@@ -499,7 +503,7 @@
     "body": "Three business directions that suit your skills and time, each with a first digital product idea and a price, emailed to you."
    },
    {
-    "script": "Then, when builds open",
+    "script": "From Monday",
     "hook": [
      "A full build",
      "is A$149"
@@ -520,12 +524,12 @@
     ]
    },
    {
-    "script": "You might be wondering",
+    "script": "Coming Monday",
     "hook": [
-     "Do I need a",
-     "website first?"
+     "10 founding builds",
+     "open Monday, 9am"
     ],
-    "body": "No. The digital product works from a link. If you want a one page website, it's an A$49 add-on to a build."
+    "body": "A$149 each, and they close when the 10 go. Do the free reveal first and the link comes to your inbox before anyone else's."
    },
    {
     "type": "sticker",
@@ -534,10 +538,11 @@
      "Work out what",
      "to sell first"
     ],
-    "body": "The reveal is free and takes a few minutes.",
+    "body": "Do it before Monday and the founding link comes to you first.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-12": {
   "slug": "lw-story-1212",
@@ -607,7 +612,7 @@
     "body": "Three business directions based on your skills and time, each with a first digital product idea and a starting price."
    },
    {
-    "script": "Then, when builds open",
+    "script": "From Monday",
     "hook": [
      "It gets built",
      "in your brand"
@@ -628,12 +633,12 @@
     ]
    },
    {
-    "script": "You might be wondering",
+    "script": "Coming Monday",
     "hook": [
-     "How do I",
-     "get paid?"
+     "10 founding builds",
+     "open Monday, 9am"
     ],
-    "body": "You connect your own payments, like Stripe, so the money from every sale goes straight to you."
+    "body": "A$149 each, and they close when the 10 go. Do the free reveal first and the link comes to your inbox before anyone else's."
    },
    {
     "type": "sticker",
@@ -642,10 +647,11 @@
      "Sell the thing",
      "you already made"
     ],
-    "body": "Start with the free reveal.",
+    "body": "Do it before Monday and the founding link comes to you first.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-13": {
   "slug": "lw-story-1213",
@@ -713,7 +719,7 @@
     "hook": [
      "That's the build"
     ],
-    "body": "When builds open, a Launchwell build covers the digital product, the brand, the sales copy, the launch plan and the posts."
+    "body": "From tomorrow, a founding build covers the digital product, the brand, the sales copy, the launch plan and the posts."
    },
    {
     "script": "Good to know",
@@ -735,12 +741,12 @@
     ]
    },
    {
-    "script": "You might be wondering",
+    "script": "Tomorrow, 9am",
     "hook": [
-     "When do builds",
-     "open?"
+     "10 founding builds",
+     "open tomorrow"
     ],
-    "body": "Soon. Finishing the free reveal puts you on the list for first access."
+    "body": "Do the free reveal tonight and the link is in your inbox at 9am."
    },
    {
     "type": "sticker",
@@ -749,22 +755,22 @@
      "Do steps 1 and 2",
      "for free"
     ],
-    "body": "Three business directions, sent to your inbox.",
+    "body": "Do it tonight and the founding link is in your inbox at 9am.",
     "cta": "Get your free reveal"
    }
-  ]
+  ],
+  "link": "reveal"
  },
  "2026-12-14": {
   "slug": "lw-story-1214",
   "frames": [
    {
-    "script": "Before you spend",
+    "script": "Open now",
     "hook": [
-     "Before you spend",
-     "A$500 on a",
-     "business course"
+     "Founding builds",
+     "are open"
     ],
-    "body": "Find out what you'd actually sell. A course is much more useful once you know which digital product you're building."
+    "body": "Ten builds, A$149 each. Closes Sunday 20 December, or sooner if they go."
    },
    {
     "type": "list",
@@ -826,7 +832,7 @@
      "The reveal",
      "is free"
     ],
-    "body": "It gives you three business directions to compare, and finishing it puts you first in line when builds open."
+    "body": "It gives you three business directions to compare, and your build starts from the one you pick."
    },
    {
     "type": "poll",
@@ -850,14 +856,15 @@
    },
    {
     "type": "sticker",
-    "script": "Start here",
+    "script": "Claim yours",
     "hook": [
-     "Find out what",
-     "you'd sell"
+     "10 founding",
+     "builds"
     ],
-    "body": "Free, and sent to your inbox.",
-    "cta": "Get your free reveal"
+    "body": "Until Sunday, or until they go.",
+    "cta": "Claim a founding build"
    }
-  ]
+  ],
+  "link": "checkout"
  }
 }
