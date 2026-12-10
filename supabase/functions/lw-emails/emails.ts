@@ -6,7 +6,7 @@ export const FN = `${Deno.env.get("SUPABASE_URL") ?? "https://goijnhetzacyypvgsr
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 const p = (t: string) => `<p style="margin:0 0 14px">${t}</p>`;
 const h = (t: string) => `<h2 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:22px;line-height:1.25;margin:28px 0 8px;color:#2b2b2b">${t}</h2>`;
-const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#2b2b2b;border-radius:99px"><a href="${href}" style="display:inline-block;padding:14px 26px;color:#ffffff;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
+const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#1f3a8a;border-radius:99px"><a href="${href}" style="display:inline-block;padding:14px 26px;color:#faf4e8;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
 
 // Founding round phase: before (opens 14 Dec), open (founding spots on sale), full (closed, waiting for 1 Jan), all (open to everyone).
 export type Phase = "before" | "open" | "full" | "all";
@@ -22,7 +22,7 @@ function shell(o: { pre: string; kick: string; title: string; body: string; unsu
 <div style="display:none;max-height:0;overflow:hidden">${esc(o.pre)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:30px 18px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 0 26px;font-family:'Gilda Display',Georgia,serif;font-size:19px;color:#2b2b2b">Launchwell</td></tr>
+<tr><td style="padding:0 0 26px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#efe6d2;border-radius:99px 0 0 99px;padding:7px 8px 7px 16px;font-family:'Gilda Display',Georgia,serif;font-size:18px;color:#1f3a8a">Launchwell</td><td style="background:#efe6d2;border-radius:0 99px 99px 0;padding:5px 6px 5px 0"><div style="width:26px;height:26px;border-radius:99px;background:#1f3a8a;color:#efe6d2;font-size:15px;line-height:26px;text-align:center">&#8599;</div></td></tr></table></td></tr>
 <tr><td style="font-size:16px;line-height:1.65">
   <h1 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 20px;color:#2b2b2b">${o.title}</h1>
   ${o.body}
@@ -135,7 +135,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
 const inc = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t) =>
   `<tr><td style="vertical-align:top;padding:4px 10px 4px 0;color:#b89a5e">&#10003;</td><td style="padding:4px 0">${t}</td></tr>`).join("")}</table>`;
 const steps = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t, i) =>
-  `<tr><td style="vertical-align:top;padding:6px 12px 6px 0"><div style="width:28px;height:28px;border-radius:99px;background:#f1ece4;color:#2b2b2b;font-size:14px;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:8px 0">${t}</td></tr>`).join("")}</table>`;
+  `<tr><td style="vertical-align:top;padding:6px 12px 6px 0"><div style="width:28px;height:28px;border-radius:99px;background:#efe6d2;color:#1f3a8a;font-size:14px;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:8px 0">${t}</td></tr>`).join("")}</table>`;
 const pic = (id: string, alt: string) => `<a href="${SITE}/sample" style="display:block;margin:8px 0 18px"><img src="${IMG}/assets/email/ba-${id}.png" width="516" alt="${esc(alt)}" style="display:block;width:100%;max-width:516px;height:auto;border:0;border-radius:18px"></a>`;
 const closer = (t: string) => `<p style="margin:22px 0 0;font-style:italic;color:#6b6661">${t}</p>`;
 const CLAUDE = inc(["Checks there's real demand for your business idea, with sources you can click",
