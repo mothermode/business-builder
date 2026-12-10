@@ -5,8 +5,8 @@ export const setImageBase = (u: string) => { IMG = u; };
 export const FN = `${Deno.env.get("SUPABASE_URL") ?? "https://goijnhetzacyypvgsrko.supabase.co"}/functions/v1/lw-emails`;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 const p = (t: string) => `<p style="margin:0 0 14px">${t}</p>`;
-const h = (t: string) => `<h2 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:24px;line-height:1.2;margin:26px 0 8px;color:#1f3a8a">${t}</h2>`;
-const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#1f3a8a;border-radius:99px"><a href="${href}" style="display:inline-block;padding:15px 28px;color:#faf4e8;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
+const h = (t: string) => `<h2 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:22px;line-height:1.25;margin:28px 0 8px;color:#2b2b2b">${t}</h2>`;
+const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#2b2b2b;border-radius:99px"><a href="${href}" style="display:inline-block;padding:14px 26px;color:#ffffff;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
 
 // Founding round phase: before (opens 14 Dec), open (founding spots on sale), full (closed, waiting for 1 Jan), all (open to everyone).
 export type Phase = "before" | "open" | "full" | "all";
@@ -16,32 +16,32 @@ const WAIT: Record<string, string> = {
 };
 
 function shell(o: { pre: string; kick: string; title: string; body: string; unsub: string }) {
+  // Letter style: white page, soft dark text, no header block, so it reads like an email from a person.
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
-<body style="margin:0;background:#efe6d2;font-family:Helvetica,Arial,sans-serif;color:#1f3a8a">
+<body style="margin:0;background:#ffffff;font-family:Helvetica,Arial,sans-serif;color:#2b2b2b">
 <div style="display:none;max-height:0;overflow:hidden">${esc(o.pre)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe6d2"><tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px">
-<tr><td style="background:#1f3a8a;border-radius:24px 24px 0 0;padding:32px 32px 36px;color:#faf4e8">
-  <div style="font-family:'Gilda Display',Georgia,serif;font-size:20px;color:#faf4e8">Launchwell</div>
-  <div style="margin-top:22px;font-family:'Gilda Display',Georgia,serif;font-style:italic;font-size:17px;color:#d9c79f">${esc(o.kick)}</div>
-  <h1 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:36px;line-height:1.1;margin:12px 0 0;color:#faf4e8">${o.title}</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:30px 18px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td style="padding:0 0 26px;font-family:'Gilda Display',Georgia,serif;font-size:19px;color:#2b2b2b">Launchwell</td></tr>
+<tr><td style="font-size:16px;line-height:1.65">
+  <h1 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:30px;line-height:1.2;margin:0 0 20px;color:#2b2b2b">${o.title}</h1>
+  ${o.body}
 </td></tr>
-<tr><td style="background:#faf4e8;border-radius:0 0 24px 24px;padding:32px;font-size:16px;line-height:1.6">${o.body}</td></tr>
-<tr><td style="padding:22px 10px;font-size:12px;line-height:1.5;color:#4a5c9e;text-align:center">
-  Launchwell · <a href="${SITE}" style="color:#4a5c9e">launchwellco.com</a> · Questions? Reply to this email.<br>
+<tr><td style="padding:34px 0 0;font-size:12px;line-height:1.6;color:#8a8580;border-top:1px solid #eeeae4">
+  Launchwell · <a href="${SITE}" style="color:#8a8580">launchwellco.com</a> · Questions? Just reply to this email.<br>
   Launchwell provides business education and tools and makes no promise of income or results.<br>
-  <a href="${o.unsub}" style="color:#4a5c9e">Unsubscribe</a>
+  <a href="${o.unsub}" style="color:#8a8580">Unsubscribe</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
 type Dir = { angle?: string; business?: { name_idea?: string; one_line?: string; niche?: string }; first_product?: { title?: string }; price?: { aud?: number }; fit?: { overall?: number } };
 
 function card(d: Dir) {
-  return `<div style="margin:0 0 14px;padding:20px 22px;border-radius:18px;background:#e9edf7">
-    ${d.angle ? `<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#4a5c9e">${esc(d.angle)}</div>` : ""}
+  return `<div style="margin:0 0 14px;padding:20px 22px;border-radius:18px;background:#f6f4f1">
+    ${d.angle ? `<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8580">${esc(d.angle)}</div>` : ""}
     <div style="font-family:'Gilda Display',Georgia,serif;font-size:24px;line-height:1.2;margin:6px 0 6px">${esc(d.business?.name_idea)}</div>
     <div style="margin:0 0 10px">${esc(d.business?.one_line)}</div>
-    <div style="font-size:14px;color:#4a5c9e">First product: ${esc(d.first_product?.title)}${d.price?.aud ? ` · $${esc(d.price.aud)}` : ""}${d.fit?.overall ? ` · Fit ${esc(d.fit.overall)}` : ""}</div>
+    <div style="font-size:14px;color:#6b6661">First product: ${esc(d.first_product?.title)}${d.price?.aud ? ` · $${esc(d.price.aud)}` : ""}${d.fit?.overall ? ` · Fit ${esc(d.fit.overall)}` : ""}</div>
   </div>`;
 }
 
@@ -135,9 +135,9 @@ export function email(step: number, lead: { id: string; first_name: string; reve
 const inc = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t) =>
   `<tr><td style="vertical-align:top;padding:4px 10px 4px 0;color:#b89a5e">&#10003;</td><td style="padding:4px 0">${t}</td></tr>`).join("")}</table>`;
 const steps = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t, i) =>
-  `<tr><td style="vertical-align:top;padding:6px 12px 6px 0"><div style="width:28px;height:28px;border-radius:99px;background:#1f3a8a;color:#faf4e8;font-size:14px;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:8px 0">${t}</td></tr>`).join("")}</table>`;
+  `<tr><td style="vertical-align:top;padding:6px 12px 6px 0"><div style="width:28px;height:28px;border-radius:99px;background:#f1ece4;color:#2b2b2b;font-size:14px;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:8px 0">${t}</td></tr>`).join("")}</table>`;
 const pic = (id: string, alt: string) => `<a href="${SITE}/sample" style="display:block;margin:8px 0 18px"><img src="${IMG}/assets/email/ba-${id}.png" width="516" alt="${esc(alt)}" style="display:block;width:100%;max-width:516px;height:auto;border:0;border-radius:18px"></a>`;
-const closer = (t: string) => `<p style="margin:22px 0 0;font-style:italic;color:#4a5c9e">${t}</p>`;
+const closer = (t: string) => `<p style="margin:22px 0 0;font-style:italic;color:#6b6661">${t}</p>`;
 const CLAUDE = inc(["Checks there's real demand for your business idea, with sources you can click",
   "Looks at what's already out there, what it costs and the gap it leaves",
   "Names it and gives it a brand: colours, fonts and a voice",
@@ -194,7 +194,7 @@ export function foundingEmail(kind: string, lead: { id: string; first_name: stri
         h("What you get"),
         CLAUDE,
         claim("Start my build"),
-        p(`<span style="font-size:14px;color:#4a5c9e">Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.</span>`),
+        p(`<span style="font-size:14px;color:#8a8580">Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.</span>`),
         closer("Your Notes app has done its job. It can rest now."),
       ].join(""),
     };
