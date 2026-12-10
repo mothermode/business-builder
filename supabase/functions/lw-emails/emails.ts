@@ -1,5 +1,7 @@
 // Email templates for lw-emails. Plain functions so they can be previewed locally.
 const SITE = "https://launchwellco.com";
+let IMG = SITE;
+export const setImageBase = (u: string) => { IMG = u; };
 export const FN = `${Deno.env.get("SUPABASE_URL") ?? "https://goijnhetzacyypvgsrko.supabase.co"}/functions/v1/lw-emails`;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
 const p = (t: string) => `<p style="margin:0 0 14px">${t}</p>`;
@@ -21,7 +23,7 @@ function shell(o: { pre: string; kick: string; title: string; body: string; unsu
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px">
 <tr><td style="background:#1f3a8a;border-radius:24px 24px 0 0;padding:32px 32px 36px;color:#faf4e8">
   <div style="font-family:'Gilda Display',Georgia,serif;font-size:20px;color:#faf4e8">Launchwell</div>
-  <div style="margin-top:24px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d9c79f">${esc(o.kick)}</div>
+  <div style="margin-top:22px;font-family:'Gilda Display',Georgia,serif;font-style:italic;font-size:17px;color:#d9c79f">${esc(o.kick)}</div>
   <h1 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:36px;line-height:1.1;margin:12px 0 0;color:#faf4e8">${o.title}</h1>
 </td></tr>
 <tr><td style="background:#faf4e8;border-radius:0 0 24px 24px;padding:32px;font-size:16px;line-height:1.6">${o.body}</td></tr>
@@ -127,21 +129,25 @@ export function email(step: number, lead: { id: string; first_name: string; reve
 }
 
 // Founding round emails, sent once each to everyone on the reveal list who hasn't bought.
-// Each follows the Launchwell formula: what she wants, the wrong fix, why it won't work, what works, Launchwell, a dry closer.
+// Warm and show-don't-tell: every email has a real before and after from a sample build and says what Claude does.
 // kind: f_soon (Fri 11 Dec 9am), f_open (Mon 14 Dec 9am), f_sample (Tue 15 Dec 7:30pm), f_worries (Thu 17 Dec 7:30pm),
-// f_last (Sat 19 Dec 9am), f_final (Sun 20 Dec 6pm). Times AEDT.
+// f_last (Sat 19 Dec 9am), f_final (Sun 20 Dec 6pm). Times AEDT. Pictures live in public/assets/email.
 const inc = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t) =>
   `<tr><td style="vertical-align:top;padding:4px 10px 4px 0;color:#b89a5e">&#10003;</td><td style="padding:4px 0">${t}</td></tr>`).join("")}</table>`;
-const quote = (t: string) => `<div style="margin:6px 0 18px;padding:18px 22px;border-radius:18px;background:#e9edf7">${t}</div>`;
+const steps = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t, i) =>
+  `<tr><td style="vertical-align:top;padding:6px 12px 6px 0"><div style="width:28px;height:28px;border-radius:99px;background:#1f3a8a;color:#faf4e8;font-size:14px;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:8px 0">${t}</td></tr>`).join("")}</table>`;
+const pic = (id: string, alt: string) => `<a href="${SITE}/sample" style="display:block;margin:8px 0 18px"><img src="${IMG}/assets/email/ba-${id}.png" width="516" alt="${esc(alt)}" style="display:block;width:100%;max-width:516px;height:auto;border:0;border-radius:18px"></a>`;
 const closer = (t: string) => `<p style="margin:22px 0 0;font-style:italic;color:#4a5c9e">${t}</p>`;
-const WHAT = inc(["Your digital product, made to use on a phone, plus print and phone PDF versions",
-  "Your brand: name, colours, fonts and voice", "Your sales page copy, ready to paste",
-  "Setup steps for Stan, Payhip or Etsy, written for someone who has never sold online",
-  "30 days of posts with the text on screen, captions and hashtags", "The emails that turn followers into buyers"]);
+const CLAUDE = inc(["Checks there's real demand for your business idea, with sources you can click",
+  "Looks at what's already out there, what it costs and the gap it leaves",
+  "Names it and gives it a brand: colours, fonts and a voice",
+  "Builds your digital product to use on a phone, plus print and phone PDF versions",
+  "Writes your sales page, setup steps and the emails that turn followers into buyers",
+  "Plans 30 days of posts, with the text on screen, captions and hashtags"]);
 
 export function foundingEmail(kind: string, lead: { id: string; first_name: string; reveal: any }, spotsLeft = 10) {
   const name = (lead.first_name || "").trim();
-  const hi = (t: string) => (name ? `${esc(name)}, ${t}` : t.charAt(0).toUpperCase() + t.slice(1));
+  const hi = name ? `Hi ${esc(name)},` : "Hi there,";
   const r = lead.reveal || {};
   const dirs: Dir[] = Array.isArray(r.directions) && r.directions.length ? r.directions : [r];
   const biz = dirs[0]?.business?.name_idea || "";
@@ -149,102 +155,111 @@ export function foundingEmail(kind: string, lead: { id: string; first_name: stri
   const buy = `${SITE}/checkout?lead=${lead.id}`;
   const SAMPLE = `${SITE}/sample`;
   const unsub = `${FN}?u=${lead.id}`;
-  const left = spotsLeft > 0 ? p(`<strong>${spotsLeft} of 10 founding builds left.</strong> Closes Sunday 20 December at 11:59pm (AEDT), or sooner if they go.`) : "";
+  const left = spotsLeft > 0 ? p(`<strong>${spotsLeft} of 10 founding builds left.</strong> The round closes Sunday 20 December at 11:59pm (AEDT), or sooner if they go.`) : "";
   const claim = (label = "Claim a founding build for $149") => btn(buy, label);
   let m: { subject: string; pre: string; kick: string; title: string; body: string };
   if (kind === "f_soon") {
     m = {
-      subject: "10 founding builds, opening Monday",
-      pre: "Monday 14 December, 9am. Ten builds, then builds close until January.",
+      subject: "Founding builds open Monday",
+      pre: "Ten builds from Monday 9am, and a look at what one turns into.",
       kick: "Founding round",
-      title: "Ten builds. <em>Monday, 9am.</em>",
+      title: "Your business idea, <em>finished</em>.",
       body: [
-        p(hi("you did your free reveal because you want something of your own that people can actually buy.")),
-        p("So the reveal is sitting in your inbox, and the plan is to come back to it when things calm down."),
-        p("Things don't calm down before Christmas, and January has school holidays and back to work in it. Business ideas that wait for a quiet month usually stay ideas."),
-        p("What works is picking one direction and getting it finished while it's still on your mind."),
-        h("Monday at 9am (AEDT)"),
-        p(`Launchwell opens 10 founding builds. Each one takes ${yours} and builds the whole thing, for $149:`),
-        WHAT,
-        p("Once the 10 go, or Sunday 20 December arrives, builds close until 1 January. The link comes to this inbox at 9am Monday."),
-        btn(SAMPLE, "See a full sample build"),
-        p("Before Monday, open your reveal and pick the direction you'd build. That's the only homework."),
-        closer("The quiet month is not coming. It never has."),
+        p(`${hi} you did the free reveal, so you're the first to hear this.`),
+        p("On Monday at 9am (AEDT), ten founding builds open. A build takes a business idea from your reveal and Claude turns it into a finished digital product, with everything around it, ready to sell. Here's one made for a made-up market stall holder:"),
+        pic("market", "Before: a Notes app note about market stall money. After: The Market Stall Money Tracker, showing $445 profit."),
+        p("Her note was one line: never know if I made a profit. The finished product works it out for her. Sales in, stall fee and stock out, and the real profit for the day."),
+        h("What Claude does in a build"),
+        CLAUDE,
+        p("All of that is $149. There are ten founding builds, then they close until 1 January."),
+        btn(SAMPLE, "Look through a full sample build"),
+        p("Over the weekend, have another look at your three directions and pick the one you'd love to see finished. The link comes to this inbox at 9am Monday."),
+        closer("Worst case, it's a very good weekend daydream."),
       ].join(""),
     };
   } else if (kind === "f_open") {
     m = {
       subject: "Founding builds are open",
-      pre: "10 builds at $149, until Sunday 20 December or until they go.",
+      pre: `Ten builds at $149. Yours starts from ${biz || "your reveal"}.`,
       kick: "Open now",
       title: "Founding builds are <em>open</em>.",
       body: [
-        p(hi(`the founding round is open. This link keeps your reveal answers, so your build starts from ${yours}.`)),
+        p(`${hi} the founding round is open. This link keeps your reveal answers, so Claude starts from ${yours}.`),
         claim(),
         left,
-        h("What you get, for $149"),
-        WHAT,
+        pic("dinner", "Before: a Notes app note about meal planning. After: The Dinner Decider, a weekly dinner planner."),
         h("How it works"),
-        p("You pay, then choose your direction, name, look and digital product in the build studio, from options made for your answers. Your build is checked and delivered, usually within 48 hours. After that you can change the words and colours yourself."),
+        steps(["Claim your build for $149.", "Choose your direction, name, look and digital product in the build studio, from options made for your answers.",
+          "Claude researches, builds and checks the whole thing. It's usually with you within 48 hours, and you can change the words and colours yourself after."]),
+        h("What you get"),
+        CLAUDE,
         claim("Start my build"),
         p(`<span style="font-size:14px;color:#4a5c9e">Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.</span>`),
-        closer("Your Notes app will cope without this one."),
+        closer("Your Notes app has done its job. It can rest now."),
       ].join(""),
     };
   } else if (kind === "f_sample") {
     m = {
-      subject: "From a note in her phone to a finished digital product",
-      pre: "What one build looks like, start to finish.",
+      subject: "What Claude did with one line in a Notes app",
+      pre: "A made-up business, start to finish, with everything Claude did along the way.",
       kick: "One build, start to finish",
-      title: "She'd been answering <em>the same question</em> for years.",
+      title: "From one note to <em>First Home, Sorted</em>.",
       body: [
-        p(hi("here's what a build looks like, using a made-up business.")),
-        p("She'd spent ten years managing a real estate office. Every couple who came in asked her the same thing: how much do we actually need to save? She answered it for free, every time, and the business idea sat in her Notes app as one line."),
-        quote(`<div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#4a5c9e">The note</div><div style="margin-top:6px">first home savings thing? people always ask</div>`),
-        p("That line became <strong>First Home, Sorted</strong>. Its first product is The First Home Deposit Planner: buyers work out their real number (deposit plus stamp duty, fees and a buffer), a weekly amount they can keep up, and the month they'll get there. It came with a brand, a sales page, setup steps and 30 days of posts."),
+        p(`${hi} here's a build from start to finish, so you can see exactly what you'd get. The business is made up. Everything Claude did for it is real.`),
+        p("She'd spent ten years in a real estate office, and people kept asking her the same thing: how much do you actually need to save for a first home? That question was sitting in her Notes app."),
+        pic("firsthome", "Before: a Notes app note about first home savings. After: The First Home Deposit Planner, showing a target date of December 2028."),
+        h("What Claude did"),
+        inc(["<strong>Checked the demand.</strong> 1 in 2 first home buyers in 2025 to 26 used the 5% Deposit Scheme or Help to Buy, up from 1 in 3 the year before.",
+          "<strong>Looked at what's out there.</strong> Free bank calculators, Moneysmart and a bank's first home coach all give a one-off answer. None of them track your saving week to week, so that's the gap.",
+          "<strong>Named it and gave it a voice.</strong> First Home, Sorted: calm, straight up, and from the agency side.",
+          "<strong>Built the product.</strong> An eight-step planner: the real number (deposit plus stamp duty, fees and a buffer), four weeks of spending, a weekly amount, grants and schemes, and a target month that updates as you save.",
+          "<strong>Did the business side.</strong> Running costs, sales page copy, setup steps, launch emails and 30 days of posts."]),
         btn(SAMPLE, "Look through the whole sample build"),
-        p(`Yours would start from ${yours}, or whichever of your three directions you choose.`),
+        p(`Yours would start from ${yours}, or whichever of your three directions you pick.`),
         claim(),
         left,
-        closer("Everyone has a question they keep answering for free."),
+        closer("Everyone has a question their friends keep asking them."),
       ].join(""),
     };
   } else if (kind === "f_worries") {
     m = {
-      subject: "The three things that stop people buying",
-      pre: "Not sure it's the right idea, not techy, worried you won't like it.",
-      kick: "Before you decide",
-      title: "Three reasons <em>to wait</em>, answered.",
+      subject: "Keen, but not quite sure?",
+      pre: "The three questions people ask most before they claim a build.",
+      kick: "Your questions",
+      title: "Keen, but <em>not quite sure</em>?",
       body: [
-        p(hi("most people who do the reveal want to start. What stops them is usually one of these three.")),
-        h("“I'm not sure it's the right business idea”"),
-        p("Your reveal gave you three directions matched to what you know. In the build studio you pick one and choose its name, look and digital product from options made for your answers, with the reasoning shown for each."),
-        h("“I'm not techy”"),
-        p("Everything arrives finished. The setup steps are written for someone who has never sold online, and the main thing you connect yourself is your payments, with a step-by-step guide."),
-        h("“What if I don't like it?”"),
-        p("You make the choices before it's built, and once it arrives you can change the words and colours yourself. Every build is checked before it goes out."),
+        p(`${hi} if part of you wants to do this and part of you isn't sure, it's usually one of these three questions.`),
+        h("What if it's the wrong business idea?"),
+        p("Your reveal gave you three directions matched to what you know. In the build studio you pick one and choose its name, look and digital product, and Claude shows its reasoning for each option so you can decide."),
+        h("I'm not techy. Can I actually do this?"),
+        p("Everything arrives finished. The setup steps are written for someone who has never sold online. The main thing you connect yourself is your payments, and there's a step-by-step guide for that too."),
+        h("What if I don't love it?"),
+        p("You make the choices before it's built. Once it arrives you can change the words and colours yourself, and every build is checked before it goes out."),
+        pic("plants", "Before: a Notes app note that says my plants keep dying. After: The Happy Houseplant Kit."),
+        p("That one started as “my plants keep dying”. Now it's a plant care kit with a light quiz, a watering tracker and a list of pet-safe plants."),
         claim(),
         left,
-        btn(SAMPLE, "See a full sample build first"),
-        p("Got a different question? Reply to this email and it'll get answered."),
-        closer("Waiting until you feel ready is also a decision. It just takes longer."),
+        p("Got a different question? Just hit reply. Every reply gets read."),
+        closer("Not sure is allowed. It's also very answerable."),
       ].join(""),
     };
   } else if (kind === "f_last") {
     m = {
-      subject: spotsLeft > 0 ? `${spotsLeft} founding ${spotsLeft === 1 ? "build" : "builds"} left` : "Founding round closes tomorrow",
-      pre: "The founding round closes Sunday night. Then it's January.",
-      kick: "Closing soon",
+      subject: spotsLeft > 0 ? `${spotsLeft} founding ${spotsLeft === 1 ? "build" : "builds"} left` : "The founding round closes tomorrow",
+      pre: "The founding round closes Sunday night, then builds are closed until January.",
+      kick: "This weekend",
       title: "Closes <em>Sunday night</em>.",
       body: [
-        p(hi(`if ${yours} has been in the back of your mind since your reveal, this is the weekend to decide.`)),
-        p("The founding round closes Sunday 20 December at 11:59pm (AEDT). After that, builds don't open again until 1 January, and January is when everyone else starts their plans too."),
+        p(`${hi} if ${yours} has been on your mind since your reveal, this is the weekend to go for it.`),
+        p("The founding round closes Sunday 20 December at 11:59pm (AEDT). After that, builds don't open again until 1 January."),
         spotsLeft > 0 ? p(`<strong>${spotsLeft} of 10 left.</strong>`) : "",
         claim(),
-        h("What $149 gets you"),
-        WHAT,
+        pic("wedding", "Before: a Notes app note about a wedding budget spreadsheet. After: The Wedding Budget Planner, showing $23,000 left to spend."),
+        p("This one started as a wedding budget spreadsheet idea. Now it tells a couple what's left to spend as they book, plus a twelve-month checklist."),
+        h("What Claude does in your build"),
+        CLAUDE,
         claim("Start my build"),
-        closer("Next year's version of you would like this sorted already."),
+        closer("Imagine starting January with it already done."),
       ].join(""),
     };
   } else {
@@ -254,15 +269,17 @@ export function foundingEmail(kind: string, lead: { id: string; first_name: stri
       kick: "Last call",
       title: "Closes at <em>midnight</em>.",
       body: [
-        p(hi("this is the last email about the founding round. It closes tonight at 11:59pm (AEDT).")),
-        p(`If you want ${yours} built and ready for the new year, this is the link. If not, no more emails about this round.`),
+        p(`${hi} just a quick one. The founding round closes tonight at 11:59pm (AEDT), and this is the last email about it.`),
+        p(`If you'd like ${yours} built and ready for the new year, here's your link.`),
         claim(),
         left,
-        closer("Tomorrow it's back in the Notes app."),
+        pic("teacher", "Before: a Notes app note about teacher holiday planning. After: The Term Planner for Teachers."),
+        p("Whatever you decide, thanks for doing the reveal. Next time builds open, you'll hear about it here first."),
+        closer("Tomorrow's version of you will know what you picked."),
       ].join(""),
     };
   }
   const html = shell({ pre: m.pre, kick: m.kick, title: m.title, body: m.body, unsub });
-  const text = `${m.body.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#10003;/g, "-").replace(/\s+/g, " ").trim()}\n\n${kind === "f_soon" ? `See a full sample build: ${SAMPLE}` : `Claim a founding build: ${buy}`}\n\nUnsubscribe: ${unsub}`;
+  const text = `${m.body.replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, " [$1] ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#10003;/g, "-").replace(/\s+/g, " ").trim()}\n\n${kind === "f_soon" ? `See a full sample build: ${SAMPLE}` : `Claim a founding build: ${buy}`}\n\nUnsubscribe: ${unsub}`;
   return { subject: m.subject, html, text, unsub };
 }
