@@ -10,7 +10,7 @@ const SITE = "https://launchwellco.com";
 // open date; while it's open they carry a buy button and spots left; once full they point to 1 January.
 const F = { opens: "2026-12-13T22:00:00Z", closes: "2026-12-20T12:59:00Z", spots: 10, all: "2026-12-31T13:00:00Z",
   soon: "2026-12-10T22:00:00Z", sample: "2026-12-15T08:30:00Z", worries: "2026-12-17T08:30:00Z",
-  last: "2026-12-18T22:00:00Z", final: "2026-12-20T07:00:00Z" };
+  last: "2026-12-18T22:00:00Z", final: "2026-12-20T07:00:00Z", jan: "2026-12-31T22:00:00Z" };
 const T = (s: string) => new Date(s).getTime();
 const FROM = "Launchwell <hello@launchwellco.com>";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -52,6 +52,7 @@ async function sendFounding(resend_key: string, phase: Phase, left: number) {
   let kind = "";
   const within = (start: string, hours: number) => now >= T(start) && now < T(start) + hours * 3600e3;
   if (now >= T(F.soon) && now < T(F.opens)) kind = "f_soon";
+  else if (phase === "all" && within(F.jan, 48)) kind = "f_jan";
   else if (phase !== "open") kind = "";
   else if (within(F.opens, 6)) kind = "f_open";
   else if (within(F.sample, 12)) kind = "f_sample";

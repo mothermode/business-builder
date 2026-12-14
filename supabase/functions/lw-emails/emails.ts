@@ -131,7 +131,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
 // Founding round emails, sent once each to everyone on the reveal list who hasn't bought.
 // Warm and show-don't-tell: every email has a real before and after from a sample build and says what Claude does.
 // kind: f_soon (Fri 11 Dec 9am), f_open (Mon 14 Dec 9am), f_sample (Tue 15 Dec 7:30pm), f_worries (Thu 17 Dec 7:30pm),
-// f_last (Sat 19 Dec 9am), f_final (Sun 20 Dec 6pm). Times AEDT. Pictures live in public/assets/email.
+// f_last (Sat 19 Dec 9am), f_final (Sun 20 Dec 6pm), f_jan (Fri 1 Jan 9am, builds open to everyone). Times AEDT. Pictures live in public/assets/email.
 const inc = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t) =>
   `<tr><td style="vertical-align:top;padding:4px 10px 4px 0;color:#b89a5e">&#10003;</td><td style="padding:4px 0">${t}</td></tr>`).join("")}</table>`;
 const steps = (items: string[]) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 16px">${items.map((t, i) =>
@@ -262,6 +262,27 @@ export function foundingEmail(kind: string, lead: { id: string; first_name: stri
         closer("Imagine starting January with it already done."),
       ].join(""),
     };
+  } else if (kind === "f_jan") {
+    m = {
+      subject: "Builds are open again",
+      pre: `Launchwell builds are open from today. Yours starts from ${biz || "your reveal"}.`,
+      kick: "New year",
+      title: "Builds are <em>open</em> again.",
+      body: [
+        p(`${hi} happy new year. In December I said you'd hear first when builds opened again, and they're open from today.`),
+        p(`This link still keeps your reveal answers, so Claude starts from ${yours}, or whichever of your three directions you pick.`),
+        claim("Build it for $149"),
+        pic("market", "Before: a Notes app note about market stall money. After: The Market Stall Money Tracker, showing $445 profit."),
+        h("How it works"),
+        steps(["Start your build for $149.", "Choose your direction, name, look and digital product in the build studio, from options made for your answers.",
+          "Claude researches, builds and checks the whole thing. It's usually with you within 48 hours, and you can change the words and colours yourself after."]),
+        h("What Claude does in your build"),
+        CLAUDE,
+        claim("Start my build"),
+        p(`<span style="font-size:14px;color:#8a8580">Every build is personalised, so there are no change-of-mind refunds. Your rights under Australian Consumer Law still apply.</span>`),
+        closer("Most new year plans are still plans by February. This one arrives built."),
+      ].join(""),
+    };
   } else {
     m = {
       subject: "Closes at midnight",
@@ -280,6 +301,6 @@ export function foundingEmail(kind: string, lead: { id: string; first_name: stri
     };
   }
   const html = shell({ pre: m.pre, kick: m.kick, title: m.title, body: m.body, unsub });
-  const text = `${m.body.replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, " [$1] ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#10003;/g, "-").replace(/\s+/g, " ").trim()}\n\n${kind === "f_soon" ? `See a full sample build: ${SAMPLE}` : `Claim a founding build: ${buy}`}\n\nUnsubscribe: ${unsub}`;
+  const text = `${m.body.replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, " [$1] ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#10003;/g, "-").replace(/\s+/g, " ").trim()}\n\n${kind === "f_soon" ? `See a full sample build: ${SAMPLE}` : kind === "f_jan" ? `Build it: ${buy}` : `Claim a founding build: ${buy}`}\n\nUnsubscribe: ${unsub}`;
   return { subject: m.subject, html, text, unsub };
 }
