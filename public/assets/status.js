@@ -12,6 +12,7 @@
     document.querySelectorAll("[data-lw-status]").forEach(function (el) {
       if (html) el.innerHTML = html; else el.style.display = "none";
     });
+    if (j.builds_open) document.querySelectorAll("[data-lw-buy]").forEach(function (el) { el.hidden = false; });
     document.dispatchEvent(new CustomEvent("lw-status", { detail: j }));
   }).catch(function () {});
 })();

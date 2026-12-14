@@ -263,3 +263,4 @@ textarea:focus, input:focus { outline: 2px solid var(--cobalt); outline-offset: 
 .nomail-row { text-align: right; margin: 12px 0 0; }
 .linkbtn { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; color: var(--cobalt-soft); text-decoration: underline; cursor: pointer; }
 .btn-sm { padding: 10px 18px; font-size: 15px; margin-left: 6px; }
+[hidden] { display: none !important; }
