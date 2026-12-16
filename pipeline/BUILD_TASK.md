@@ -228,10 +228,21 @@ text: a line or two, then something to tap. Respect `prefers-reduced-motion`. Bu
 reader can read, and text needs readable contrast.
 
 **Photos.** Four to ten photos made for this product (the actual dishes, flowers, rooms, tools it talks about), each
-one earning its place. Generate them with the image tool available in this run. Never use a remote image, a stock
-photo you haven't the licence for, or a photo of a real person. Resize to 900px wide, JPEG quality about 74, and build
-each one into the file as a data URI. If no image tool is available in this run, stop, set the order back to
-`studio_done`, and email hello@launchwellco.com: a build does not ship without its photos.
+one earning its place. Make each one through the site, using an upload ticket for this order (one ticket makes up
+to 16 photos, so ask for the product ticket early and a second ticket if you need more):
+
+```
+curl -sS -X POST -H "Content-Type: application/json" -o photo1.jpg -w "%{http_code} %{content_type}\n" \
+  -d '{"prompt": "<what is in the photo, the setting, the light, the angle>", "aspect": "4:3"}' \
+  "https://launchwellco.com/api/photo?ticket=<ticket>"
+```
+
+A good answer is `200 image/jpeg` and the file is the photo. Aspects: 1:1, 4:3, 3:4, 3:2, 2:3, 16:9, 9:16, 4:5, 5:4.
+Describe a real photograph (subject, surface, light, angle), keep one consistent style across the set, and look at
+every photo before using it: throw out and remake any with odd hands, garbled text or the wrong subject. Never use a
+remote image, a stock photo or a photo of a real person. Resize to 900px wide, JPEG quality about 74, and build each
+one into the file as a data URI. If the route answers anything else twice in a row (for example `no_key`), stop, set
+the order back to `studio_done`, and email hello@launchwellco.com with the answer: a build does not ship without its photos.
 
 **One file, hers to keep.** The product is a single HTML file that works anywhere: opened from a phone's files, or on
 any web host. That is the whole handover, so these rules are checked by `/api/upload` and nothing uploads until they pass:

@@ -51,6 +51,10 @@
     "api/upload.py": {
       "maxDuration": 30,
       "includeFiles": "lib/**"
+    },
+    "api/photo.py": {
+      "maxDuration": 150,
+      "includeFiles": "lib/**"
     }
   },
   "rewrites": [
