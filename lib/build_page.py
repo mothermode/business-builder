@@ -82,7 +82,7 @@ p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 .tabs button{border:0;background:transparent;white-space:nowrap;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;color:color-mix(in srgb,var(--t) 70%,transparent);transition:all .25s}
 .tabs button.on{background:var(--p);color:var(--on);box-shadow:0 8px 18px color-mix(in srgb,var(--p) 35%,transparent)}
 .tabs{display:none}
-main{max-width:1120px;margin:0 auto;padding:26px 16px 120px;display:grid;gap:12px}
+main{max-width:1120px;margin:0 auto;padding:26px 16px 60px;display:grid;gap:12px}
 .panel{background:color-mix(in srgb,var(--bg) 60%,#fff);border:1px solid color-mix(in srgb,var(--t) 10%,transparent);border-radius:24px;scroll-margin-top:12px;min-width:0}
 .ph{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:transparent;border:0;padding:18px 20px;font:inherit;color:inherit;cursor:pointer}
 .ph .num{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
@@ -90,7 +90,11 @@ main{max-width:1120px;margin:0 auto;padding:26px 16px 120px;display:grid;gap:12p
 .ph .tw{flex:1;min-width:0}.ph .chev{flex:none;width:12px;height:12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;opacity:.55;margin-right:4px}
 .panel.on .ph .chev{transform:rotate(-135deg)}.panel.on .ph .num{background:var(--p);color:var(--on)}
 .pb{display:none;padding:6px 20px 26px;min-width:0}.panel.on .pb{display:block;animation:up .35s both}
-.jump{position:fixed;left:18px;bottom:18px;z-index:30;border:0;border-radius:999px;background:var(--p);color:var(--on);padding:13px 18px;font:inherit;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.25);cursor:pointer}
+.toc{padding:4px 4px 10px;scroll-margin-top:12px}.toc>b{display:block;font-family:var(--fh);font-size:22px;margin:0 4px 10px}.toc div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toc button{display:flex;gap:10px;align-items:center;text-align:left;background:color-mix(in srgb,var(--bg) 60%,#fff);border:1px solid color-mix(in srgb,var(--t) 10%,transparent);border-radius:16px;padding:11px 12px;font:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer;line-height:1.2}
+.toc button span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
+.totop{display:block;margin:22px auto 0;background:transparent;border:0;font:inherit;font-weight:600;color:var(--p);cursor:pointer;padding:10px}
+@media(min-width:900px){.toc div{grid-template-columns:repeat(5,1fr)}}
 .jsheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:none;align-items:flex-end}.jsheet.on{display:flex}
 .jsheet div{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
 .jsheet h3{margin:4px 6px 10px;font-size:22px}.jsheet button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid color-mix(in srgb,var(--t) 10%,transparent);padding:14px 6px;font:inherit;font-size:17px;color:inherit;cursor:pointer}
@@ -312,9 +316,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity
  </div></section>
 <nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
 <main id="main"></main>
-<button class="jump" id="jump" aria-haspopup="dialog">Jump to…</button>
-<div class="jsheet" id="jsheet" role="dialog" aria-label="Jump to a section"><div><h3>Jump to</h3><nav id="jlist"></nav></div></div>
-<button class="chg" id="chg">Change something</button>
+<button class="btn" id="chg" hidden>Ask for a change</button>
 <footer>Built with Launchwell. The business, brand and product are yours to use, change and sell. Questions: hello@launchwellco.com</footer>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -384,7 +386,8 @@ const SEC = [
 const OPENKEY = 'lw-open-' + T, LASTKEY = 'lw-last-' + T;
 const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 $('#main').innerHTML = SEC.map(([id, t, hint, f], i) => `<section class="panel" id="p-${id}"><button class="ph" data-t="${id}" aria-expanded="false" aria-controls="pb-${id}"><span class="num">${i + 1}</span><span class="tw"><b>${t}</b><small>${hint}</small></span><span class="chev" aria-hidden="true"></span></button><div class="pb" id="pb-${id}">${f()}</div></section>`).join('');
-$('#jlist').innerHTML = SEC.map(([id, t], i) => `<button data-j="${id}"><span>${i + 1}</span>${t}</button>`).join('');
+$('#main').insertAdjacentHTML('afterbegin', `<nav class="toc" id="toc" aria-label="What's on this page"><b>What's on this page</b><div>${SEC.map(([id, t], i) => `<button data-j="${id}"><span>${i + 1}</span>${t}</button>`).join('')}</div></nav>`);
+$$('.pb').forEach((pb) => pb.insertAdjacentHTML('beforeend', '<button class="totop" type="button">Back to the list ↑</button>'));
 function setOpen(id, on) {
   const p = $('#p-' + id); if (!p) return;
   p.classList.toggle('on', on); $('.ph', p).setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -397,9 +400,12 @@ function show(id, scroll) {
   if (scroll) requestAnimationFrame(() => $('#p-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 $$('.ph').forEach((b) => b.onclick = () => { const id = b.dataset.t, on = !$('#p-' + id).classList.contains('on'); setOpen(id, on); if (on) { store.set(LASTKEY, id); history.replaceState(null, '', '#' + id); } });
-$('#jump').onclick = () => $('#jsheet').classList.add('on');
-$('#jsheet').onclick = (e) => { const b = e.target.closest('[data-j]'); $('#jsheet').classList.remove('on'); if (b) { history.replaceState(null, '', '#' + b.dataset.j); show(b.dataset.j, true); } };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#jsheet').classList.remove('on'); });
+$('#toc').onclick = (e) => { const b = e.target.closest('[data-j]'); if (b) { history.replaceState(null, '', '#' + b.dataset.j); show(b.dataset.j, true); } };
+$('#main').addEventListener('click', (e) => { if (e.target.closest('.totop')) $('#toc').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+// asking for a change lives with the product, not floating over the page
+{ const c = $('#chg'), left = M.changes_left; c.hidden = false;
+  $('#pb-product .totop').insertAdjacentHTML('beforebegin', `<div class="qs" id="chgbox"><span class="eyebrow">Changes</span><b>Want something changed for you?</b><p>Say what to change and it's done for you${left != null ? `. You have ${left} free change${left === 1 ? '' : 's'} left` : ''}.</p></div>`);
+  $('#chgbox').append(c); }
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 }) : null;
 function reveal() { $$('.panel.on .rv:not(.in)').forEach((el, i) => { el.style.transitionDelay = Math.min(i, 6) * 60 + 'ms'; io ? io.observe(el) : el.classList.add('in'); }); }
 
