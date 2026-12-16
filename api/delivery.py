@@ -302,7 +302,7 @@ class handler(BaseHTTPRequestHandler):
                     return self.send(200, cf["html"].encode(), "text/html; charset=utf-8", {"Content-Security-Policy": CSP, "Cache-Control": "no-store"})
                 if f in ("download", "download_free"):
                     return self.send(200, cf["html"].encode(), "text/html; charset=utf-8",
-                                     {"Content-Disposition": f'attachment; filename="{slug_of(b, part)}.html"', "Cache-Control": "no-store"})
+                                     {"Content-Disposition": 'attachment; filename="index.html"', "Cache-Control": "no-store"})  # hosts serve index.html at the address itself
                 if f == "edit" and (q.get("part") or [""])[0] != "build":
                     free = part == "free" or (part == "product" and bool(soft_rpc("bb_file", {"p_token": token, "p_part": "free"})))
                     return self.send(200, custom_editor_render(token, title_of(b, part), part, custom.fields(cf["html"]), int(cf.get("versions") or 0), free).encode(),
