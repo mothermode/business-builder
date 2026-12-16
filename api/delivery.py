@@ -126,9 +126,27 @@ def soft_rpc(fn, args):
         return None
 
 
+XPART = re.compile(r"^x:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def part_of(q, f=""):
+    """Which file a request is about: the product, the free tool, or an extra product (x:<extra id>)."""
+    raw = (q.get("part") or [""])[0].lower()
+    return "free" if raw == "free" or f == "download_free" else raw if XPART.match(raw) else "product"
+
+
+def title_of(b, part="product"):
+    if part == "free":
+        return (b.get("lead_magnet") or {}).get("title") or "Your free tool"
+    if part.startswith("x:"):
+        for e in (b.get("_meta") or {}).get("extras") or []:
+            if str(e.get("id")) == part[2:]:
+                return ((e.get("build") or {}).get("product") or {}).get("title") or (e.get("brief") or {}).get("name") or "Your product"
+    return (b.get("product") or {}).get("title") or b.get("name") or "Your product"
+
+
 def slug_of(b, part="product"):
-    title = ((b.get("lead_magnet") or {}).get("title") if part == "free" else (b.get("product") or {}).get("title")) or b.get("name") or "product"
-    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40] or "product"
+    return re.sub(r"[^a-z0-9]+", "-", title_of(b, part).lower()).strip("-")[:40] or "product"
 
 
 def page(token, b):
@@ -162,7 +180,7 @@ class handler(BaseHTTPRequestHandler):
         if n > 4_400_000:
             return J(413, {"ok": False, "error": "That's too much to save in one go. Try smaller photos."})
         body = json.loads(self.rfile.read(n) or b"{}")
-        part = "free" if (q.get("part") or [""])[0] == "free" else "product"
+        part = part_of(q)
         if f == "moved":
             url = str(body.get("url") or "").strip()
             if url and "://" not in url:
@@ -272,7 +290,7 @@ class handler(BaseHTTPRequestHandler):
             b = sample_build() if token == SAMPLE else rpc("bb_delivery", {"p_token": token})
             if not b:
                 return self.send(404, "This build isn't ready yet, or the link is wrong. Email hello@launchwellco.com.".encode(), "text/plain; charset=utf-8")
-            part = "free" if (q.get("part") or [""])[0] == "free" or f == "download_free" else "product"
+            part = part_of(q, f)
             cf = None if token == SAMPLE else soft_rpc("bb_file", {"p_token": token, "p_part": part})
             if f == "":
                 if cf:
@@ -286,8 +304,8 @@ class handler(BaseHTTPRequestHandler):
                     return self.send(200, cf["html"].encode(), "text/html; charset=utf-8",
                                      {"Content-Disposition": f'attachment; filename="{slug_of(b, part)}.html"', "Cache-Control": "no-store"})
                 if f == "edit" and (q.get("part") or [""])[0] != "build":
-                    free = part == "free" or bool(soft_rpc("bb_file", {"p_token": token, "p_part": "free"}))
-                    return self.send(200, custom_editor_render(token, b, part, custom.fields(cf["html"]), int(cf.get("versions") or 0), free).encode(),
+                    free = part == "free" or (part == "product" and bool(soft_rpc("bb_file", {"p_token": token, "p_part": "free"})))
+                    return self.send(200, custom_editor_render(token, title_of(b, part), part, custom.fields(cf["html"]), int(cf.get("versions") or 0), free).encode(),
                                      "text/html; charset=utf-8", {"Cache-Control": "no-store"})
                 if f == "photo":
                     uri = custom.photo(cf["html"], (q.get("id") or [""])[0])

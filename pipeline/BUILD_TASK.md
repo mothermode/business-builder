@@ -428,10 +428,7 @@ the product idea name, "plus 30 new posts", and a button to `https://launchwellc
 
 ## 8. Extras (every run)
 
-(Extras are still made with the older screen engine for now. Do not take new extras for bespoke builds until this
-section is updated: if one is waiting for a bespoke build, email hello@launchwellco.com and leave it waiting.)
-
-An extra is another product for the same business: same name, look and template, its own quick start link,
+An extra is another product for the same business: same name and brand, its own file and its own starter link,
 sales copy and 10 launch posts. A$79, or A$49 for members.
 
 ```sql
@@ -447,20 +444,25 @@ drop's `idea` too) and `parent_build`. Research the product the same way as sect
 the gap). Write:
 
 ```
-product: same shape and rules as the build's product (section 3c), 4 to 8 screens, connected logic, sources on facts
+product: {bespoke: true, title, subtitle, screens[4 to 8]: {title, summary}}   the list of its parts, as in section 3c.
+  The product itself is its own file, designed and built exactly as section 3d says (photos, one file, every rule),
+  in the same fonts and colours as the buyer's first product so the two sit together as one brand, with its own layout
 sales: {headline (<=9 words), sub (<=16), bullets[4-6], description (<=90), price_aud}
 posts[10]: launch posts, same post shape and rules, days 1 to 10, their pillars
 ```
 
-If the request is a whole new business, unlawful, or something the engine can't make, set `status = 'declined'`,
+If the request is a whole new business or unlawful, set `status = 'declined'`,
 put the reason in `meta.reply`, refund it in Stripe (ask Abbi first), and email them.
 
-Check: `python3 -I scripts/validate_build.py --extra extra.json build.json` until OK, then run the claims check
-(section 4, step 2) and render the product at phone width.
+Check: `python3 -I scripts/validate_build.py --extra extra.json build.json` and `--file product.html` until OK, then run
+section 4 steps 2 and 5 to 7 on it. Upload the file before saving: `select business_builder.upload_ticket('<order_id>', 'x:<extra id>');`
+then `curl -sS -X PUT --data-binary @product.html "https://launchwellco.com/api/upload?ticket=<ticket>"` until it answers ok.
+Use `meta = meta || jsonb_build_object('starter_until', now() + interval '60 days')` in the update below.
 
 ```sql
 update business_builder.extras set build = '<json>'::jsonb, status = 'delivered', delivered_at = now() where id = '<id>';
 ```
 
 Open `https://launchwellco.com/p/<product_token>/` and `/b/<access_token>#member` and confirm both load. Email them:
-subject "Your new product is ready", its name, the quick start link, and a button to their build page.
+subject "Your new product is ready", its name, the starter link (live for 60 days, with the file to download and
+keep on their build page), and a button to their build page.

@@ -7,11 +7,10 @@ import html
 import json
 
 
-def render(token, b, part, fields, versions, has_free):
-    name = (b.get("lead_magnet") or {}).get("title") if part == "free" else (b.get("product") or {}).get("title")
+def render(token, name, part, fields, versions, has_free):
     data = json.dumps({"token": token, "part": part, "fields": fields, "versions": versions, "free": has_free},
                       ensure_ascii=False).replace("</", "<\\/")
-    return TEMPLATE.replace("{{NAME}}", html.escape(name or b.get("name") or "Your product")).replace("{{DATA}}", data)
+    return TEMPLATE.replace("{{NAME}}", html.escape(name or "Your product")).replace("{{DATA}}", data)
 
 
 TEMPLATE = r"""<!doctype html>
