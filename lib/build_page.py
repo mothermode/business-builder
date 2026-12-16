@@ -81,8 +81,22 @@ p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 .tabs .in{max-width:1120px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:12px 22px;scrollbar-width:none}.tabs .in::-webkit-scrollbar{display:none}
 .tabs button{border:0;background:transparent;white-space:nowrap;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;color:color-mix(in srgb,var(--t) 70%,transparent);transition:all .25s}
 .tabs button.on{background:var(--p);color:var(--on);box-shadow:0 8px 18px color-mix(in srgb,var(--p) 35%,transparent)}
-main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
-.panel{display:none}.panel.on{display:block;animation:up .5s both}
+.tabs{display:none}
+main{max-width:1120px;margin:0 auto;padding:26px 16px 120px;display:grid;gap:12px}
+.panel{background:color-mix(in srgb,var(--bg) 60%,#fff);border:1px solid color-mix(in srgb,var(--t) 10%,transparent);border-radius:24px;scroll-margin-top:12px;min-width:0}
+.ph{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:transparent;border:0;padding:18px 20px;font:inherit;color:inherit;cursor:pointer}
+.ph .num{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
+.ph b{display:block;font-family:var(--fh);font-size:21px;line-height:1.15}.ph small{display:block;opacity:.7;font-size:14px;margin-top:3px}
+.ph .tw{flex:1;min-width:0}.ph .chev{flex:none;width:12px;height:12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;opacity:.55;margin-right:4px}
+.panel.on .ph .chev{transform:rotate(-135deg)}.panel.on .ph .num{background:var(--p);color:var(--on)}
+.pb{display:none;padding:6px 20px 26px;min-width:0}.panel.on .pb{display:block;animation:up .35s both}
+.jump{position:fixed;left:18px;bottom:18px;z-index:30;border:0;border-radius:999px;background:var(--p);color:var(--on);padding:13px 18px;font:inherit;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.25);cursor:pointer}
+.jsheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:none;align-items:flex-end}.jsheet.on{display:flex}
+.jsheet div{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.jsheet h3{margin:4px 6px 10px;font-size:22px}.jsheet button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid color-mix(in srgb,var(--t) 10%,transparent);padding:14px 6px;font:inherit;font-size:17px;color:inherit;cursor:pointer}
+.jsheet button span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
+.resume{display:inline-flex;gap:8px;align-items:center;margin-top:14px;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-weight:600;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p);cursor:pointer}
+@media(max-width:720px){.pb{padding:4px 14px 22px}.ph{padding:16px 14px}.pb .sh h2{font-size:26px}}
 .sh{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 26px;flex-wrap:wrap}
 .sh h2{font-size:clamp(36px,5vw,56px);color:var(--p)}.sh p{max-width:46ch;opacity:.8}
 .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--a);margin-bottom:10px;display:block}
@@ -298,6 +312,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity
  </div></section>
 <nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
 <main id="main"></main>
+<button class="jump" id="jump" aria-haspopup="dialog">Jump to…</button>
+<div class="jsheet" id="jsheet" role="dialog" aria-label="Jump to a section"><div><h3>Jump to</h3><nav id="jlist"></nav></div></div>
 <button class="chg" id="chg">Change something</button>
 <footer>Built with Launchwell. The business, brand and product are yours to use, change and sell. Questions: hello@launchwellco.com</footer>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
@@ -353,15 +369,37 @@ if (M.handover) {
 $('#facts').innerHTML = [M.handover ? 'One file, yours to keep' : nScr + ' screens', 'Works on any phone', SA.price_aud ? 'Sells for $' + SA.price_aud : ''].filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join('');
 $('#floaters').innerHTML = `<div class="chip-f cf1">Your product<b>${esc(P.title || '')}</b></div>${SA.price_aud ? `<div class="chip-f cf2">Price<b>A$${esc(SA.price_aud)}</b></div>` : ''}<div class="chip-f cf3">Your launch<b>14 days</b></div>`;
 
-// sections
+// sections: one page, in the order a buyer needs them. Each opens and closes; the jump menu goes straight to any of them.
 const SEC = [
- ['plan', 'Your plan', planHtml], ['product', 'Your product', productHtml], ['brand', 'Brand kit', brandHtml],
- ['sales', 'Sales page', salesHtml], ['emails', 'Emails', emailsHtml], ['posts', '30 days of posts', postsHtml], ['setup', 'Set it up', setupHtml], ['launch', '14 days', launchHtml], ['website', 'Website', websiteHtml], ['member', 'Membership', memberHtml]];
-$('#tabs').innerHTML = SEC.map(([id, t]) => `<button data-t="${id}">${t}</button>`).join('');
-$('#main').innerHTML = SEC.map(([id, t, f]) => `<section class="panel" id="p-${id}">${f()}</section>`).join('');
-function show(id, scroll) { if (!SEC.some((s) => s[0] === id)) id = 'plan'; $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === id)); $$('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + id));
-  $(`.tabs button[data-t="${id}"]`).scrollIntoView({ inline: 'center', block: 'nearest' }); reveal(); if (scroll) window.scrollTo({ top: $('.tabs').offsetTop, behavior: 'smooth' }); }
-$$('.tabs button').forEach((b) => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.t); show(b.dataset.t, true); });
+ ['product', 'Your product', 'See it, sell it, download it, move it to your own address', productHtml],
+ ['setup', 'Set up your shop', 'Your shop, payments and emails, one step at a time', setupHtml],
+ ['launch', 'Your 14 day launch', 'One small job a day', launchHtml],
+ ['posts', '30 days of posts', 'Hooks, on-screen text, captions and hashtags', postsHtml],
+ ['sales', 'Sales page copy', 'Ready to paste into your shop', salesHtml],
+ ['emails', 'Emails and your free tool', 'What to send before and after someone buys', emailsHtml],
+ ['brand', 'Brand kit', 'Colours, fonts, logo and your voice', brandHtml],
+ ['plan', 'Your business plan', 'Who it is for, the research and your pricing', planHtml],
+ ['website', 'Website', 'A one-page site for your product', websiteHtml],
+ ['member', 'Membership and extras', 'Monthly drops and more products', memberHtml]];
+const OPENKEY = 'lw-open-' + T, LASTKEY = 'lw-last-' + T;
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+$('#main').innerHTML = SEC.map(([id, t, hint, f], i) => `<section class="panel" id="p-${id}"><button class="ph" data-t="${id}" aria-expanded="false" aria-controls="pb-${id}"><span class="num">${i + 1}</span><span class="tw"><b>${t}</b><small>${hint}</small></span><span class="chev" aria-hidden="true"></span></button><div class="pb" id="pb-${id}">${f()}</div></section>`).join('');
+$('#jlist').innerHTML = SEC.map(([id, t], i) => `<button data-j="${id}"><span>${i + 1}</span>${t}</button>`).join('');
+function setOpen(id, on) {
+  const p = $('#p-' + id); if (!p) return;
+  p.classList.toggle('on', on); $('.ph', p).setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) { $$('iframe[data-src]', p).forEach((f) => { if (!f.src) f.src = f.dataset.src; }); reveal(); }
+  store.set(OPENKEY, $$('.panel.on').map((x) => x.id.slice(2)));
+}
+function show(id, scroll) {
+  if (!SEC.some((s) => s[0] === id)) return;
+  setOpen(id, true); store.set(LASTKEY, id);
+  if (scroll) requestAnimationFrame(() => $('#p-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+$$('.ph').forEach((b) => b.onclick = () => { const id = b.dataset.t, on = !$('#p-' + id).classList.contains('on'); setOpen(id, on); if (on) { store.set(LASTKEY, id); history.replaceState(null, '', '#' + id); } });
+$('#jump').onclick = () => $('#jsheet').classList.add('on');
+$('#jsheet').onclick = (e) => { const b = e.target.closest('[data-j]'); $('#jsheet').classList.remove('on'); if (b) { history.replaceState(null, '', '#' + b.dataset.j); show(b.dataset.j, true); } };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#jsheet').classList.remove('on'); });
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 }) : null;
 function reveal() { $$('.panel.on .rv:not(.in)').forEach((el, i) => { el.style.transitionDelay = Math.min(i, 6) * 60 + 'ms'; io ? io.observe(el) : el.classList.add('in'); }); }
 
@@ -403,7 +441,7 @@ function handoverHtml() {
     : `<b>Your starter link has ended</b><p>Download your file, put it online with the steps below, then paste your new address here and the old link will forward to it.</p>`;
   return `<div class="sh"><div><span class="eyebrow">Your product</span><h2>${esc(P.title)}</h2></div><p>${esc(P.subtitle || '')}</p></div>
   <div class="prod"><div class="phone rv"><iframe data-src="${app}" title="Your product, live"></iframe></div>
-   <div><p style="font-size:18px">It's live on the left. Tap around, fill it in, break it. Everything saves on the phone it's used on.</p>
+   <div><p style="font-size:18px">This is your product, live. Tap around, fill it in, break it. Everything saves on the phone it's used on.</p>
     <div class="scr">${(P.screens || []).map((s) => `<div class="rv"><span class="ic">•</span><span><b>${esc(s.title)}</b><small>${esc(s.summary || '')}</small></span></div>`).join('')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/b/${T}/download">Download your product file</a><a class="btn gh" href="/b/${T}/edit">Edit it</a><a class="btn gh" href="${app}" target="_blank" rel="noopener">Open full screen ↗</a></div>
     <div class="note"><b>It's one file, and it's yours.</b> The design, the photos and everything it does are inside it. Keep a copy somewhere safe.${H.free ? ` Your free tool is a file too: <a href="/b/${T}/download-free" style="color:var(--p);font-weight:700">download it</a>.` : ''}</div>
@@ -779,8 +817,11 @@ $('#chg').onclick = () => {
     else { send.disabled = false; toast(r.error === 'used' ? 'No free changes left' : r.error === 'expired' ? 'The change window has closed' : 'That didn\'t send. Try again.'); }
   };
 };
-// load the second phone only when the product tab opens
-$$('.tabs button').forEach((b) => b.addEventListener('click', () => $$('iframe[data-src]').forEach((f) => { if (['product', 'emails', 'website'].includes(b.dataset.t) && !f.src && f.closest('.panel').id === 'p-' + b.dataset.t) f.src = f.dataset.src; })));
-show(location.hash.slice(1), false);
+// open what they had open last time (first visit: the first two), then go to the section in the link if there is one
+(store.get(OPENKEY) || ['product', 'setup']).forEach((id) => setOpen(id, true));
+const lastSec = store.get(LASTKEY), lastT = lastSec && (SEC.find((x) => x[0] === lastSec) || [])[1];
+if (lastT && $('.start-after')) { $('.start-after').insertAdjacentHTML('afterend', `<button class="resume" id="resume">Pick up where you left off: ${lastT} ↓</button>`); $('#resume').onclick = () => show(lastSec, true); }
+if (location.hash.length > 1) show(location.hash.slice(1), true);
+window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
 if (['#product', '#emails', '#website'].includes(location.hash)) $$('.panel.on iframe[data-src]').forEach((f) => f.src = f.dataset.src);
 </script></body></html>"""
