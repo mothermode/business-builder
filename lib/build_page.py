@@ -48,7 +48,7 @@ p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
 
 /* hero */
-.hero{position:relative;overflow:hidden;color:var(--on);background:radial-gradient(ellipse 70% 80% at 80% 40%,color-mix(in srgb,var(--p) 70%,#fff) 0%,var(--p) 45%,color-mix(in srgb,var(--p) 70%,#000) 100%);padding:28px 22px 0}
+.hero{position:relative;overflow:hidden;color:var(--t);background:var(--bg);padding:28px 22px 0;border-bottom:1px solid color-mix(in srgb,var(--t) 10%,transparent)}.hero .glow{display:none}.hero h1{color:var(--p)}
 .glow{position:absolute;border-radius:50%;filter:blur(10px);pointer-events:none;animation:drift 9s ease-in-out infinite}
 .g1{width:380px;height:380px;right:-120px;top:-120px;background:radial-gradient(circle,color-mix(in srgb,var(--a) 70%,transparent),transparent 65%)}
 .g2{width:300px;height:300px;left:-140px;bottom:-60px;background:radial-gradient(circle,color-mix(in srgb,var(--s) 60%,transparent),transparent 65%);animation-delay:-4s}
@@ -59,15 +59,20 @@ p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 .hero .tag{font-size:clamp(18px,2vw,22px);opacity:.9;max-width:30ch;animation:up .9s .2s both}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 10px;animation:up .9s .3s both}
 .b1,.b2{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:15px 24px;font-weight:600;text-decoration:none;border:0;transition:transform .2s,box-shadow .2s}
-.b1{background:var(--bg);color:var(--p);box-shadow:0 14px 30px rgba(0,0,0,.25)}.b2{background:transparent;color:var(--on);border:1px solid color-mix(in srgb,var(--on) 45%,transparent)}
+.b1{background:var(--p);color:var(--on)}.b2{background:transparent;color:var(--t);border:1.5px solid color-mix(in srgb,var(--t) 28%,transparent)}
 .b1:hover,.b2:hover{transform:translateY(-2px)}
 .facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;animation:up .9s .4s both}
-.facts span{font-size:13px;padding:7px 13px;border-radius:999px;background:color-mix(in srgb,var(--on) 14%,transparent);backdrop-filter:blur(6px)}
-.stage{position:relative;height:600px;perspective:1400px;align-self:end}
-.phone{position:absolute;left:50%;bottom:-40px;margin-left:-160px;width:320px;height:640px;border-radius:52px;background:#0c0f14;padding:12px;box-shadow:0 60px 120px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08) inset;animation:float 7s ease-in-out infinite;transform-style:preserve-3d}
+.facts span{font-size:13px;padding:7px 13px;border-radius:999px;background:color-mix(in srgb,var(--p) 10%,transparent)}
+.stage{position:relative;height:600px;align-self:end}
+.start{list-style:none;margin:26px 0 6px;padding:0;display:grid;gap:12px;max-width:520px}
+.start li{background:#fff;border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:34px 1fr;gap:4px 12px;align-items:start;box-shadow:0 1px 0 color-mix(in srgb,var(--t) 8%,transparent)}
+.start .n{grid-row:1/4;width:34px;height:34px;border-radius:50%;background:var(--p);color:var(--on);display:grid;place-items:center;font-weight:700}
+.start b{font-size:18px}.start p{margin:0;opacity:.75;font-size:15px}.start .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.start .b1,.start .b2{padding:12px 18px;font-size:15px;cursor:pointer;font-family:inherit}.start-after{max-width:520px;opacity:.75;font-size:15px;margin:14px 0 0}
+.phone{position:absolute;left:50%;bottom:-40px;margin-left:-160px;width:320px;height:640px;border-radius:52px;background:#0c0f14;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.18)}
 .phone{padding-top:34px}.phone::before{content:"";position:absolute;top:12px;left:50%;width:84px;height:16px;margin-left:-42px;border-radius:20px;background:#0c0f14;z-index:2}
 .phone iframe{width:100%;height:100%;border:0;border-radius:41px;background:var(--bg)}
-.chip-f{position:absolute;z-index:3;background:var(--bg);color:var(--t);border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px rgba(0,0,0,.25);font-size:13px;animation:pop .7s both}
+.chip-f{display:none;position:absolute;z-index:3;background:var(--bg);color:var(--t);border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px rgba(0,0,0,.25);font-size:13px;animation:pop .7s both}
 .chip-f b{display:block;font-family:var(--fh);font-size:22px;color:var(--p)}
 .cf1{left:-3%;top:380px;animation-delay:.6s}.cf2{right:-3%;top:110px;animation-delay:.8s}.cf3{right:-1%;bottom:100px;animation-delay:1s}
 
@@ -275,7 +280,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 footer{max-width:1120px;margin:0 auto;padding:0 22px 40px;font-size:13px;opacity:.6}
 
 @media(max-width:900px){
- .hin{grid-template-columns:1fr;min-height:0;padding-top:10px}.stage{height:460px;margin-top:10px}
+ .hin{grid-template-columns:1fr;min-height:0;padding:10px 0 26px}.stage{display:none}.hero h1{font-size:44px}
  .phone{width:250px;height:500px;margin-left:-125px;border-radius:42px;bottom:-60px}.phone iframe{border-radius:32px}
  .cf1,.cf3{display:none}.cf2{right:0;top:120px}
  .bento{grid-template-columns:1fr 1fr}.c2,.c3,.c4,.c6{grid-column:span 2}
@@ -334,7 +339,18 @@ if (M.sample) {
 $('#hName').textContent = B.name; $('#hTag').textContent = B.tagline || ''; $('#openApp').href = app; $('#dl').href = '/b/' + T + '/download'; $('#edit').href = '/b/' + T + '/edit';
 $('#ph').src = app;
 const nScr = (P.screens || []).length;
-$('#facts').innerHTML = [nScr + ' screens', 'Works on any phone', SA.price_aud ? 'Sells for A$' + SA.price_aud : ''].filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join('');
+if (M.handover) {
+  const H = M.handover, link = location.origin + '/p/' + M.product_token + '/', days = Math.ceil((new Date(H.starter_until) - Date.now()) / 864e5);
+  const sell = H.moved_url ? `<p>Your product lives at your own address now. Your starter link forwards there.</p><div class="row"><button class="b1" data-copy="${esc(H.moved_url)}">Copy your link</button></div>`
+    : days > 0 ? `<p>Give this link to your customers. It's live for ${days} more day${days === 1 ? '' : 's'}.</p><div class="row"><button class="b1" data-copy="${esc(link)}">Copy your starter link</button></div>`
+    : `<p>Your starter link has ended. Put your file on your own address to keep selling.</p><div class="row"><a class="b1" href="#product">Show me how</a></div>`;
+  $('.hero .cta').outerHTML = `<ol class="start">
+   <li><span class="n">1</span><b>Look at your product</b><p>This is what your customers get.</p><div class="row"><a class="b1" href="${app}" target="_blank" rel="noopener">Open your product ↗</a></div></li>
+   <li><span class="n">2</span><b>Start selling it</b>${sell}</li>
+   <li><span class="n">3</span><b>Make it yours</b><p>Change any wording, price, photo or colour. The file is yours to download and keep.</p><div class="row"><a class="b2" href="/b/${T}/edit">Edit it</a><a class="b2" href="/b/${T}/download">Download the file</a></div></li>
+  </ol><p class="start-after">Your sales copy, posts, emails and set up steps are in the sections below.</p>`;
+}
+$('#facts').innerHTML = [M.handover ? 'One file, yours to keep' : nScr + ' screens', 'Works on any phone', SA.price_aud ? 'Sells for $' + SA.price_aud : ''].filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join('');
 $('#floaters').innerHTML = `<div class="chip-f cf1">Your product<b>${esc(P.title || '')}</b></div>${SA.price_aud ? `<div class="chip-f cf2">Price<b>A$${esc(SA.price_aud)}</b></div>` : ''}<div class="chip-f cf3">Your launch<b>14 days</b></div>`;
 
 // sections
