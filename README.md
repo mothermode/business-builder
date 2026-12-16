@@ -46,3 +46,17 @@ and emails; hide, reorder and add sections; look, layout, her own colours and a 
 tagline and price. `lib/editor.py` reshapes every edit onto the stored build, so ids, formulas, sources and structure can't be broken,
 and the product must still render before it saves. Saves go through `bb_save_build` (`supabase/009_editor.sql`), which keeps the last
 ten versions for Undo. The hosted product, quick start link, zip and PDF editions all render from the build JSON, so one save updates all of them.
+
+## Bespoke products (Dec 2026, branch `bespoke-products`)
+
+Each product is now designed for its own business idea and built as one self-contained HTML file (`pipeline/BUILD_TASK.md` section 3d;
+the standard is `samples/bespoke/`). The file is the handover: the buyer downloads it from her build page and hosts it anywhere.
+- `lib/custom.py`: finds every piece of wording, value, photo and colour in any product file, applies like-for-like edits, and
+  checks a file before upload (`python3 -I scripts/validate_build.py --file product.html`).
+- `/b/<token>/edit` is her editor for the file (`lib/custom_editor_page.py`); `/api/delivery?t=<token>&f=edit&part=build` is the older
+  editor for sales copy, posts and emails.
+- `/p/<product_token>/` is the starter link: live for 60 days from delivery, then a "this product has moved" page. Once she pastes
+  her new address on her build page it forwards there for good.
+- `/api/upload?ticket=...`: the build task uploads product files with a 45 minute ticket from `business_builder.upload_ticket`.
+- Needs `supabase/012_bespoke_products.sql` (new tables and functions only). Builds made with the older engine are untouched.
+- `python3 tests/local_server.py` runs it all locally against a stand-in database.

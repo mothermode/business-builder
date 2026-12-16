@@ -37,6 +37,8 @@ from lib.build_page import render  # noqa: E402
 from engine.pdf import pdf_html  # noqa: E402
 from lib import editor  # noqa: E402
 from lib.editor_page import render as editor_render  # noqa: E402
+from lib import custom  # noqa: E402
+from lib.custom_editor_page import render as custom_editor_render  # noqa: E402
 
 TOKEN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 GF = {"Fraunces": "Fraunces:wght@600", "Cormorant Garamond": "Cormorant+Garamond:wght@600", "Bricolage Grotesque": "Bricolage+Grotesque:wght@700",
@@ -106,6 +108,29 @@ def sample_product(b):
             "brand": {"bio": (b.get("brand") or {}).get("bio")}, "site": b.get("site")}
 
 
+# Bespoke products are one self-contained file. They can't load or send anything except Google Fonts.
+CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src https://fonts.gstatic.com data:; img-src data: blob:; media-src data: blob:; connect-src 'none'; "
+       "base-uri 'none'; form-action 'none'")
+ENDED = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>This product has moved</title><body style="margin:0;font:17px/1.5 system-ui,sans-serif;background:#faf7f2;color:#222;display:grid;min-height:100vh;place-items:center">
+<div style="max-width:420px;padding:32px;text-align:center"><h1 style="font-size:26px;margin:0 0 12px">This product has moved</h1>
+<p style="margin:0">This link is no longer in use. Contact the seller you bought it from and they'll send you the new link.</p></div></body></html>"""
+
+
+def soft_rpc(fn, args):
+    """An rpc that answers None when the function isn't there yet or the call fails, so older builds keep working."""
+    try:
+        return rpc(fn, args)
+    except Exception:
+        return None
+
+
+def slug_of(b, part="product"):
+    title = ((b.get("lead_magnet") or {}).get("title") if part == "free" else (b.get("product") or {}).get("title")) or b.get("name") or "product"
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40] or "product"
+
+
 def page(token, b):
     return render(token, b)
 
@@ -129,6 +154,38 @@ class handler(BaseHTTPRequestHandler):
         else:
             out = {"ok": False, "error": "That didn't save. Try again in a minute."}
         self.send(200, json.dumps(out).encode(), "application/json", {"Cache-Control": "no-store"})
+
+    def custom_post(self, token, f, q):
+        """The bespoke product's editor: preview and save like-for-like edits to her file, undo, and set where she moved it."""
+        J = lambda code, o: self.send(code, json.dumps(o).encode(), "application/json", {"Cache-Control": "no-store"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 4_400_000:
+            return J(413, {"ok": False, "error": "That's too much to save in one go. Try smaller photos."})
+        body = json.loads(self.rfile.read(n) or b"{}")
+        part = "free" if (q.get("part") or [""])[0] == "free" else "product"
+        if f == "moved":
+            url = str(body.get("url") or "").strip()
+            if url and "://" not in url:
+                url = "https://" + url
+            out = rpc("bb_set_moved", {"p_token": token, "p_part": part, "p_url": url})
+            if not (out and out.get("ok")):
+                out = {"ok": False, "error": "Paste the full address your product now lives at, starting with https://"}
+            return J(200, out)
+        if f == "cundo":
+            return J(200, rpc("bb_undo_file", {"p_token": token, "p_part": part}))
+        cf = rpc("bb_file", {"p_token": token, "p_part": part})
+        if not cf:
+            return J(404, {"ok": False, "error": "This product couldn't be found."})
+        try:
+            doc = custom.apply(cf["html"], body.get("edits") or {})
+        except custom.EditError as e:
+            return J(400, {"ok": False, "error": str(e)})
+        if f == "cpreview":
+            return self.send(200, doc.encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+        out = rpc("bb_save_file", {"p_token": token, "p_part": part, "p_html": doc})
+        if not (out and out.get("ok")):
+            out = {"ok": False, "error": "That didn't save. Try again in a minute."}
+        J(200, out)
 
     def save_site(self, token, body):
         b = rpc("bb_delivery", {"p_token": token})
@@ -190,6 +247,17 @@ class handler(BaseHTTPRequestHandler):
                         return self.send(404, b"Not found", "text/plain")
                     return self.send(200, build_site(b, self.free_url(ptok))["index.html"], "text/html; charset=utf-8",
                                      {"Cache-Control": "public, max-age=60", "X-Robots-Tag": "all"})
+                part = "free" if (f == "free" or f.startswith("free_")) else "product"
+                st = soft_rpc("bb_starter", {"p_token": ptok, "p_part": part})
+                if st:
+                    if st.get("state") == "moved":
+                        return self.send(302, b"", "text/plain", {"Location": st["url"], "Cache-Control": "no-store"})
+                    if st.get("state") != "live":
+                        return self.send(410, ENDED.encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+                    if f not in ("app", "", "index.html", "free", "free_", "free_index.html"):
+                        return self.send(404, b"Not found", "text/plain")
+                    return self.send(200, st["html"].encode(), "text/html; charset=utf-8",
+                                     {"Content-Security-Policy": CSP, "Cache-Control": "public, max-age=60"})
                 b = rpc("bb_product", {"p_token": ptok})
                 if not b:
                     return self.send(404, b"Not found", "text/plain")
@@ -204,8 +272,32 @@ class handler(BaseHTTPRequestHandler):
             b = sample_build() if token == SAMPLE else rpc("bb_delivery", {"p_token": token})
             if not b:
                 return self.send(404, "This build isn't ready yet, or the link is wrong. Email hello@launchwellco.com.".encode(), "text/plain; charset=utf-8")
+            part = "free" if (q.get("part") or [""])[0] == "free" or f == "download_free" else "product"
+            cf = None if token == SAMPLE else soft_rpc("bb_file", {"p_token": token, "p_part": part})
             if f == "":
-                return self.send(200, page(token, b).encode(), "text/html; charset=utf-8")
+                if cf:
+                    free = soft_rpc("bb_file", {"p_token": token, "p_part": "free"})
+                    b["_meta"]["handover"] = {"starter_until": cf.get("starter_until"), "moved_url": cf.get("moved_url") or "", "free": bool(free)}
+                return self.send(200, page(token, b).encode(), "text/html; charset=utf-8", {"Cache-Control": "no-store"} if cf else None)
+            if cf:
+                if f in ("app", "index.html"):
+                    return self.send(200, cf["html"].encode(), "text/html; charset=utf-8", {"Content-Security-Policy": CSP, "Cache-Control": "no-store"})
+                if f in ("download", "download_free"):
+                    return self.send(200, cf["html"].encode(), "text/html; charset=utf-8",
+                                     {"Content-Disposition": f'attachment; filename="{slug_of(b, part)}.html"', "Cache-Control": "no-store"})
+                if f == "edit" and (q.get("part") or [""])[0] != "build":
+                    free = part == "free" or bool(soft_rpc("bb_file", {"p_token": token, "p_part": "free"}))
+                    return self.send(200, custom_editor_render(token, b, part, custom.fields(cf["html"]), int(cf.get("versions") or 0), free).encode(),
+                                     "text/html; charset=utf-8", {"Cache-Control": "no-store"})
+                if f == "photo":
+                    uri = custom.photo(cf["html"], (q.get("id") or [""])[0])
+                    m = re.match(r"data:(image/[a-z]+);base64,(.*)$", uri or "", re.S)
+                    if not m:
+                        return self.send(404, b"Not found", "text/plain")
+                    import base64
+                    return self.send(200, base64.b64decode(m.group(2)), m.group(1), {"Cache-Control": "no-store"})
+                if f in ("print", "phone", "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png"):
+                    return self.send(404, b"Not found", "text/plain")
             if f == "edit":
                 try:
                     versions = 0 if token == SAMPLE else int(rpc("bb_versions", {"p_token": token}) or 0)
@@ -254,6 +346,8 @@ class handler(BaseHTTPRequestHandler):
                     doc = editor.product_doc(nb, "free" if (q.get("part") or [""])[0] == "free" else None)
                     return self.send(200, build_interactive(doc)["index.html"], "text/html; charset=utf-8", {"Cache-Control": "no-store"})
                 return self.send(200, json.dumps({"ok": False, "error": "This is a sample build, so saving and changes are switched off."}).encode(), "application/json")
+            if f in ("cpreview", "csave", "cundo", "moved") and TOKEN.match(token):
+                return self.custom_post(token, f, q)
             if f not in ("change", "preview", "save", "undo", "site") or not TOKEN.match(token):
                 return self.send(404, b'{"ok":false}', "application/json")
             n = int(self.headers.get("Content-Length") or 0)

@@ -103,7 +103,7 @@ main{max-width:1120px;margin:0 auto;padding:40px 22px 90px}
 .metric{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--on) 10%,transparent)}.metric b{font-family:var(--fh);font-size:21px}.metric span{font-size:14px;opacity:.8}
 
 /* product */
-.prod{display:grid;grid-template-columns:380px 1fr;gap:40px;align-items:start}
+.prod{display:grid;grid-template-columns:380px 1fr;gap:40px;align-items:start}.prod>*{min-width:0}
 .prod .phone{position:relative;left:auto;bottom:auto;margin:0 auto;animation:none;transform:none}
 .scr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:22px 0}
 .scr div{background:#fff;border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center}
@@ -377,7 +377,36 @@ function researchHtml() {
    <div class="bx soft c3 rv"><span class="eyebrow">Price</span><p class="quote" style="font-size:22px">${esc(R.price_reasoning)}</p></div>
    <div class="bx c6 rv"><h3>Risks, and what to do about them</h3><div class="risk">${(R.risks || []).map((r) => `<div><b>${esc(r.risk)}</b><span>${esc(r.plan)}</span></div>`).join('')}</div></div>`;
 }
+// Bespoke builds: the product is one file that's hers to keep. The starter link sells it from day one, for 60 days.
+function handoverHtml() {
+  const H = M.handover, link = location.origin + '/p/' + M.product_token + '/';
+  const days = Math.ceil((new Date(H.starter_until) - Date.now()) / 864e5);
+  const until = new Date(H.starter_until).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const state = H.moved_url ? `<b>Your starter link now forwards to your own address</b><p>Anyone who opens the old link lands on <span style="word-break:break-all">${esc(H.moved_url)}</span>. That forwarding stays on.</p>`
+    : days > 0 ? `<b>Your starter link is live for ${days} more day${days === 1 ? '' : 's'}</b><p>Sell with it today. It opens just your product. It switches off on ${esc(until)}, so move your product to your own address before then (steps below).</p>`
+    : `<b>Your starter link has ended</b><p>Download your file, put it online with the steps below, then paste your new address here and the old link will forward to it.</p>`;
+  return `<div class="sh"><div><span class="eyebrow">Your product</span><h2>${esc(P.title)}</h2></div><p>${esc(P.subtitle || '')}</p></div>
+  <div class="prod"><div class="phone rv"><iframe data-src="${app}" title="Your product, live"></iframe></div>
+   <div><p style="font-size:18px">It's live on the left. Tap around, fill it in, break it. Everything saves on the phone it's used on.</p>
+    <div class="scr">${(P.screens || []).map((s) => `<div class="rv"><span class="ic">•</span><span><b>${esc(s.title)}</b><small>${esc(s.summary || '')}</small></span></div>`).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/b/${T}/download">Download your product file</a><a class="btn gh" href="/b/${T}/edit">Edit it</a><a class="btn gh" href="${app}" target="_blank" rel="noopener">Open full screen ↗</a></div>
+    <div class="note"><b>It's one file, and it's yours.</b> The design, the photos and everything it does are inside it. Keep a copy somewhere safe.${H.free ? ` Your free tool is a file too: <a href="/b/${T}/download-free" style="color:var(--p);font-weight:700">download it</a>.` : ''}</div>
+    <div class="qs rv"><span class="eyebrow">Starter link</span>${state}${H.moved_url ? '' : `<div class="qsrow"><code>${esc(link)}</code><button class="btn" data-copy="${esc(link)}">Copy</button></div>`}</div>
+    <div class="qs rv"><span class="eyebrow">Make it permanent</span><b>Put your product on your own address</b>
+     <ol style="margin:10px 0 0;padding-left:20px"><li>Download your product file (the button above).</li><li>Make a free account with a website host and upload the file.</li><li>Copy the address the host gives you.</li><li>Paste it below, then swap it into your shop's delivery email.</li></ol>
+     <form id="movedF" class="qsrow" style="margin-top:12px"><input id="movedU" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://your-new-address" value="${esc(H.moved_url)}" aria-label="Your product's new address" style="flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--t) 22%,transparent);font:inherit"><button class="btn">Save</button></form>
+     <p id="movedM" style="margin:8px 0 0;font-weight:700" role="status"></p></div></div></div>`;
+}
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'movedF') return;
+  e.preventDefault(); const m = $('#movedM'); m.textContent = 'Saving…';
+  const j = await (await fetch(`/api/delivery?t=${T}&f=moved`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: $('#movedU').value }) })).json().catch(() => ({}));
+  if (!j.ok) { m.textContent = j.error || "That didn't save. Try again in a minute."; return; }
+  m.textContent = j.url ? 'Saved. Your starter link now forwards there.' : 'Cleared. Your starter link shows your product again.';
+  setTimeout(() => location.reload(), 900);
+});
 function productHtml() {
+  if (M.handover) return handoverHtml();
   return `<div class="sh"><div><span class="eyebrow">Your product</span><h2>${esc(P.title)}</h2></div><p>${esc(P.subtitle || '')}</p></div>
   <div class="prod"><div class="phone rv"><iframe data-src="${app}" title="Your product, live"></iframe></div>
    <div><p style="font-size:18px">It's live on the left. Tap around, fill it in, break it. Everything saves on the phone it's used on.</p>

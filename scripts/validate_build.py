@@ -148,7 +148,7 @@ def check_extra(x, parent):
     need(4 <= len(s.get("bullets") or []) <= 6, "sales.bullets needs 4 to 6")
     pillars = {q.get("title") for q in (parent.get("blueprint") or {}).get("pillars") or [] if isinstance(q, dict)}
     errs += check_posts(x.get("posts") or [], pillars, "posts", 10)
-    if p.get("screens"):
+    if p.get("screens") and not p.get("bespoke"):
         try:
             files = build_interactive({**p, "look": parent.get("look"), "template": parent.get("template"), "brand": parent.get("name", "")})
             errs += [f"product: {w}" for w in WARNINGS]
@@ -252,7 +252,12 @@ def check(b):
     need(b.get("template") in TEMPLATE_IDS, "template must be one of " + ", ".join(TEMPLATE_IDS))
     p = b.get("product") or {}
     need(p.get("title"), "product.title missing")
-    need(len(p.get("screens") or []) >= 6, "product needs at least 6 screens")
+    if p.get("bespoke"):
+        # A bespoke product is its own file (checked with --file). Here `screens` only describes its parts for the build page and website.
+        need(4 <= len(p.get("screens") or []) <= 8, "a bespoke product needs 4 to 8 parts listed in product.screens")
+        need(all(sc.get("title") and sc.get("summary") for sc in p.get("screens") or []), "each bespoke part needs a title and a summary (what the customer does there)")
+    else:
+        need(len(p.get("screens") or []) >= 6, "product needs at least 6 screens")
     for i, sc in enumerate(p.get("screens") or []):
         if sc.get("type") == "quiz":
             errs += check_quiz(sc, f"product.screens[{i}]")
@@ -348,7 +353,7 @@ def check(b):
             m = re.search(rx, t, re.I | re.M)
             if m:
                 errs.append(f"{why} at {path}: {m.group(0)!r}")
-    if p.get("screens"):
+    if p.get("screens") and not p.get("bespoke"):
         try:
             files = build_interactive({**p, "look": b.get("look"), "template": b.get("template"), "brand": b.get("name", "")})
             errs += [f"product: {w}" for w in WARNINGS]
@@ -367,6 +372,10 @@ if __name__ == "__main__":
         if len(args) > 3:
             parent["_drops"] = json.loads(Path(args[3]).read_text())
         problems = (check_drop if args[0] == "--drop" else check_extra)(item, parent)
+    elif args and args[0] == "--file":
+        # --file product.html   a bespoke product file, checked the same way /api/upload checks it
+        from lib import custom
+        problems = custom.check(Path(args[1]).read_text())
     else:
         problems = check(json.loads(Path(args[0]).read_text()))
     if problems:

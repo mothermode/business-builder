@@ -61,12 +61,15 @@ Read `studio.notes` and act on anything reasonable in it.
 Search the web before writing any fact that could have changed (government schemes, platform fees,
 rules, prices). Never invent statistics, studies or quotes.
 
-The finished example to match for shape, length and voice is `tests/fixtures/build_example.json`.
-Read it before writing. Build JSON shape (word limits are enforced by the validator):
+The finished example to match for shape, length and voice of everything except the product is
+`tests/fixtures/build_example.json`. Read it before writing. The product itself is not written as JSON any more:
+it is designed and built as its own file (section 3d). Build JSON shape (word limits are enforced by the validator):
 
 ```
 name, tagline (<=9 words), look, template
-product: {title, subtitle (<=14), welcome (<=40), footer, screens[]}
+product: {bespoke: true, title, subtitle (<=14), welcome (<=40), footer,
+  screens[4 to 8]: {title, summary}}   NOT the product: a plain list of its parts and what the customer does in each,
+  written after the file is built, for the build page and the website
 blueprint: {
   summary (<=30), who: {line (<=30), details[3]}, why_you (<=28),
   problem: {before[3], after[3]}   short phrases
@@ -91,9 +94,9 @@ content_plan[30]: {day 1..30, objective Discovery|Authority|Bridging|Conversion|
   show (<=28: what to film or show, faceless unless the quiz says they're happy on camera), caption (<=120, ends with a CTA that fits the objective: save, comment, share, visit the profile or buy; never the same closing line more than 3 times),
   hashtags[5] (lowercase, niche to their audience, no generic tags like #love or #instagood)}
   Mix: roughly 12 reels, 10 carousels, 5 stories, 3 pins. Rotate the three pillars. Numbers in posts must match the product.
-lead_magnet: {title, promise, why, product}   a free 1 to 3 screen taster built with the same engine (usually a light
-  version of the product's most useful calculator or checklist). It must be genuinely useful alone and make the paid
-  product the obvious next step. It is served at /p/<product_token>/free/.
+lead_magnet: {title, promise, why, product: {bespoke: true, title, screens[1 to 3]: {title, summary}}}   a free taster,
+  built as its own small file in the same design as the product (section 3d). It must be genuinely useful alone and
+  make the paid product the obvious next step. It is served at /p/<product_token>/free/.
 emails: {setup[3-6]: {title, body}, pre[4-6], post[3-5]}, each email {when, trigger, subject, preview, body (<=150 words), cta}.
   pre: 1 delivers the free tool with {free link}, then introduce the buyer (true background only), the problem, the paid
   product with {planner link} (or {product link}), then objections and the honest refund line. post: delivery and first
@@ -111,33 +114,12 @@ costs[4 to 8]: {item, cost, note}   what it costs them to run: selling platform,
 launch_plan[14]: {day, title, body (<=22)}
 ```
 
-**Product logic must deliver what the sales page promises.** Connect the screens: calculator outputs and
-inputs can `key` a value to share and inputs can take `from` another key (with `from_label`); planner fields can
-`key` their latest value; `spending` screens (`categories`, `weeks`, `publish`, `result_label`) log real dollar
-amounts and publish what could be saved each week. Add a home `dashboard` [{key, label, format, note}] of the
-2 to 4 numbers that matter. Quiz options can `rule_out` results that aren't safe to give (e.g. no "ready"
-without pre-approval) and results can have `next`. Reference screens get `verified` (month and year) and each
-factual item a `source` {label, url} from an official site.
+**The product must deliver what the sales page promises.** Every promise in `sales` and the posts needs something
+in the product file that does it (section 4 checks this).
 
 Sensitive topics (money, health, legal, children): general information only, no personalised advice,
 official sources linked, never assume a value that changes the answer (leave it for them to enter with a
 clear hint), and say what the result does and doesn't mean.
-
-**Product screens**: one screen per studio topic, same order, same title, same type. Make every screen
-something to do or tap, not something to read:
-- lesson: `cards` [{title, body (<=35 words), big (optional number or short stat), points[] (optional), tone dark|accent (optional)}],
-  4 to 7 cards, swiped one at a time. Or `steps` [{title, body}]. A `body` is only for one short line.
-- checklist: `groups` [{title, items[]}], 10+ items, each a short action
-- quiz: `questions` [{q, options [{label, scores {key: n}}]}], `results` {key: {title, body}}; 4 to 6 questions
-- planner: `fields` [{label, type text|textarea|date|number|select, hint, options}], `repeatable`, `entry_label`
-- tracker: `rows[]`, `periods`, `period_label`
-- calculator: `inputs` [{id, label, unit, default, hint, min, max, step}] (give min and max for sliders),
-  `outputs` [{label, formula, format currency|percent|number|weeks|date_weeks, hero}]. Mark the one result
-  people care about `hero: true` (it sits big at the top and moves as they drag). Add
-  `progress` {label, value, goal} when there is a goal. Formulas use input ids, numbers, + - * / ( ) and
-  min max round ceil floor abs only.
-- reference: `items` [{term, detail (<=40 words)}], 6+ items
-Every screen gets a `summary` (one short line). Content must be specific to this buyer's niche.
 
 **How it should sound.** Read it aloud. If it sounds like a brochure or a chatbot, rewrite it.
 - Write like the buyer talking to a friend over coffee: contractions, short sentences, real numbers, real
@@ -196,12 +178,12 @@ agency"), never as a bare label.
 never "the month you'll get there"; say "selected" schemes, never "every"; describe pre-approval and similar as
 conditional ("a conditional indication of what a lender may offer"); point to a licensed professional for advice;
 link official sources. Quiz results must never state a fact the buyer's answers contradict: if a result's text says
-they have something (pre-approval, a diagnosis, a licence), every option saying they don't must `rule_out` that
-result. List `results` from most cautious to most advanced: ties go to the first one listed. The validator plays
-every combination of answers and checks every result can be reached.
+they have something (pre-approval, a diagnosis, a licence), no combination of answers saying they don't may reach that
+result. When two results tie, give the more cautious one. Play every combination of answers and check that every
+result can be reached and none contradicts what was answered.
 
-**Calculators.** Guard every formula so it can't go negative or divide by zero (`max(0, ...)`, `max(1, ...)`). The
-validator runs each output at the example numbers, at zero, at each input's limits and at very large numbers.
+**Sums.** Guard every sum in the product so it can't go negative, divide by zero or show NaN. Try it at the example
+numbers, at zero, at each input's limits and at very large numbers before you upload.
 Give spending trackers a clear label: if they only cover everyday spending, say so in the title or summary
 ("Everyday spending"), and never treat money they could save as money they have committed to save.
 
@@ -212,18 +194,85 @@ slow after 30 days, test A$X" line. Say each of those things in a way that comes
 No hook may be a question (that includes "Doing your own wedding flowers?"); turn it into a statement.
 
 **Figures that change by date** (tax rates, thresholds, fees, grant amounts): label them with the period they apply to
-("2026 to 27 rates") in the screen's `summary` or the input `hint`, add `verified` and a `source` from the official site,
-and say in the screen what changes next if a change is already legislated (for example the 1 July 2027 tax rate cut).
+("2026 to 27 rates") beside the figure, show when it was checked and link the official source,
+and say in the product what changes next if a change is already legislated (for example the 1 July 2027 tax rate cut).
+
+## 3d. Design and build the product (the part that matters most)
+
+Every product is designed from scratch for this one business idea. There is no template, no engine and no fixed set
+of screen types. Two products from two orders should look and work like they came from two different studios. If the
+product could have been made for a different idea by swapping the words, start again.
+
+Read both reference products first, all the way through, and open them at phone width:
+`samples/bespoke/dinner-sorted.html` and `samples/bespoke/diy-wedding-flowers.html`. They are the standard. Do not copy
+their layout, colours, fonts or structure into a build: they show the level, not the look.
+
+**Start from what the customer is trying to get done**, not from screens. Write down, before any code:
+1. The one job the customer opens this for, in their words ("know what's for dinner and what to buy").
+2. What they should have in their hand after two minutes that they didn't have before (a list, a number, a plan, a date).
+3. The two or three things they'll change, tick or come back to.
+Then design the one main view that does the job, and only add a second or third view if the job needs it. A product
+that does one job well beats six screens of reading. Honour the studio choices (name, product title, topics): every
+topic must be covered by something the customer does, but topics are not screens.
+
+**Make it specific.** Real items with real numbers for this niche (meals with ingredients and prices, flowers with
+stem counts, sessions with times), researched this run where a fact could have changed. Sensible defaults filled in,
+so it shows a useful result the moment it opens. Results that respond straight away when something changes. Something
+to take away: a list to copy, a total, a date, a plan.
+
+**Design it properly.** Choose type, colour and layout for this audience and this subject, as a designer would:
+one display font and one text font from Google Fonts, a palette that fits the subject (taken from the studio look's
+colours when they suit, never the same palette as the last build), generous spacing, large tap targets, one clear
+primary action per view. Phone first at 390px wide, comfortable up to desktop. No horizontal scrolling. No walls of
+text: a line or two, then something to tap. Respect `prefers-reduced-motion`. Buttons and inputs need labels a screen
+reader can read, and text needs readable contrast.
+
+**Photos.** Four to ten photos made for this product (the actual dishes, flowers, rooms, tools it talks about), each
+one earning its place. Generate them with the image tool available in this run. Never use a remote image, a stock
+photo you haven't the licence for, or a photo of a real person. Resize to 900px wide, JPEG quality about 74, and build
+each one into the file as a data URI. If no image tool is available in this run, stop, set the order back to
+`studio_done`, and email hello@launchwellco.com: a build does not ship without its photos.
+
+**One file, hers to keep.** The product is a single HTML file that works anywhere: opened from a phone's files, or on
+any web host. That is the whole handover, so these rules are checked by `/api/upload` and nothing uploads until they pass:
+- Starts with `<!doctype html>`, has the viewport meta tag and a `<title>`. Under 3 MB.
+- All CSS and JavaScript inside the file. No external scripts, no remote images, no relative file paths. Only Google
+  Fonts may load from outside, with system fonts as the fallback.
+- It never sends or fetches anything: no `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, cookies or forms that post.
+- Everything the customer enters is saved with `localStorage` under one key named for the product (in try/catch), so
+  it's there when they come back.
+- **Colours** are hex values set as variables in one `:root { }` block at the top of the first `<style>`, with plain
+  names (`--background`, `--text`, `--accent`, `--card`). The buyer changes them in the editor.
+- **Content** lives in exactly one `<script type="application/json" id="lw-content">` block that the page's script reads:
+  every name, price, amount, step, option and photo, and every line the script writes to the page (totals wording,
+  messages, button labels that change). Use named keys the buyer will understand, because the editor shows them as
+  labels (`price_per_stem`, not `p`; objects with a `name`, not positional arrays). Keys that are wiring, not content,
+  start with an underscore (`_aisle`) or are called `id`: the editor hides those. Photos in the data are data URIs.
+- Wording that never changes can sit in the HTML as ordinary text: the editor lets the buyer change any text in the page.
+- Nothing in it mentions Launchwell or any AI tool. No en or em dashes. Australian spelling.
+- No sign-up, no login, no email capture inside the product.
+
+Build the free tool the same way: a second, smaller file in the same design (same fonts and colours) that gives one
+useful answer and stops there.
+
+Check each file before uploading: `python3 -I scripts/validate_build.py --file product.html` until it prints OK.
 
 ## 4. Check (do not skip)
 
-1. Run `python3 -I scripts/validate_build.py build.json` until it prints OK.
+1. Run `python3 -I scripts/validate_build.py build.json` until it prints OK, and `--file` on both product files.
 2. Claims against features: list every promise in `sales` and `content_plan` and point to the screen that
    delivers it. Fix the product or the claim for anything that has no screen behind it.
 3. Numbers: every figure in posts and sales copy must match what the product calculates with its defaults.
 4. Critique as a sceptical buyer, then as a marketer: would someone pay this price over the free options in
    `research`? Would the first five hooks stop a scroll? Rewrite the weakest three of each.
-5. Render it: run the product with `engine/interactive.py` and open it at phone width; tap every screen.
+5. Use it: open each product file in a browser at 390px wide and at 1280px. Tap everything. Change every input to
+   zero, to its limit and to something silly. Reload and confirm what you entered is still there. Take screenshots and
+   look at them: no clipped text, no overlap, no sideways scroll, every photo loaded, nothing that reads NaN or undefined.
+6. The side by side test: put a screenshot next to the two reference products and the last build delivered. If yours
+   shares a layout with any of them, redesign it. If it looks less finished than the references, it isn't done.
+7. The editor test: run `python3 -c "import sys;sys.path.insert(0,'.');from lib import custom;[print(f['group'],'|',f['label'],'|',str(f['value'])[:40]) for f in custom.fields(open('product.html').read())]"`
+   and read the list as the buyer. Every price, name, amount and line she might want to change must be there with a
+   label she'd understand. Fix the data's key names until it reads well.
 
 ## 4b. Last read
 
@@ -242,6 +291,17 @@ buyer email below and set `status = 'delivered'`. Abbi approves a build by askin
 `approved`. The 48-hour delivery promise still applies, so if a build has sat in review for 36 hours, email
 hello@launchwellco.com again.
 
+Upload the two product files first, then save the build JSON (the update below). For each file ask for a ticket
+(`select business_builder.upload_ticket('<id>', 'product');` and again with `'free'`; a ticket lasts 45 minutes), then:
+
+```
+curl -sS -X PUT --data-binary @product.html "https://launchwellco.com/api/upload?ticket=<ticket>"
+```
+
+It answers `{"ok": true}` or a list of `problems` to fix. A build is not finished until both uploads return ok.
+When the buyer email goes out (now, or when an approved build is delivered), stamp when the starter link ends:
+`update business_builder.orders set meta = meta || jsonb_build_object('starter_until', now() + interval '60 days') where id = '<id>';`
+
 ```sql
 update business_builder.orders set build = '<json>'::jsonb, status = 'delivered', delivered_at = now()
 where id = '<id>';
@@ -250,7 +310,9 @@ where id = '<id>';
 Open `https://launchwellco.com/b/<access_token>`, `/p/<product_token>/` and `/p/<product_token>/free/` and confirm they load.
 Email the buyer from `Launchwell <hello@launchwellco.com>`: subject "Your build is ready", their first
 name, one line about what's inside, a big button to `https://launchwellco.com/b/<access_token>`, and
-"Bookmark that page: it's yours to keep." Reply-to hello@launchwellco.com.
+"Bookmark that page: it's yours to keep." Then three short lines: the product is one file that's theirs to download
+and keep; the starter link on the build page lets them sell from today and stays live for 60 days; the build page has
+the steps for putting the file on their own address. Reply-to hello@launchwellco.com.
 
 If anything fails, set `status = 'studio_done'` back so the next run retries, and note the error in
 `meta.build_error` and count tries in `meta.build_tries`. If an order has failed three times, email hello@launchwellco.com with the order id.
@@ -268,6 +330,20 @@ For each, `GET https://launchwellco.com/api/member?f=website_confirm&t=<access_t
 `"paid": true`, set `meta = meta || '{"website_checked":true}'`. If not, set `website = false` and put the response in
 `meta.website_check`, then email hello@launchwellco.com with the order id. Test sessions (`cs_test_`) are fine to mark checked.
 
+## 5c. Starter link reminders (every run)
+
+A bespoke build's starter link is live for 60 days. Buyers who haven't moved their product get three reminders.
+
+```sql
+select id, first_name, email, access_token, starter_until, reminder from business_builder.starter_reminders;
+```
+
+For each row send one email from `Launchwell <hello@launchwellco.com>`: subject "Your starter link ends in <reminder> days",
+their first name, the date it ends, what to do (download the file from the build page, put it online with the steps
+there, paste the new address into the build page so the old link forwards and customers who already have it still get
+in), and a button to `https://launchwellco.com/b/<access_token>#product`. Plain and friendly, no pressure. Then:
+`update business_builder.orders set meta = jsonb_set(meta, '{starter_reminded}', coalesce(meta->'starter_reminded', '[]'::jsonb) || to_jsonb(<reminder>)) where id = '<id>';`
+
 ## 5b. Change requests (every run)
 
 ```sql
@@ -283,7 +359,10 @@ and they can undo it.
 - name: brand, bio, logos (they redraw from `name`), sales copy, emails, content plan captions and on-screen text, product `brand`.
 - price: `sales.price_aud`, blueprint ladder, research price reasoning, every caption, email and on-screen line that mentions it.
 - look: `look` (one of the looks) and nothing else unless they ask.
-- product: the screens they named, plus any sales bullets, posts and emails that describe them.
+- product: for a bespoke build (`build.product.bespoke`), download their current file first
+  (`curl -sS -o product.html https://launchwellco.com/b/<access_token>/download`, or `/download-free`), because they may have
+  edited it. Change that file, keep every edit they made, run the `--file` check, and upload it with a new ticket.
+  Then update any sales bullets, posts and emails that describe what changed. For an older build: the screens they named.
 - audience: blueprint, research, sales, content plan and emails. This is big; if it's really a new business, reply instead.
 - content / other: do what they asked, within the build.
 Run the validator and the claims check again, save `build`, set that request's `status` to `done` with `done_at`, and email them
@@ -348,6 +427,9 @@ Open `https://launchwellco.com/b/<access_token>#member` and confirm the month sh
 the product idea name, "plus 30 new posts", and a button to `https://launchwellco.com/b/<access_token>#member`.
 
 ## 8. Extras (every run)
+
+(Extras are still made with the older screen engine for now. Do not take new extras for bespoke builds until this
+section is updated: if one is waiting for a bespoke build, email hello@launchwellco.com and leave it waiting.)
 
 An extra is another product for the same business: same name, look and template, its own quick start link,
 sales copy and 10 launch posts. A$79, or A$49 for members.
