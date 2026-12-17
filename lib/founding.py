@@ -1,5 +1,5 @@
 """Founding round state, worked out from pipeline/config.json and live paid orders.
-phase: before (not open yet), open (founding spots on sale), full (sold out or closed, waiting for 1 Jan), all (open to everyone)."""
+phase: before (not open yet), open (founding spots on sale, no closing date unless closes_at is set), full (sold out), all (open to everyone)."""
 import json
 import os
 from datetime import datetime, timezone
@@ -19,8 +19,9 @@ def status():
         return {"builds_open": True, "phase": "all"}
     if not f:
         return {"builds_open": False, "phase": "before"}
-    opens, closes, spots = _ts(f["opens_at"]), _ts(f["closes_at"]), int(f.get("spots", 10))
-    out = {"opens_at": f["opens_at"], "closes_at": f["closes_at"], "spots": spots, "open_all_at": f.get("open_all_at")}
+    opens, spots = _ts(f["opens_at"]), int(f.get("spots", 10))
+    closes = _ts(f["closes_at"]) if f.get("closes_at") else None
+    out = {"opens_at": f["opens_at"], "closes_at": f.get("closes_at"), "spots": spots, "open_all_at": f.get("open_all_at")}
     if f.get("open_all_at") and now >= _ts(f["open_all_at"]):
         return {**out, "builds_open": True, "phase": "all"}
     if now < opens:
@@ -32,7 +33,7 @@ def status():
     except Exception:
         taken = 0
     left = max(spots - taken, 0)
-    if now < closes and left > 0:
+    if (closes is None or now < closes) and left > 0:
         return {**out, "builds_open": True, "phase": "open", "spots_left": left}
     return {**out, "builds_open": False, "phase": "full", "spots_left": left}
 

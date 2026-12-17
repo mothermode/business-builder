@@ -8,11 +8,11 @@ const p = (t: string) => `<p style="margin:0 0 14px">${t}</p>`;
 const h = (t: string) => `<h2 style="font-family:'Gilda Display',Georgia,serif;font-weight:normal;font-size:22px;line-height:1.25;margin:28px 0 8px;color:#2b2b2b">${t}</h2>`;
 const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#1f3a8a;border-radius:99px"><a href="${href}" style="display:inline-block;padding:14px 26px;color:#faf4e8;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
 
-// Founding round phase: before (opens 14 Dec), open (founding spots on sale), full (closed, waiting for 1 Jan), all (open to everyone).
+// Founding round phase: before (not open yet), open (founding spots on sale, no closing date), full (sold out), all (open to everyone).
 export type Phase = "before" | "open" | "full" | "all";
 const WAIT: Record<string, string> = {
-  before: "<strong>Founding builds open Monday 14 December at 9am (AEDT).</strong> There are only 10, and the link comes to your inbox the moment they open.",
-  full: "<strong>The founding round is full.</strong> Builds open to everyone on 1 January, and you'll hear first.",
+  before: "<strong>Founding builds open soon.</strong> There are only 10, and the link comes to your inbox the moment they open.",
+  full: "<strong>The founding round is full.</strong> You'll hear first when builds open again.",
 };
 
 function shell(o: { pre: string; kick: string; title: string; body: string; unsub: string }) {
@@ -54,7 +54,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
   const open = (t: string) => (name ? `${esc(name)}, ${t}` : t.charAt(0).toUpperCase() + t.slice(1));
   const buy = `${SITE}/checkout?lead=${lead.id}`;
   const SAMPLE = `${SITE}/sample`;
-  const founding = phase === "open" ? p(`<strong>Founding round: ${spotsLeft} of 10 builds left.</strong> Closes Sunday 20 December, or sooner if they go.`) : "";
+  const founding = phase === "open" ? p(`<strong>Founding round: ${spotsLeft} of 10 builds left.</strong>`) : "";
   const cta = buildsOpen ? founding + btn(buy, phase === "open" ? "Claim a founding build for $149" : "Build it for $149")
     : btn(SAMPLE, "See a full sample build") + p(WAIT[phase] || WAIT.before);
   const unsub = `${FN}?u=${lead.id}`;
@@ -155,7 +155,7 @@ export function foundingEmail(kind: string, lead: { id: string; first_name: stri
   const buy = `${SITE}/checkout?lead=${lead.id}`;
   const SAMPLE = `${SITE}/sample`;
   const unsub = `${FN}?u=${lead.id}`;
-  const left = spotsLeft > 0 ? p(`<strong>${spotsLeft} of 10 founding builds left.</strong> The round closes Sunday 20 December at 11:59pm (AEDT), or sooner if they go.`) : "";
+  const left = spotsLeft > 0 ? p(`<strong>${spotsLeft} of 10 founding builds left.</strong>`) : "";
   const claim = (label = "Claim a founding build for $149") => btn(buy, label);
   let m: { subject: string; pre: string; kick: string; title: string; body: string };
   if (kind === "f_soon") {

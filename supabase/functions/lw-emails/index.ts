@@ -6,11 +6,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { email, foundingEmail, type Phase } from "./emails.ts";
 
 const SITE = "https://launchwellco.com";
-// Founding round (same dates as pipeline/config.json "founding"). Before it opens, emails show the sample build and the
-// open date; while it's open they carry a buy button and spots left; once full they point to 1 January.
-const F = { opens: "2026-12-13T22:00:00Z", closes: "2026-12-20T12:59:00Z", spots: 10, all: "2026-12-31T13:00:00Z",
-  soon: "2026-12-10T22:00:00Z", sample: "2026-12-15T08:30:00Z", worries: "2026-12-17T08:30:00Z",
-  last: "2026-12-18T22:00:00Z", final: "2026-12-20T07:00:00Z", jan: "2026-12-31T22:00:00Z" };
+// Founding round (same as pipeline/config.json "founding"): 10 builds, open since 14 Dec with no closing date, until they sell.
+// While it's open, emails carry a buy button and spots left; once full they say builds will open again.
+const F = { opens: "2026-12-13T22:00:00Z", spots: 10,
+  soon: "2026-12-10T22:00:00Z", sample: "2026-12-15T08:30:00Z", worries: "2026-12-17T08:30:00Z" };
 const T = (s: string) => new Date(s).getTime();
 const FROM = "Launchwell <hello@launchwellco.com>";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -27,11 +26,10 @@ async function config() {
 
 async function phaseNow(): Promise<{ phase: Phase; left: number }> {
   const now = Date.now();
-  if (now >= T(F.all)) return { phase: "all", left: 0 };
   if (now < T(F.opens)) return { phase: "before", left: F.spots };
   const { data } = await db.rpc("bb_founding_taken", { p_since: F.opens });
   const left = Math.max(F.spots - Number(data || 0), 0);
-  return { phase: now < T(F.closes) && left > 0 ? "open" : "full", left };
+  return { phase: left > 0 ? "open" : "full", left };
 }
 
 async function send(resend_key: string, kind: string, lead: { id: string; email: string }, m: { subject: string; html: string; text: string; unsub: string }) {
@@ -51,14 +49,12 @@ async function sendFounding(resend_key: string, phase: Phase, left: number) {
   const now = Date.now();
   let kind = "";
   const within = (start: string, hours: number) => now >= T(start) && now < T(start) + hours * 3600e3;
+  // No closing date, so the "closes tomorrow", "closes tonight" and 1 January emails are never sent.
   if (now >= T(F.soon) && now < T(F.opens)) kind = "f_soon";
-  else if (phase === "all" && within(F.jan, 48)) kind = "f_jan";
   else if (phase !== "open") kind = "";
   else if (within(F.opens, 6)) kind = "f_open";
   else if (within(F.sample, 12)) kind = "f_sample";
   else if (within(F.worries, 12)) kind = "f_worries";
-  else if (now >= T(F.last) && now < T(F.final)) kind = "f_last";
-  else if (now >= T(F.final)) kind = "f_final";
   if (!kind) return 0;
   const { data, error } = await db.rpc("bb_founding_list");
   if (error) throw error;

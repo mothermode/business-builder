@@ -32,9 +32,7 @@
   "builds_open": false,
   "founding": {
     "opens_at": "2026-12-13T22:00:00Z",
-    "closes_at": "2026-12-20T12:59:00Z",
     "spots": 10,
-    "open_all_at": "2026-12-31T13:00:00Z",
-    "note": "Founding round: 10 builds from Mon 14 Dec 9am AEDT to Sun 20 Dec 11:59pm AEDT or until sold. Builds open to everyone from 1 Jan 2027 12am AEDT. Coupon (A$0) orders don't use a spot."
+    "note": "Founding round: 10 builds, open since Mon 14 Dec 9am AEDT with no closing date. It stays open until the 10 are sold. Coupon (A$0) orders don't use a spot."
   }
 }

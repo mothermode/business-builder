@@ -22,7 +22,7 @@ def run(body, host):
     if os.environ.get("VERCEL_ENV") != "preview":
         st = build_status()
         if not st.get("builds_open"):
-            msg = "The founding round is full. Builds open to everyone on 1 January." if st.get("phase") == "full" else "Founding builds open Monday 14 December at 9am (AEDT)."
+            msg = "The founding round is full." if st.get("phase") == "full" else "Founding builds aren't open yet."
             return 403, {"error": msg}
     if body.get("agree") is not True:
         return 400, {"error": "Please tick the box to confirm you understand there are no change-of-mind refunds."}
