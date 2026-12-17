@@ -330,3 +330,25 @@ textarea:focus, input:focus { outline: 2px solid var(--cobalt); outline-offset: 
   .quiz-shell .opt strong { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { .quiz-shell .step { animation: none; } .quiz-shell .chip:hover, .quiz-shell .opt:hover { transform: none; } }
+
+/* reveal waiting screen, refined (17 Dec 2026): the same white sheet as the questionnaire, steps ticking off one by one. */
+.loading { max-width: 560px; margin: 28px auto 64px; padding: 44px 48px 36px; text-align: left; background: var(--white); border: 1px solid var(--line); border-radius: 28px;
+  box-shadow: 0 40px 80px -48px rgba(31, 58, 138, .45); animation: rise .45s cubic-bezier(.2, .7, .2, 1); }
+.loading .spinner { width: 40px; height: 40px; border-width: 1.5px; border-color: var(--line); border-top-color: var(--cobalt); margin: 0 0 26px; animation-duration: 1.1s; }
+.loading .eyebrow { font-size: 11px; letter-spacing: .2em; margin-bottom: 10px; }
+.loading h2 { font-size: clamp(30px, 4.6vw, 40px); line-height: 1.1; margin: 0 0 8px; }
+.loading .load-note { font-size: 15px; color: var(--cobalt-soft); margin: 0; }
+.loading .load-steps { max-width: none; margin: 26px 0 0; border-top: 1px solid var(--line); }
+.loading .load-steps li { position: relative; padding: 15px 0 15px 36px; border-bottom: 1px solid var(--line); font-size: 16px; color: var(--cobalt-soft); opacity: .6; transition: color .4s, opacity .4s; }
+.loading .load-steps li:last-child { border-bottom: 0; }
+.loading .load-steps li::before { content: ""; position: absolute; left: 0; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; border: 1px solid rgba(31, 58, 138, .3);
+  background: center / 12px 12px no-repeat; transition: background-color .4s, border-color .4s; }
+.loading .load-steps li.on { color: var(--cobalt); opacity: 1; }
+.loading .load-steps li.on::before { content: ""; border-color: var(--cobalt); background-color: var(--cobalt);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23faf4e8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7 9.5 3.6'/%3E%3C/svg%3E"); }
+/* the step in progress: the first one not yet ticked */
+.loading .load-steps li:first-child:not(.on), .loading .load-steps li.on + li:not(.on) { color: var(--cobalt); opacity: 1; }
+.loading .load-steps li:first-child:not(.on)::before, .loading .load-steps li.on + li:not(.on)::before { border-color: var(--cobalt); box-shadow: inset 0 0 0 5px var(--white), inset 0 0 0 10px var(--cobalt); animation: lwpulse 1.4s ease-in-out infinite; }
+@keyframes lwpulse { 50% { box-shadow: inset 0 0 0 6.5px var(--white), inset 0 0 0 10px var(--cobalt); } }
+@media (max-width: 720px) { .loading { margin: 16px 14px 44px; padding: 28px 22px 22px; border-radius: 24px; } }
+@media (prefers-reduced-motion: reduce) { .loading, .loading .load-steps li::before { animation: none !important; } }
