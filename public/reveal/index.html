@@ -16,8 +16,10 @@
 
 <main>
 <form id="quiz" class="quiz-shell" novalidate>
-  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-  <div class="q-count" id="qcount"></div>
+  <div class="q-head">
+    <div class="q-count" id="qcount"></div>
+    <div class="progress" id="bar" aria-hidden="true"></div>
+  </div>
   <div id="steps"></div>
   <p class="err" id="err" role="alert"></p>
   <div class="nav">
@@ -140,8 +142,10 @@ steps.forEach((el, n) => {
 function show() {
   steps.forEach((s, n) => s.classList.toggle("on", n === i));
   const total = Q.length - 1;
-  $("bar").style.width = `${((i + 1) / Q.length) * 100}%`;
-  $("qcount").textContent = i < total ? `Question ${i + 1} of ${total}` : "Last step";
+  const two = (n) => String(n).padStart(2, "0");
+  $("bar").innerHTML = Q.map((_, n) => `<i${n <= i ? ' class="done"' : ""}></i>`).join("");
+  $("qcount").innerHTML = i < total ? `<b>${two(i + 1)}</b><span>of ${two(total)}</span>` : "<span>Last step</span>";
+  $("qcount").setAttribute("aria-label", i < total ? `Question ${i + 1} of ${total}` : "Last step");
   $("back").style.visibility = i === 0 ? "hidden" : "visible";
   $("next").innerHTML = i === Q.length - 1 ? 'Show my reveal <span class="arr">&rarr;</span>' : 'Next <span class="arr">&rarr;</span>';
   $("err").textContent = "";
