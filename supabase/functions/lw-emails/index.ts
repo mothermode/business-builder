@@ -8,6 +8,8 @@ import { email, foundingEmail, type Phase } from "./emails.ts";
 const SITE = "https://launchwellco.com";
 // Founding round (same as pipeline/config.json "founding"): 10 builds, open since 14 Dec with no closing date, until they sell.
 // While it's open, emails carry a buy button and spots left; once full they say builds will open again.
+// Builds closed (same as "builds_closed" in pipeline/config.json): no buy buttons, only the reveal copy sends. Set false to reopen.
+const CLOSED = true;
 const F = { opens: "2026-12-13T22:00:00Z", spots: 10,
   soon: "2026-12-10T22:00:00Z", sample: "2026-12-15T08:30:00Z", worries: "2026-12-17T08:30:00Z" };
 const T = (s: string) => new Date(s).getTime();
@@ -25,6 +27,7 @@ async function config() {
 }
 
 async function phaseNow(): Promise<{ phase: Phase; left: number }> {
+  if (CLOSED) return { phase: "closed", left: 0 };
   const now = Date.now();
   if (now < T(F.opens)) return { phase: "before", left: F.spots };
   const { data } = await db.rpc("bb_founding_taken", { p_since: F.opens });
@@ -72,6 +75,7 @@ async function sendDue() {
   if (error) throw error;
   let sent = 0;
   for (const lead of data || []) {
+    if (phase === "closed" && lead.step !== 0) continue;
     if (await send(resend_key, `followup${lead.step}`, lead, email(lead.step, lead, phase, left))) sent++;
   }
   return { phase, left, checked: (data || []).length, sent, founding };

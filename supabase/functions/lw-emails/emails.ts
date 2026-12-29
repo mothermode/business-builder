@@ -9,8 +9,9 @@ const h = (t: string) => `<h2 style="font-family:'Gilda Display',Georgia,serif;f
 const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 6px"><tr><td style="background:#1f3a8a;border-radius:99px"><a href="${href}" style="display:inline-block;padding:14px 26px;color:#faf4e8;text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
 
 // Founding round phase: before (not open yet), open (founding spots on sale, no closing date), full (sold out), all (open to everyone).
-export type Phase = "before" | "open" | "full" | "all";
+export type Phase = "closed" | "before" | "open" | "full" | "all";
 const WAIT: Record<string, string> = {
+  closed: "<strong>Builds are closed for now.</strong>",
   before: "<strong>Founding builds open soon.</strong> There are only 10, and the link comes to your inbox the moment they open.",
   full: "<strong>The founding round is full.</strong> You'll hear first when builds open again.",
 };
@@ -71,7 +72,7 @@ export function email(step: number, lead: { id: string; first_name: string; reve
       body: [
         r.summary ? p(open(esc(r.summary).replace(/^Your/, "your"))) : p(open("here is your reveal.")),
         dirs.map(card).join(""),
-        p("Pick the one that feels most like you. In your build studio you choose your name, your look, your product and the topics it covers, from options made for your answers. Then the whole business is built and checked, ready to launch."),
+        phase === "closed" ? "" : p("Pick the one that feels most like you. In your build studio you choose your name, your look, your product and the topics it covers, from options made for your answers. Then the whole business is built and checked, ready to launch."),
         buildsOpen ? cta : btn(SAMPLE, "See a full sample build") + p((WAIT[phase] || WAIT.before) + " Keep this email: your reveal is all here when you're ready."),
       ].join(""),
     };

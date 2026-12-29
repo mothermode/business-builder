@@ -30,6 +30,7 @@
   "preview_enabled": true,
   "studio_enabled": true,
   "builds_open": false,
+  "builds_closed": true,
   "founding": {
     "opens_at": "2026-12-13T22:00:00Z",
     "spots": 10,

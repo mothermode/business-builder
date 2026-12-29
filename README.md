@@ -23,6 +23,12 @@ Secrets live in Vercel environment variables only (`OPENAI_API_KEY`, `STRIPE_SEC
 - Apply `supabase/002_orders.sql` (orders). Checkout: `/checkout` page, `/api/checkout` (Stripe Checkout, A$149, price set on the server), `/welcome` confirms with `/api/order`, which re-checks the session with Stripe before recording it. Needs `STRIPE_SECRET_KEY` in Vercel; previews use `STRIPE_SECRET_KEY_TEST` (Stripe sandbox key) when it is set.
 - Have the terms (ownership, no refunds, income disclaimer) checked by a lawyer or a template terms service.
 
+## Builds closed (29 Dec 2026)
+
+Abbi closed the checkout to focus on Mother Mode. `"builds_closed": true` in `pipeline/config.json` refuses payment and shows
+"Builds are closed for now" across the site. To reopen: set it to false, set `CLOSED = false` in `supabase/functions/lw-emails/index.ts`
+and redeploy that function, and switch the "Launchwell builds (daily)" scheduled task back on.
+
 ## Waitlist mode (Dec 2026)
 
 The live site runs the free reveal with paid builds closed. To open builds:

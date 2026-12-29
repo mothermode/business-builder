@@ -1,5 +1,5 @@
 """Founding round state, worked out from pipeline/config.json and live paid orders.
-phase: before (not open yet), open (founding spots on sale, no closing date unless closes_at is set), full (sold out), all (open to everyone)."""
+phase: closed (config "builds_closed", wins over everything), before (not open yet), open (founding spots on sale, no closing date unless closes_at is set), full (sold out), all (open to everyone)."""
 import json
 import os
 from datetime import datetime, timezone
@@ -15,6 +15,8 @@ def _ts(s):
 def status():
     f = _CFG.get("founding") or {}
     now = datetime.now(timezone.utc)
+    if _CFG.get("builds_closed"):
+        return {"builds_open": False, "phase": "closed"}
     if _CFG.get("builds_open"):
         return {"builds_open": True, "phase": "all"}
     if not f:
